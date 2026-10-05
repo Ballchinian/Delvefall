@@ -39,8 +39,7 @@
     "@type": "Organization",
     "name": "Delvefall",
     "url": {{ request.url_root | tojson }},
-    "logo": {{ (request.url_root.rstrip('/') ~ static_url('DelvefallLogo.png')) | tojson }},
-    "sameAs": ["https://discord.gg/kfjYbRYKbg"]
+    "logo": {{ (request.url_root.rstrip('/') ~ static_url('DelvefallLogo.png')) | tojson }}
 }
 </script>
 {% endblock %}
@@ -100,7 +99,6 @@
             <a href="/deck">Deck lens</a>
             <a href="/precons">Precons</a>
             <a href="/guide">How it works</a>
-            <a href="https://discord.gg/kfjYbRYKbg" target="_blank" rel="noopener" aria-label="Discord (opens in a new tab)">Discord</a>
         </div>
     </div>
 {% endblock %}
