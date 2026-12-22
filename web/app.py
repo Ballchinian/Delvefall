@@ -2,28 +2,20 @@
 #similarity math right where the data is, so this process stays tiny, holds no
 #matrix in memory and never touches torch
 
-import re
 import os
 import mimetypes
 import time
 import uuid
 import json
 import random
-import hashlib
 import datetime
 import threading
 
-from flask import (Flask, abort, make_response, redirect, render_template, request,
-                   send_from_directory, url_for)
+from flask import Flask, abort, make_response, redirect, render_template, request
 from flask_compress import Compress
-from markupsafe import escape, Markup
 from werkzeug.middleware.proxy_fix import ProxyFix
-from werkzeug.security import safe_join
-import rcssmin
-import rjsmin
 
 from db import pool
-import mirror
 from mirror import EMBED_TYPE, clean_line
 import visitors
 from visitors import SPLIT_COUNTS, _utc_day, client_ip, usage_row, visitor_token
@@ -33,8 +25,8 @@ from logic import boot
 from logic.cards import CARD_FIELDS, CARD_TYPES, find_card, sideways
 from logic.commanders import commander_pair, deck_leaders, header_pair, leader_picker
 from logic.concepts import BLEND, LINE_TAGS, anchor_chips, concept_between
-from logic.currency import (CURRENCY_LABELS, CURRENCY_SIGNS, currency_urls, price_col, price_in,
-                            price_label, read_currency)
+from logic.currency import (CURRENCY_LABELS, currency_urls, price_col, price_in, price_label,
+                            read_currency)
 from logic.deck_figures import (DECK_SECTION, deck_panels, deck_salt, deck_uniqueness,
                                 originality_of, precon_deck, precon_ids)
 from logic.deck_import import import_allowed, import_site, import_token
@@ -54,8 +46,10 @@ from logic.swaps import (SWAP_AXES, SWAP_DEFAULT, SWAP_GATE, SWAP_OFFER, SWAP_QU
                          swap_queue)
 from logic.uniqueness import (UNIQUE_BLEND_SQL, UNIQUE_POOL_SQL, UNIQUE_TOP, home_unique,
                               unique_standing, unique_top, unique_words)
+from views.assets import bp as assets_bp
 from views.crawlers import bp as crawlers_bp
 from views.custom import bp as custom_bp
+from views.every_page import bp as every_page_bp
 
 #python reads its mime table from the HOST: linux says text/javascript, a
 #windows box reads the registry and plenty answer text/plain. <script
@@ -125,159 +119,8 @@ app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 60 * 60 * 24 * 365
 #paste box takes 60000 chars. a 5mb paste gets a 413 without being read
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 
-_static_hash = {}
-
-
-@app.template_global()
-def static_url(filename):
-    #memoised against the file's MTIME AND SIZE, never its name alone: on the
-    #name, an edited file keeps the hash it had at startup and the page goes on
-    #emitting ?v=<old> behind a year-long cache, so the fix reaches nobody. it
-    #only bites in development, where it is hardest to notice
-    path = os.path.join(app.static_folder, filename)
-    try:
-        st = os.stat(path)
-        stamp = (st.st_mtime_ns, st.st_size)
-    except OSError:
-        stamp = None
-    hit = _static_hash.get(filename)
-    if hit is None or hit[0] != stamp:
-        with open(path, "rb") as f:
-            v = hashlib.md5(f.read()).hexdigest()[:8]
-        _static_hash[filename] = (stamp, v)
-    return url_for("static", filename=filename) + "?v=" + _static_hash[filename][1]
-
-
-#the wire copy of every stylesheet and script. the source files keep every
-#comment: site.css is 25kb gzipped, over half of that is comment prose, and
-#it loads on every page.
-#
-#rcssmin and rjsmin remove comments and whitespace and NOTHING else. no
-#renaming, no reordering, no restructuring, which is what makes them safe over
-#the es modules in static/js and leaves a stack trace naming the right function
-_MINIFY = {".css": rcssmin.cssmin, ".js": rjsmin.jsmin}
-
-_minified = {}
-
-
-@app.endpoint("static")
-def serve_static(filename):
-    #replaces flask's own static view, so url_for("static") and static_url above
-    #carry on unchanged. anything that is not css or js (the 150 symbol svgs, the
-    #logos, the woff2s) goes straight back to flask's sender
-    make = _MINIFY.get(os.path.splitext(filename)[1])
-    if make is None:
-        return send_from_directory(app.static_folder, filename)
-    #NOT os.path.join the way static_url does it: that one is handed names the
-    #templates spell out, this one is handed whatever the url said
-    path = safe_join(app.static_folder, filename)
-    if path is None:
-        abort(404)
-    try:
-        st = os.stat(path)
-    except OSError:
-        abort(404)
-    #memoised on mtime AND size, the same stamp and for the same reason as
-    #static_url: on the name alone an edited file serves its old bytes forever
-    stamp = (st.st_mtime_ns, st.st_size)
-    hit = _minified.get(filename)
-    if hit is None or hit[0] != stamp:
-        with open(path, encoding="utf-8") as f:
-            src = f.read()
-        try:
-            body = make(src).encode()
-        except Exception:
-            #a minifier that chokes on a file serves it whole rather than 500ing
-            #the page that asked for it
-            body = src.encode()
-        hit = _minified[filename] = (stamp, body)
-    resp = app.response_class(hit[1], mimetype=mimetypes.guess_type(filename)[0])
-    #the same year every other static file gets, safe for the same reason: the
-    #url carries static_url's content hash
-    resp.cache_control.public = True
-    resp.cache_control.max_age = app.config["SEND_FILE_MAX_AGE_DEFAULT"]
-    #of the MINIFIED bytes, which are what a browser is holding
-    resp.set_etag(hashlib.md5(hit[1]).hexdigest())
-    resp.last_modified = st.st_mtime
-    return resp.make_conditional(request)
-
-
-#unfurls on other sites hold the share picture's address, and google the logo's
-@app.route("/static/<any(DelvefallShare, DelvefallLogo):name>.png")
-def moved_image(name):
-    return redirect(static_url("images/" + name + ".png"), code=301)
-
-
-#no "{" inside a token: [^}]+ is quadratic on a run of open braces, 40,000 took
-#7s, and /custom draws whatever was posted. no printed card has one
-_MANA_TOKEN = re.compile(r"\{([^{}]+)\}")
-
-
-#the mana cost as scryfall's symbol svgs: {2}{W/U} becomes two imgs, named
-#the way the files in static/symbols are named (WU.svg). tokens with no file
-#and the text between tokens ({W} // {U} on split cards) stay as text
-@app.template_filter()
-def mana(cost):
-    if not cost:
-        return ""
-    out = []
-    last = 0
-    for m in _MANA_TOKEN.finditer(cost):
-        out.append(escape(cost[last:m.start()]))
-        try:
-            url = static_url("symbols/" + m.group(1).replace("/", "") + ".svg")
-        except OSError:
-            out.append(escape(m.group(0)))
-        else:
-            out.append(Markup('<img src="%s" alt="%s" width="16" height="16">') % (url, m.group(0)))
-        last = m.end()
-    out.append(escape(cost[last:]))
-    return Markup("").join(out)
-
-
-#the same symbols for the javascript side: rules text that arrives as json
-#(the /more results, the unique dealer) is rendered by manaFill in card-frames.js,
-#and this token -> cache-busted url map is what it renders from
-_mana_urls = {"stamp": None, "map": {}}
-
-
-@app.template_global()
-def mana_urls():
-    #memoised against the FOLDER for the same reason static_url stats its file:
-    #built once, the map pins every symbol to the hash it had then.
-    #scandir hands back sizes and mtimes with the names, so the check is one
-    #directory walk rather than a stat per file
-    folder = os.path.join(app.static_folder, "symbols")
-    with os.scandir(folder) as entries:
-        stamp = tuple(sorted((e.name, e.stat().st_mtime_ns, e.stat().st_size)
-                             for e in entries if e.name.endswith(".svg")))
-    if _mana_urls["stamp"] != stamp:
-        _mana_urls["map"] = {name[:-4]: static_url("symbols/" + name)
-                             for name, _, _ in stamp}
-        _mana_urls["stamp"] = stamp
-    return _mana_urls["map"]
-
-
-@app.template_filter()
-def cost_colour(cost):
-    #a split card's cost holds both halves, and the front one decides
-    front = (cost or "").split(" // ")[0]
-    colours = {c for symbol in _MANA_TOKEN.findall(front) for c in symbol if c in "WUBRG"}
-    if not colours:
-        return "c"
-    return colours.pop().lower() if len(colours) == 1 else "m"
-
-
 #the review page at /admin only exists when this is set in the environment
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
-
-#ko-fi hosts the payment side entirely, so no money, card details or account ever
-#touch this server. not an env var: a public url that never changes
-KOFI_URL = "https://ko-fi.com/ballchinian"
-
-#a real number is the persuasion: "support us" asks to be trusted, "£10 a month"
-#can be checked against the bill
-RUNNING_COST = "about £10 a month"
 
 #the /unique page deals this many cards per request. one at a time, its the
 #counterpart to scryfall's random card button
@@ -299,42 +142,6 @@ UNIQUE_MIN_POOL = 25
 UNIQUE_MAX_DROP = 0.08
 
 UNIQUE_WINDOW = 80
-
-
-@app.context_processor
-def feature_flags():
-    #deck_min rides along because the paste box and the reading both quote the
-    #floor, and the hub renders from two places with different arguments: passed
-    #by hand, one of them eventually says a stale number
-    #the axes ride along for the same reason: every deckways row pointing at
-    #/deck/swap draws the picker, and a caller passing them by hand can forget
-    return {"line_tags_on": LINE_TAGS, "kofi_url": KOFI_URL, "running_cost": RUNNING_COST,
-            "deck_min": DECK_MIN_FOR_RANK, "swap_axes": SWAP_AXES,
-            "swap_default": SWAP_DEFAULT}
-
-
-@app.before_request
-def refresh_calibration():
-    #two ways a worker ends up serving maps that are not the database's: it booted
-    #while the database was unreachable and pinned the SEEDS, or a model swap wrote
-    #new maps and nothing redeployed web. mirror owns both decisions, one flag and
-    #one timer. the readers look the maps up on the module at call time, so a late
-    #load reaches the imported names too
-    mirror.refresh_calibration()
-
-
-@app.after_request
-def remember_currency(resp):
-    #a COOKIE rather than localStorage, and it has to be: every price here is
-    #rendered by the SERVER, and the pound figure is derived per card from
-    #whichever of the two prices that card carries, so it is not the dollar total
-    #times a rate and cannot be recomputed in the browser. localStorage never
-    #reaches the server, so the board would paint in dollars and correct itself.
-    #the one preference the server needs to know, hence the one in a cookie
-    cur = request.args.get("cur")
-    if cur in CURRENCY_SIGNS:
-        resp.set_cookie("cur", cur, max_age=60 * 60 * 24 * 365, samesite="Lax")
-    return resp
 
 
 @app.route("/")
@@ -1777,6 +1584,8 @@ def page_broke(e):
     return render_template("error.html", heading="Something went wrong",
                            message="That one is our fault. Try it again in a moment."), 500
 
+app.register_blueprint(assets_bp)
+app.register_blueprint(every_page_bp)
 #after force_canonical_host, so a request about to be redirected is not counted
 visitors.register(app)
 app.register_blueprint(crawlers_bp)
