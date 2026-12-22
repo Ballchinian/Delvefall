@@ -185,6 +185,9 @@ body.wide .filter-bar {
 
 .adv-row { gap: 6px 14px; }
 
+/* WCAG 2.5.8: targets at least 24 by 24 css px */
+.adv-row label { min-height: 24px; }
+
 .adv-group {
     align-self: stretch;
     margin: 4px 0 0;
