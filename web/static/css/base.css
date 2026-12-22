@@ -168,8 +168,9 @@ body > footer {
 
 .footer-links {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 20px;
+    gap: 8px 20px;
 }
 
 .support-cta { margin: 14px 0 18px; }
