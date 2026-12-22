@@ -48,6 +48,7 @@ Everything lives in a Postgres database with the pgvector extension. The embeddi
 | `web/` | The Flask site. Talks to Postgres, needs no torch, no giant files, barely any memory |
 | `ingest/` | The update pipeline. Downloads Scryfall's bulk data, embeds whatever is new or changed, writes it to the database |
 | `.github/workflows/update.yml` | Runs the pipeline every day on GitHub Actions so the heavy dependencies never go near the web server |
+| `ingest/Dockerfile` | The same pipeline as a Railway scheduled job. The service builds from the repo root with `RAILWAY_DOCKERFILE_PATH=ingest/Dockerfile`, runs at `0 11 * * *` because Scryfall publishes its files just after 10:00 and 22:00 UTC, and never restarts on failure |
 
 `common/` holds what both sides share: the database schema and the card cleaning helpers. `finetune/` is the embedding model project, with its own README.
 

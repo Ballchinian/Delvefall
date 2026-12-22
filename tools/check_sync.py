@@ -129,10 +129,11 @@ def torch_installed_by(path):
 
 
 ingest_torch = pinned("ingest/requirements.txt", "torch")
-#update.yml embeds every morning's new lines, the embed service's image embeds
-#what a visitor types, and backfill.yml fills a trial column the site can switch
-#to. all three have to be the torch the table was embedded with
-for path in (".github/workflows/update.yml", "embed/Dockerfile", ".github/workflows/backfill.yml"):
+#update.yml and the ingest image embed the daily new lines, the embed service's
+#image embeds what a visitor types, and backfill.yml fills a trial column the
+#site can switch to. all of them have to be the torch the table was embedded with
+for path in (".github/workflows/update.yml", "ingest/Dockerfile", "embed/Dockerfile",
+             ".github/workflows/backfill.yml"):
     same("the torch pin", torch_installed_by(path), ingest_torch,
          "between " + path + " and ingest/requirements.txt")
 
