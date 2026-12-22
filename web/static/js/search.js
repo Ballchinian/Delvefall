@@ -4,7 +4,7 @@
 
 import { el, resultCard } from "dom";
 import { wireReports } from "report";
-import { hold, keep } from "place";
+import { hold, holdFilters, keep } from "place";
 import { wireSort } from "sort";
 
 //before anything below can change the page height under it
@@ -44,9 +44,7 @@ function checkRanges() {
 filterForm.addEventListener("input", checkRanges);
 checkRanges();
 
-filterForm.addEventListener("submit", function () {
-    hold(".filter-bar");
-});
+filterForm.addEventListener("submit", holdFilters);
 
 /* a box inside a shut panel cannot be focused, so the browser refuses to submit
    and shows nothing at all. covers the native min and max messages too */
@@ -176,7 +174,7 @@ document.querySelectorAll(".oracle-line").forEach(function(el) {
             params.delete("lines");
         }
         //the block, not the line: a pick adds the hint under it and shifts the rest
-        hold(".oracle");
+        hold(".oracle", '.oracle-line[data-idx="' + el.dataset.idx + '"]');
         window.location.search = params.toString();
     };
 });
@@ -209,7 +207,7 @@ document.querySelectorAll(".tag-chip").forEach(function(el) {
             params.delete(key);
         }
         //the picker, not the chip: a chip changing state can reflow to another row
-        hold(".tag-picker");
+        hold(".tag-picker", '.tag-chip[data-tag="' + el.dataset.tag + '"]');
         window.location.search = params.toString();
     };
 });

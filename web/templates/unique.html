@@ -275,8 +275,13 @@ function render(c) {
 }
 
 function updateArrows() {
+    var used = document.activeElement;
     backBtn.disabled = pos <= 0;
     fwdBtn.disabled = pos >= seen.length - 1;
+    //a button switched off under the keyboard drops the focus
+    if (used.disabled) {
+        againBtn.focus();
+    }
 }
 
 function paint(c) {

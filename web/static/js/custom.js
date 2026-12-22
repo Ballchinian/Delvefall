@@ -7,7 +7,7 @@
 //and the recent-search list, none of which a card somebody typed has.
 
 import { el, resultCard } from "dom";
-import { hold, keep } from "place";
+import { hold, holdFilters, keep } from "place";
 import { wireSort } from "sort";
 
 //before anything below can change the page height under it
@@ -124,7 +124,7 @@ previewRules.addEventListener("click", function(e) {
     }));
     //the answer is the same page with the card where it was, as /search keeps its
     //anchor card, not the top of it
-    hold("#preview-rules");
+    hold("#preview-rules", '.oracle-line[data-idx="' + idx + '"]');
     form.requestSubmit();
 });
 
@@ -145,6 +145,10 @@ form.addEventListener("submit", function(e) {
         return;
     }
     submitting = true;
+    if ((e.submitter || document.activeElement).closest(".filter-bar") ||
+        document.activeElement.closest(".filter-bar")) {
+        holdFilters();
+    }
     go.disabled = true;
     go.textContent = "Finding the closest cards...";
     if (!waiting) {
