@@ -10,46 +10,11 @@
 
 .deck-neighbours { margin: 12px 0 8px; }
 
-.deck-neighbour {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    padding: 6px 8px;
-    border-bottom: 1px solid var(--line);
-    font-size: 16px;
-}
-
-.deck-neighbour-place {
-    min-width: 2.5em;
-    font-variant-numeric: tabular-nums;
-}
-
-.deck-neighbour-name { flex: 1; min-width: 0; }
-
-.deck-neighbour-figure {
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-}
-
-.deck-neighbour.is-you {
-    background: var(--wash);
-    border-left: 3px solid var(--link);
-    font-weight: 600;
-}
-
-.deck-neighbour.is-you .deck-neighbour-figure { color: var(--text); }
-
 .precon-subfigure {
     font-size: 13px;
     color: var(--muted);
     margin-top: 2px;
     cursor: help;
-}
-
-.deck-detail-sub {
-    color: var(--muted);
-    font-size: 16px;
-    margin: 4px 0 16px;
 }
 
 .deck-standing {
@@ -84,41 +49,21 @@
 
 .deck-cards {
     margin: 0 0 8px;
-    columns: 2;
-    column-gap: 24px;
-}
-
-.deck-card {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 5px 0;
-    border-bottom: 1px solid var(--line);
-    break-inside: avoid;
-}
-
-.deck-card-name {
-    color: var(--link);
-    min-width: 0;
-}
-
-.deck-card-score {
-    flex: none;
-    font-variant-numeric: tabular-nums;
-    font-size: 15px;
-    color: var(--score);
+    counter-reset: card;
 }
 
 .deck-detail-foot { margin-top: 18px; }
+
+/* counted here, because standing.js turns the rows around */
+.deck-cards .list-place::before {
+    counter-increment: card;
+    content: counter(card);
+}
 
 .deck-support {
     border-top: 1px solid var(--line);
     padding-top: 12px;
     margin-top: 14px;
-}
-
-@media (max-width: 560px) {
-    .deck-cards { columns: 1; }
 }
 
 .deck-board-link {
@@ -143,10 +88,6 @@
 .deck-list-box { margin: 22px 0; }
 
 .deck-list-box h2 { margin-bottom: 4px; }
-
-.deck-cut { margin: 10px 0 0; }
-
-.deck-detail .deck-money .precon-cur { margin: 6px 0 4px; }
 
 .deck-standing-what { margin-top: 8px; }
 
@@ -177,9 +118,3 @@
     gap: 12px;
     margin-top: 14px;
 }
-
-.deck-card-grid .result.is-over { display: none; }
-
-/* standing.js moves the rows, because css order does nothing in a multi-column list */
-.deck-cards .deck-card.is-over,
-.deck-card-grid .result.is-over { display: none; }

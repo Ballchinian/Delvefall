@@ -6,11 +6,11 @@
 {% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
-<div class="guide precons deck-detail" data-opened="{{ opened }}">
+<div class="page" data-opened="{{ opened }}">
     {% include "partials/deckback.html" %}
 
     <h1>{{ deck_name or 'Your deck' }}</h1>
-    <p class="deck-detail-sub">{{ matched }} card{{ '' if matched == 1 else 's' }} read.</p>
+    <p class="page-sub">{{ matched }} card{{ '' if matched == 1 else 's' }} read.</p>
 
     {% if ranked and panels %}
     {% include "partials/standing.html" %}

@@ -16,7 +16,7 @@
                 panel.querySelector(".deck-card-grid")].filter(Boolean);
     }
 
-    //a second copy of each list would double the page, and css order does nothing in a multi-column list
+    //a second copy of each list would double the page
     function paint(panel) {
         var end = ends[panel.id], n = shown[panel.id];
         lists(panel).forEach(function (box) {

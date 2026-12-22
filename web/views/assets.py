@@ -12,8 +12,8 @@ import rjsmin
 bp = Blueprint("assets", __name__)
 
 #sent as one file. the order matters: between two equal rules the later one wins
-STYLESHEETS = ("base", "components", "header", "card-panel", "filters", "results", "guide", "reports",
-               "precons", "deck-hub", "deck-modes", "deck-read", "swap", "home", "unique", "admin",
+STYLESHEETS = ("base", "components", "layouts", "header", "card-panel", "filters", "results", "guide",
+               "reports", "precons", "deck-hub", "deck-modes", "deck-read", "swap", "home", "unique", "admin",
                "custom", "overrides")
 _JOINED = {"css/site.css": ["css/" + name + ".css" for name in STYLESHEETS]}
 

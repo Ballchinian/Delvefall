@@ -55,7 +55,7 @@ export function paintNothing(cards, heldFor, build) {
     list.innerHTML = "";
     pics.innerHTML = "";
     cards.forEach(function (c) {
-        el("li", "swap-made-row", list).appendChild(cardLink(c.name, "swap-made-out"));
+        el("li", "list-row", list).appendChild(cardLink(c.name, "swap-made-out"));
         pics.appendChild(build(c, ""));
     });
     document.getElementById("swap-nothing").hidden = false;

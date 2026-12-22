@@ -1,0 +1,85 @@
+/* every page but the home page, unique cards and search */
+.page {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.page > p:not(.message) { max-width: 75ch; }
+
+.page-sub {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 16px;
+}
+
+.back { margin: 0 0 4px; font-size: 15px; }
+
+.pills { margin: 10px 0; }
+
+.pills-label { min-width: 84px; }
+
+.list-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--line);
+}
+
+.list-row:hover { background: var(--panel); }
+
+.list-row.is-you {
+    background: var(--wash);
+    font-weight: 600;
+}
+
+.list-place {
+    flex: none;
+    min-width: 2em;
+    color: var(--muted);
+    font-family: var(--serif);
+    font-size: 17px;
+    text-align: right;
+}
+
+.list-main {
+    flex: 1;
+    min-width: 0;
+    font-size: 17px;
+}
+
+.list-figure {
+    flex: none;
+    color: var(--score);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* WCAG 2.5.8: targets at least 24 by 24 css px */
+.adv-help a,
+.back a,
+.list-row a,
+.page-sub a {
+    display: inline-block;
+    line-height: 24px;
+}
+
+.form-and-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 32px;
+    align-items: start;
+}
+
+.form-and-side h2 { margin: 0 0 8px; font-size: 20px; }
+
+@media (max-width: 760px) {
+    .form-and-side { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+@media (max-width: 560px) {
+    .pills-label { min-width: 100%; }
+    .list-row { gap: 10px; }
+}

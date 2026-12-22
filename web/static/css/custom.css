@@ -1,32 +1,9 @@
-.custom {
-    max-width: 860px;
-    margin: 0 auto;
-}
-
-.custom-lede { max-width: 640px; }
-
-.custom-cols {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 28px;
-    align-items: start;
-    margin-top: 18px;
-}
-
-@media (max-width: 760px) {
-    .custom-cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    /* centred, this takes the card's 300px, which the card's own percentage cannot shrink */
-    .custom-preview { justify-self: center; max-width: 100%; }
-}
-
 .custom-optional {
     font-style: italic;
     cursor: help;
 }
 
-.custom-fields input[type="text"] { margin-bottom: 14px; }
-
-.custom-fields textarea { margin-bottom: 12px; }
+.custom-fields .field { margin-bottom: 14px; }
 
 .custom-go { gap: 12px; }
 
@@ -41,6 +18,7 @@
 
 .ink-card {
     width: 300px;
+    margin: 0 auto;
     max-width: 100%;
     aspect-ratio: 488 / 680;
     display: flex;

@@ -9,11 +9,11 @@
 {% block head_extra %}{{ jsonld.crumbs([("Delvefall", request.url_root), ("Deck lens", None)]) }}{% endblock %}
 
 {% block content %}
-<div class="guide deck-hub">
+<div class="page">
     <h1>The deck lens: a Commander deck analyzer</h1>
-    <p class="deck-hub-lede">Give it a deck. It reads what the cards <em>do</em>, tells you
+    <p class="page-sub">Give it a deck. It reads what the cards <em>do</em>, tells you
     how the deck stands against every Commander precon, and offers you swaps card by card.</p>
-    <p class="deck-hub-promise">No accounts, nothing saved on our side, nothing to sign up for.</p>
+    <p class="page-sub">No accounts, nothing saved on our side, nothing to sign up for.</p>
 
     {% if error %}<p class="message">{{ error }}</p>{% endif %}
 
@@ -22,8 +22,8 @@
     the right and this will go through: reading a deck saves it, and the shelf will not
     drop an old deck to make room for a new one.</p>
 
-    <div class="deck-hub-cols">
-        <div class="deck-hub-main">
+    <div class="form-and-side">
+        <div>
             <form class="deck-import" action="/deck/open" method="post">
                 <label class="field-label" for="url">Import from Archidekt or Moxfield</label>
                 <div class="deck-import-row">
@@ -58,7 +58,7 @@
             readable from either end.</p>
         </div>
 
-        <aside class="deck-recent" id="deck-recent" hidden>
+        <aside class="box box-wash deck-recent" id="deck-recent" hidden>
             <h2>Your saved decks</h2>
             <ul class="plain-list deck-recent-list" id="deck-recent-list"></ul>
             <p class="note deck-hub-note">Saved to this browser the moment a deck is read, and

@@ -35,15 +35,6 @@
 
 .swap-made { margin: 0 0 10px; }
 
-.swap-made-row {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 5px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 16px;
-}
-
 .swap-made-out, .swap-made-in { text-decoration: none; }
 
 .swap-made-out {
@@ -74,9 +65,6 @@
     gap: 6px;
     margin-bottom: 20px;
 }
-
-.swap-made .swap-made-row.is-over,
-.swap-pairs .swap-pair.is-over { display: none; }
 
 .swap-pairs {
     display: flex;
@@ -172,7 +160,7 @@
 
 .swap-pair .swap-undo { grid-column: 1 / -1; justify-self: start; }
 
-.swap-made-row .swap-undo { margin-left: auto; }
+.swap-made .swap-undo { margin-left: auto; }
 
 @media (max-width: 560px) {
     .swap-pair { grid-template-columns: minmax(0, 1fr); gap: 8px; }

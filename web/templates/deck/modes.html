@@ -6,13 +6,13 @@
 {% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
-<div class="guide deck-hub deck-modes">
-    <p class="precon-back"><a href="/deck">&larr; Use a different deck</a></p>
+<div class="page">
+    <p class="back"><a href="/deck">&larr; Use a different deck</a></p>
 
     <h1 id="deck-title">{{ deck_name or 'Your deck' }}</h1>
 
     {# an import that read 40 of 100 cards shows up here first #}
-    <p class="deck-detail-sub">{{ matched }} card{{ '' if matched == 1 else 's' }} read in{% if missing %},
+    <p class="page-sub">{{ matched }} card{{ '' if matched == 1 else 's' }} read in{% if missing %},
     {{ missing|length }} not found{% endif %}.</p>
 
     {# a precon handed straight here skips /deck, which refuses a full shelf #}
