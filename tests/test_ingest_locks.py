@@ -20,12 +20,16 @@ def connects(tree):
             and ast.unparse(n.func) == "psycopg.connect"]
 
 
+#it writes only its own table, while the step it describes holds the lock
+OUTSIDE_THE_LOCK = {"run_log.py"}
+
+
 class TestEveryIngestStepTakesTheLock:
     def test_nothing_opens_a_connection_without_it(self):
         #rebuild_lines.py takes it inside its calls, and test_rebuild_lines covers each one
         for name, tree in modules():
             made = calls(tree)
-            if "psycopg.connect" not in made:
+            if "psycopg.connect" not in made or name in OUTSIDE_THE_LOCK:
                 continue
             assert [c for c in made if c.startswith("locks.")], name + " connects without taking the lock"
 

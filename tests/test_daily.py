@@ -7,6 +7,13 @@ from conftest import ROOT
 from ingest import daily
 
 
+@pytest.fixture(autouse=True)
+def no_outside_services(monkeypatch):
+    #empty, not deleted, so a .env file cannot fill in the live database
+    monkeypatch.setenv("DATABASE_URL", "")
+    monkeypatch.delenv("UPDATE_PING_URL", raising=False)
+
+
 @pytest.fixture
 def step(tmp_path, monkeypatch):
     ran = tmp_path / "ran.txt"
