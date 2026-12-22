@@ -192,6 +192,12 @@ def serve_static(filename):
     return resp.make_conditional(request)
 
 
+#unfurls on other sites hold the share picture's address, and google the logo's
+@app.route("/static/<any(DelvefallShare, DelvefallLogo):name>.png")
+def moved_image(name):
+    return redirect(static_url("images/" + name + ".png"), code=301)
+
+
 #no "{" inside a token: [^}]+ is quadratic on a run of open braces, 40,000 took
 #7s, and /custom draws whatever was posted. no printed card has one
 _MANA_TOKEN = re.compile(r"\{([^{}]+)\}")
