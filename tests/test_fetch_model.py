@@ -10,9 +10,9 @@ import pytest
 
 from conftest import ROOT
 
-#by path, because embed/ is not a package
+#by path, because model_service/ is not a package
 _spec = importlib.util.spec_from_file_location(
-    "fetch_model", os.path.join(ROOT, "embed", "fetch_model.py"))
+    "fetch_model", os.path.join(ROOT, "model_service", "fetch_model.py"))
 fetch_model = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fetch_model)
 

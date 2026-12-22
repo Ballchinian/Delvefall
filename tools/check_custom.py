@@ -37,7 +37,7 @@ def main():
         print("set DATABASE_URL first")
         sys.exit(1)
     if not os.environ.get("EMBED_URL"):
-        print("set EMBED_URL first, eg http://127.0.0.1:8081 with embed/app.py running")
+        print("set EMBED_URL first, eg http://127.0.0.1:8081 with model_service/app.py running")
         sys.exit(1)
 
     #the visit counter would count a visit per card

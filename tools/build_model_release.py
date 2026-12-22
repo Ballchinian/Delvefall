@@ -9,8 +9,8 @@ import tarfile
 import argparse
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-NOTICE = os.path.join(ROOT, "embed", "NOTICE")
-RELEASE = os.path.join(ROOT, "embed", "model_release.json")
+NOTICE = os.path.join(ROOT, "model_service", "NOTICE")
+RELEASE = os.path.join(ROOT, "model_service", "model_release.json")
 
 REPO = "Ballchinian/Delvefall"
 NAME = "mtg-tagtuned-embeddinggemma-300m"
@@ -86,12 +86,12 @@ def build(source, out_dir, revision):
         f.write("\n")
 
     print("\n%.2f gb, sha256 %s" % (record["bytes"] / 1e9, sha256))
-    print("wrote embed/model_release.json")
+    print("wrote model_service/model_release.json")
     print("\nnext, by hand:")
     print("  1. gh release create " + tag + " " + tar_path + " --repo " + REPO)
     print("     (or the releases page: new release, tag " + tag + ", attach the tar)")
-    print("  2. python embed/fetch_model.py --dest <a scratch folder>   to prove the url and hash")
-    print("  3. commit embed/model_release.json")
+    print("  2. python model_service/fetch_model.py --dest <a scratch folder>   to prove the url and hash")
+    print("  3. commit model_service/model_release.json")
 
 
 def main():

@@ -1,4 +1,4 @@
-#embed/ is built on its own, so it cannot import from common/ and holds copies
+#model_service/ is built on its own, so it cannot import from common/ and holds copies
 
 import ast
 import sys
@@ -27,9 +27,9 @@ def same(what, a, b, where):
         problems.append(what + " drifted " + where)
 
 
-same("EMBED_PROMPT", assign_value("embed/app.py", "EMBED_PROMPT"),
+same("EMBED_PROMPT", assign_value("model_service/app.py", "EMBED_PROMPT"),
      assign_value("ingest/embed_model.py", "EMBED_PROMPT"),
-     "between embed/app.py and ingest/embed_model.py")
+     "between model_service/app.py and ingest/embed_model.py")
 
 def pinned(path, package):
     for line in read(path).splitlines():
@@ -53,17 +53,17 @@ def torch_installed_by(path):
 
 ingest_torch = pinned("ingest/requirements.txt", "torch")
 #every image that embeds has to use the table's torch
-for path in ("ingest/Dockerfile", "embed/Dockerfile", ".github/workflows/backfill.yml"):
+for path in ("ingest/Dockerfile", "model_service/Dockerfile", ".github/workflows/backfill.yml"):
     same("the torch pin", torch_installed_by(path), ingest_torch,
          "between " + path + " and ingest/requirements.txt")
 
 for package in ("sentence-transformers", "transformers", "tokenizers", "numpy"):
-    same("the " + package + " pin", pinned("embed/requirements.txt", package),
+    same("the " + package + " pin", pinned("model_service/requirements.txt", package),
          pinned("ingest/requirements.txt", package),
-         "between embed/requirements.txt and ingest/requirements.txt")
+         "between model_service/requirements.txt and ingest/requirements.txt")
 
 if problems:
     for p in problems:
         print("DRIFT: " + p)
     sys.exit(1)
-print("embed/ and every version pin match ingest/")
+print("model_service/ and every version pin match ingest/")

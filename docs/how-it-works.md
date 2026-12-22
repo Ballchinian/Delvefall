@@ -83,7 +83,7 @@ Numbers were measured between July and December 2026, on about 31,000 cards and 
 
 **The site is built from the top of the repository.** It shares code with the daily update through `common/`, such as the rules that clean a card's text, so both always read a card the same way. On Railway the service has no root directory and sets `RAILWAY_DOCKERFILE_PATH=web/Dockerfile`.
 
-**The model service keeps its own copies.** It is built from `embed/` alone, so `tools/check_sync.py` compares its prompt and library versions with the daily update's on every push.
+**The model service keeps its own copies.** It is built from `model_service/` alone, so `tools/check_sync.py` compares its prompt and library versions with the daily update's on every push.
 
 ## The daily update
 
