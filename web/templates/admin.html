@@ -3,7 +3,10 @@
 {% block title %}Feedback review - Delvefall{% endblock %}
 
 {% block content %}
-    <h1>Feedback review</h1>
+    <div class="row fb-top">
+        <h1>Feedback review</h1>
+        <form method="post" action="/admin/sign-out"><button class="button button-quiet">Sign out</button></form>
+    </div>
 
     <h2>The model and the column</h2>
     {# a service on other weights makes every percent quietly wrong, and nothing else on the site shows it #}
@@ -15,7 +18,7 @@
             worst cosine <strong>{{ "%.9f"|format(model.worst) }}</strong>, weights {{ model.sha256[:12] or "unknown" }}
             {% else %}no parity answer: {{ model.why }}{% endif %}
             ({% if model_age %}{{ model_age }} min ago{% else %}just now{% endif %},
-            <a href="/admin?key={{ key }}&amp;parity=1">check again</a>)</li>
+            <a href="/admin?parity=1">check again</a>)</li>
     </ul>
 
     <h2>Daily visitors</h2>
@@ -90,11 +93,11 @@
         <div class="note fb-meta">filters: {{ r.filters }}</div>
         <div class="note fb-meta">model: {{ r.model }}</div>
         <div class="row fb-actions">
-            <form method="post" action="/admin/act?key={{ key }}">
+            <form method="post" action="/admin/act">
                 <input type="hidden" name="id" value="{{ r.id }}">
                 <button name="action" value="accepted" class="button button-gold fb-accept">Accept</button>
             </form>
-            <form method="post" action="/admin/act?key={{ key }}">
+            <form method="post" action="/admin/act">
                 <input type="hidden" name="id" value="{{ r.id }}">
                 <button name="action" value="rejected" class="button button-quiet">Reject</button>
             </form>
@@ -128,11 +131,11 @@
             {% if r.kind == 'deckline' %}"{{ r.reason }}" -&gt; {{ r.cards[0].name }}
             {%- else %}{{ r.cards[0].name }} -&gt;
             {% if r.kind == 'tag' %}{{ r.tag }}{% else %}{{ r.cards[1].name }}{% endif %}{% endif %}</span>
-        <form method="post" action="/admin/act?key={{ key }}">
+        <form method="post" action="/admin/act">
             <input type="hidden" name="id" value="{{ r.id }}">
             <button name="action" value="archived" class="button button-quiet">copied, archive it</button>
         </form>
-        <form method="post" action="/admin/act?key={{ key }}">
+        <form method="post" action="/admin/act">
             <input type="hidden" name="id" value="{{ r.id }}">
             <button name="action" value="pending" class="button button-quiet">back to pending</button>
         </form>

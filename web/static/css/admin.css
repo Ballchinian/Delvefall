@@ -1,3 +1,9 @@
+.sign-in { max-width: 360px; }
+
+.sign-in .button { margin-top: 14px; }
+
+.fb-top { justify-content: space-between; }
+
 .fb-row { margin-top: 14px; }
 
 .fb-head {

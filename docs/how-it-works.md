@@ -103,6 +103,14 @@ Numbers were measured between July and December 2026, on about 31,000 cards and 
 
 **One update at a time.** A lock in the database keeps the daily update and any maintenance script apart. Times of day cannot do that, since a run can start late or by hand.
 
+## The admin page
+
+**One password, no accounts.** The site has one owner. The password is `ADMIN_KEY` on Railway, and with none set every admin address is a 404.
+
+**The sign-in is a signed cookie.** Its key is made from the password, so changing the password signs out every browser, and nothing about a session is stored. The cookie lasts 30 days, goes only to `/admin`, and is not sent when another site submits a form here.
+
+**Five wrong passwords lock an address out for 15 minutes.** The count is kept in memory by each web worker, so the real limit is up to ten, and a restart clears it. A long random password is what keeps the page safe. The limit only slows guessing.
+
 ## The database
 
 **Vectors are stored at half precision.** Each then fits inside its row. It moved 3 of 7,935 search percentages by one point and left the top 100 unique cards in the same order. Any sum done outside the database has to restore the vectors to length 1 first.

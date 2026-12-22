@@ -1,17 +1,18 @@
-import os
 import time
 import json
 
-from flask import Blueprint, abort, redirect, render_template, request
+from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from common.embedding import EMBED_TYPE
 from db import pool
 from visitors import SPLIT_COUNTS, _utc_day, usage_row
+from views.admin_sign_in import require_sign_in
 import model_client
 
 bp = Blueprint("admin", __name__)
 
-ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
+#every admin route, so a new one cannot be left open
+bp.before_request(require_sign_in)
 
 
 #a check wakes the model service, and this page reloads after every review
@@ -22,11 +23,6 @@ _parity = {"model": None, "at": 0.0}
 
 def parity_due(asked):
     return asked or _parity["model"] is None or time.monotonic() - _parity["at"] >= PARITY_EVERY
-
-
-def admin_allowed():
-    #404 and not 403, so the page does not admit it exists
-    return ADMIN_KEY != "" and request.args.get("key", "") == ADMIN_KEY
 
 
 def read_snapshot(r):
@@ -160,8 +156,6 @@ def report_view(r, images):
 
 @bp.route("/admin")
 def admin():
-    if not admin_allowed():
-        abort(404)
     with pool.connection() as conn:
         rows = conn.execute("""SELECT * FROM feedback WHERE status IN ('pending', 'accepted')
                                ORDER BY created_at DESC""").fetchall()
@@ -178,7 +172,7 @@ def admin():
         _parity["model"] = model_client.parity(model_rows)
         _parity["at"] = time.monotonic()
 
-    return render_template("admin.html", key=ADMIN_KEY,
+    return render_template("admin.html",
                            pending=[report_view(r, images) for r in rows if r["status"] == "pending"],
                            accepted=[report_view(r, images) for r in rows if r["status"] == "accepted"],
                            usage=usage, embed_type=embed_type, declared_type=EMBED_TYPE,
@@ -189,8 +183,6 @@ def admin():
 
 @bp.route("/admin/act", methods=["POST"])
 def admin_act():
-    if not admin_allowed():
-        abort(404)
     try:
         fid = int(request.form.get("id", ""))
     except ValueError:
@@ -200,4 +192,4 @@ def admin_act():
         abort(400)
     with pool.connection() as conn:
         conn.execute("UPDATE feedback SET status = %s WHERE id = %s", (action, fid))
-    return redirect("/admin?key=" + ADMIN_KEY)
+    return redirect(url_for("admin.admin"))
