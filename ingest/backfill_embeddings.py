@@ -1,16 +1,10 @@
 #swapping EMBED_MODEL overwrites every vector, so a trial fills embedding_v2 instead
 
-import os
 import sys
 import argparse
 
-import psycopg
-from pgvector.psycopg import register_vector
-
-from common import locks
-from common.connection import KEEPALIVE
-
 from ingest.embed_model import EMBED_MODEL, EMBED_PROMPT, EMBED_TYPE
+from ingest.start import open_database
 
 TARGET = "embedding_v2"
 
@@ -28,23 +22,10 @@ def main():
                     help="build the hnsw index when the fill is complete")
     args = ap.parse_args()
 
-    db_url = os.environ.get("DATABASE_URL")
-    if not db_url:
-        print("set DATABASE_URL first (the postgres connection string)")
-        sys.exit(1)
-
     model_name = args.model or EMBED_MODEL
     prompt = args.prompt if args.prompt is not None else EMBED_PROMPT
 
-    conn = psycopg.connect(db_url, **KEEPALIVE)
-    #the schema is the first write, so the lock comes before it
-    if not locks.claim(conn):
-        print("something else holds the ingest lock, waiting for it...")
-        locks.hold(conn)
-    register_vector(conn)
-    schema_path = os.path.join(os.path.dirname(__file__), "..", "common", "schema.sql")
-    with open(schema_path, encoding="utf-8") as f:
-        conn.execute(f.read())
+    conn = open_database()
     #here and not in schema.sql, so the column only exists during a trial
     conn.execute("ALTER TABLE lines ADD COLUMN IF NOT EXISTS " + TARGET + " " + EMBED_TYPE)
     conn.commit()

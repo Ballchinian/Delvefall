@@ -2,17 +2,14 @@ import os
 import sys
 import hashlib
 
-import psycopg
-from pgvector.psycopg import register_vector
 
-from common import locks
-from common.connection import KEEPALIVE
 from common.cards import (keep_card, split_lines, get_text, get_image, get_back_image, read_bulk,
                           can_command, get_mana_cost)
 from ingest.downloads import BULK_URL, cheapest_prices, download_bulk, get_with_retries
 from ingest.embed_model import (EMBED_MODEL, EMBED_PROMPT, EMBED_TYPE, build_aside, model_release,
                                 record_run, swap_in, swapping_models)
 from ingest.line_scores import recompute_uniqueness, recount_line_stats
+from ingest.start import open_database
 
 DOWNLOAD_FILE = "oracle-cards.jsonl.gz"
 
@@ -26,23 +23,8 @@ def card_hash(card):
 
 
 def main():
-    db_url = os.environ.get("DATABASE_URL")
-    if not db_url:
-        print("set DATABASE_URL first (the postgres connection string)")
-        sys.exit(1)
-
     release = model_release()
-    conn = psycopg.connect(db_url, **KEEPALIVE)
-    #the schema is the first write, so the lock comes before it
-    if not locks.claim(conn):
-        print("something else holds the ingest lock, waiting for it...")
-        locks.hold(conn)
-
-    schema_path = os.path.join(os.path.dirname(__file__), "..", "common", "schema.sql")
-    with open(schema_path, encoding="utf-8") as f:
-        conn.execute(f.read())
-    conn.commit()
-    register_vector(conn)
+    conn = open_database()
 
     #schema.sql works with either type, so this is the only place an owed rebuild is mentioned
     live = conn.execute("""SELECT format_type(atttypid, atttypmod) FROM pg_attribute

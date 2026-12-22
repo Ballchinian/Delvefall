@@ -5,12 +5,10 @@ import sys
 import json
 import math
 
-import psycopg
 
-from common import locks
-from common.connection import KEEPALIVE
 from common.cards import read_bulk
 from ingest.downloads import BULK_URL, get_with_retries, download_bulk
+from ingest.start import open_database
 
 TAGS_FILE = "oracle-tags.jsonl.gz"
 
@@ -31,20 +29,7 @@ INHERITED_WEIGHT = 0.5
 
 
 def main():
-    db_url = os.environ.get("DATABASE_URL")
-    if not db_url:
-        print("set DATABASE_URL first (the postgres connection string)")
-        sys.exit(1)
-
-    conn = psycopg.connect(db_url, **KEEPALIVE)
-    #the schema is the first write, so the lock comes before it
-    if not locks.claim(conn):
-        print("something else holds the ingest lock, waiting for it...")
-        locks.hold(conn)
-    schema_path = os.path.join(os.path.dirname(__file__), "..", "common", "schema.sql")
-    with open(schema_path, encoding="utf-8") as f:
-        conn.execute(f.read())
-    conn.commit()
+    conn = open_database()
 
     print("asking scryfall where the tag bulk file lives...")
     bulk = None

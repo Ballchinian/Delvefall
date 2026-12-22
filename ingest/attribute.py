@@ -1,13 +1,9 @@
 import os
-import sys
 
 import numpy as np
-import psycopg
-from pgvector.psycopg import register_vector
 
-from common import locks
-from common.connection import KEEPALIVE
 from common.vectors import unit_rows
+from ingest.start import open_database
 
 #wide enough for a common line, narrow enough that a rare one stays in its family
 NEIGHBOURS = 200
@@ -33,21 +29,7 @@ def embed_column():
 
 
 def main():
-    db_url = os.environ.get("DATABASE_URL")
-    if not db_url:
-        print("set DATABASE_URL first (the postgres connection string)")
-        sys.exit(1)
-
-    conn = psycopg.connect(db_url, **KEEPALIVE)
-    #the schema is the first write, so the lock comes before it
-    if not locks.claim(conn):
-        print("something else holds the ingest lock, waiting for it...")
-        locks.hold(conn)
-    register_vector(conn)  #without this the embeddings arrive as strings
-    schema_path = os.path.join(os.path.dirname(__file__), "..", "common", "schema.sql")
-    with open(schema_path, encoding="utf-8") as f:
-        conn.execute(f.read())
-    conn.commit()
+    conn = open_database()
 
     total_cards = conn.execute("SELECT count(*) FROM cards").fetchone()[0]
     if not total_cards:
