@@ -1,5 +1,5 @@
-#one shared connection pool for the whole app. register_vector teaches each
-#connection the pgvector column type, so embeddings come back as arrays that can
+#one shared connection pool for the whole app. register_vector teaches a
+#connection the pgvector column types, so embeddings come back as arrays that can
 #go straight into the next query
 
 import os
@@ -8,8 +8,21 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from pgvector.psycopg import register_vector
 
+#what the first connection learned, handed to every later one. register_vector
+#builds new classes on each call and psycopg caches those for the life of the
+#process, about 22kb a connection, and the pool replaces connections all day
+_vector_types = None
+
+
+def connect_kwargs():
+    return {"row_factory": dict_row, "context": _vector_types}
+
+
 def setup(conn):
-    register_vector(conn)
+    global _vector_types
+    if conn.adapters.types.get("vector") is None:
+        register_vector(conn)
+        _vector_types = conn.adapters
     #ef_search doubles as the scan's result CAP, so it has to cover the LIMIT
     #400. the iterative scan keeps walking the graph in order when filters
     #discard candidates
@@ -55,7 +68,7 @@ pool = ConnectionPool(
     os.environ["DATABASE_URL"],
     min_size=4,
     max_size=10,
-    kwargs={"row_factory": dict_row},
+    kwargs=connect_kwargs,
     configure=setup,
     check=ConnectionPool.check_connection,
     open=True,
