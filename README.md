@@ -28,7 +28,7 @@ New cards and prices arrive by themselves every day.
 
 **Original does not mean unpopular.** Across the ready-made Commander decks, how original a deck is has almost no connection to how much its cards get played.
 
-The full story of the model, with every test and score, is in [training/README.md](training/README.md).
+The full story of the model, with every test and score, is in [training/README.md](training/README.md). The reasons behind the rest of the site are in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Tech stack
 
