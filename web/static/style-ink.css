@@ -317,6 +317,19 @@ main {
     min-height: 70vh;
 }
 
+/* the reading pages are columns sized in px, which sit small and lost in the
+   middle of a big window */
+:root { --column-zoom: 1; }
+
+body:not(.wide) main {
+    zoom: var(--column-zoom);
+    min-height: calc(70vh / var(--column-zoom));
+}
+
+@media (min-width: 1900px) { :root { --column-zoom: 1.15; } }
+
+@media (min-width: 2300px) { :root { --column-zoom: 1.3; } }
+
 /* pages built from bands that run edge to edge. each band pads itself */
 body.wide main {
     max-width: none;
@@ -412,16 +425,16 @@ body.wide main {
     --wash: rgba(255, 255, 255, .38);
 }
 
-.card-hero .type-line { margin: 14px 0 18px; font-size: 18px; }
+.card-hero .type-line { margin: 14px 0 18px; font-size: clamp(18px, .95vw, 26px); }
 
 .card-hero .oracle {
     max-width: 30em;
     margin: 0 -10px;
-    font-size: 22px;
+    font-size: clamp(22px, 1.25vw, 34px);
     line-height: 1.35;
 }
 
-.card-hero .oracle.is-long { font-size: 17px; max-width: 38em; }
+.card-hero .oracle.is-long { font-size: clamp(17px, .9vw, 24px); max-width: 38em; }
 
 .card-hero .oracle img { width: .9em; height: .9em; }
 
@@ -2345,7 +2358,7 @@ body.home { background: var(--bar); }
     line-height: .96;
 }
 
-.home-find p { margin: 0; max-width: 32em; font-size: 19px; }
+.home-find p { margin: 0; max-width: 32em; font-size: clamp(19px, 1vw, 28px); }
 
 .home-search {
     flex: none;
@@ -2434,7 +2447,7 @@ body.home { background: var(--bar); }
     align-items: center;
     gap: 20px;
     border-radius: 3px 0 0 3px;
-    font-size: 22px;
+    font-size: clamp(22px, 1.25vw, 34px);
     font-weight: 700;
     line-height: 1.2;
     background: var(--bar-colour);
@@ -2476,7 +2489,7 @@ body.home { background: var(--bar); }
     line-height: .96;
 }
 
-.home-unique-head p { margin: 0 0 22px; max-width: 34em; font-size: 20px; }
+.home-unique-head p { margin: 0 0 22px; max-width: 34em; font-size: clamp(20px, 1vw, 28px); }
 
 .home-deal {
     display: inline-flex;
@@ -3066,7 +3079,7 @@ body.home { background: var(--bar); }
 
 /* the same fold as the precon board's method note */
 .unique-board-fold {
-    max-width: 860px;
+    max-width: 1720px;
     margin: 40px auto 0;
     padding: 10px 16px;
     background: var(--wash);
@@ -3082,18 +3095,22 @@ body.home { background: var(--bar); }
 }
 
 .unique-board-note {
+    max-width: 52em;
     color: var(--muted);
     font-size: 15px;
     margin: 0 0 18px;
 }
 
 .unique-board {
+    columns: 520px;
+    column-gap: 40px;
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
 .unique-row {
+    break-inside: avoid;
     display: flex;
     align-items: baseline;
     gap: 14px;
