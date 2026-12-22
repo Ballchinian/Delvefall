@@ -2,11 +2,11 @@
 #model_release.json and unpacks them into --dest.
 #
 #STDLIB ONLY, deliberately: the Dockerfile runs it before pip has installed
-#anything, and the ingest workflow runs it without adding a dependency to
+#anything, and the ingest image runs it without adding a dependency to
 #ingest/requirements.txt. nothing here imports torch.
 #
-#both runners call this and get byte identical weights, which is the whole
-#point: github actions embeds the table every morning and railway embeds what a
+#both images call this and get byte identical weights, which is the whole
+#point: the daily job embeds the table and the embed service embeds what a
 #visitor types, and a card that reads 0% original has to read 0% on both.
 #
 #    python embed/fetch_model.py --dest /model

@@ -325,7 +325,7 @@ with pool.connection() as _conn:
     #also in schema.sql, and also here because railway only deploys web/. what
     #each holds is at todays_salt/count_visit below
     #also in schema.sql. here as well because railway deploys web/ ON PUSH and the
-    #ingest runs at 9am: without this every precon page 500s on the column in
+    #ingest runs once a day: without this every precon page 500s on the column in
     #between. true means "show the link", so a database waiting for its first
     #check behaves exactly as it did before the column existed
     boot_column(_conn, "decks", "source_ok",
@@ -376,7 +376,7 @@ with pool.connection() as _conn:
     #waiting for an ingest. after the first run it matches no rows
     boot_ddl(_conn, "UPDATE feedback SET ip = '' WHERE ip <> '' AND length(ip) <> 64")
     #also in schema.sql, and also here because railway deploys web/ ON PUSH while
-    #the ingest waits for 9am: without it every /custom 500s on the chip query in
+    #the ingest waits for its daily run: without it every /custom 500s on the chip query in
     #between. tools/load_tag_probe.py is what fills it, so empty is the normal
     #state until that has run and the page simply shows no chips
     boot_ddl(_conn, """CREATE TABLE IF NOT EXISTS tag_probe (
@@ -387,7 +387,7 @@ with pool.connection() as _conn:
         types  jsonb NOT NULL DEFAULT '{}'
     )""")
     #the sitemap's lastmod reads this column, and web deploys on push while the
-    #ingest waits for 9am: without it here every sitemap-cards part 500s in
+    #ingest waits for its daily run: without it here every sitemap-cards part 500s in
     #between. it only makes the column EXIST, update.py is what fills it.
     #IF EXISTS on the table because cards belongs to the ingest, and a database it
     #has never touched has no such table to alter

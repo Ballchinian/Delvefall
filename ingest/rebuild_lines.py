@@ -128,7 +128,7 @@ def clear(conn):
 
 def create(conn):
     #an empty lines_new. fill copies the live rows into it, a model swap in
-    #update.py COPYs the new model's rows in from the runner
+    #update.py COPYs the new model's rows in from the ingest
     alone(conn)
     clear(conn)
     conn.execute("CREATE TABLE lines_new (LIKE lines INCLUDING DEFAULTS INCLUDING STORAGE)")

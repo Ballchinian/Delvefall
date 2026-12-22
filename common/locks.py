@@ -1,6 +1,6 @@
 #one advisory lock, so the daily ingest and any maintenance tool never write to
 #the tables the site reads at the same time. the clock cannot do this job:
-#update.yml asks for 9 utc and github has started it anywhere from 12:43 to 15:46.
+#a run started by hand, or one that overruns, lands at any hour.
 #
 #postgres ties the lock to the connection, not to a transaction: it survives a
 #rollback and goes when the connection closes, a crashed run included. the number

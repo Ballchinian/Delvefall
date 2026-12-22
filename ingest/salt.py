@@ -124,7 +124,7 @@ def main():
     print("updated " + str(touched) + " cards, " + str(have) + "/" + str(total) + " now carry a salt score")
     conn.close()
 
-    #a quarter of a gigabyte uncompressed, not left behind on the runner
+    #a quarter of a gigabyte uncompressed, not left behind on the disk
     try:
         os.remove(ATOMIC_FILE)
     except OSError:

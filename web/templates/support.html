@@ -13,9 +13,9 @@
 
     <h2>What it costs</h2>
     <p>Running the site comes to <strong>{{ running_cost }}</strong>. That is the Postgres
-    database the card vectors live in, and the domain. The daily update pipeline runs on
-    GitHub Actions, which is free at this size, and the language model only ever runs inside
-    that pipeline, so there is no expensive server sitting there waiting for a search.</p>
+    database the card vectors live in, and the domain. The daily update runs for a few minutes
+    and shuts down again, and the language model only wakes for that and for the custom card
+    page, so there is no expensive server sitting there waiting for a search.</p>
     <p>It is a small number on purpose. This is a side project, not a business, and nothing
     on the site is behind a payment.</p>
 

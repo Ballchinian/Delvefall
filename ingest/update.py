@@ -6,7 +6,7 @@
 #gets streamed through for each card's cheapest paper printing instead.
 #
 #against an empty database everything counts as new, ~61k lines to embed and a
-#few minutes. github actions runs it daily, or from the repo root:
+#few minutes. ingest/daily.py runs it every day, or from the repo root:
 #    python -m ingest.update
 #with DATABASE_URL set
 
@@ -36,7 +36,7 @@ PRICES_FILE = "default-cards.jsonl.gz"
 #
 #this constant is the model's NAME and embed/model_release.json names its
 #WEIGHTS. meta records both, and a run finding either one different rebuilds
-#every vector. update.yml sets EMBED_MODEL_DIR to that release, the one the
+#every vector. ingest/Dockerfile sets EMBED_MODEL_DIR to that release, the one the
 #model service is built from, so the vectors in the table and the one the site
 #makes of what a visitor typed come out of the same file. unset, the name is a
 #private hugging face repo read at the release's revision, and HF_TOKEN has to
@@ -186,7 +186,7 @@ def recompute_uniqueness(conn):
     #
     #the math is numpy, not pgvector: 31k exact nearest neighbour queries measured
     #~370ms each on the railway box, call it three hours of pegged production
-    #database, against about a minute for one matrix multiply on the runner
+    #database, against about a minute for one matrix multiply here
     print("recomputing uniqueness scores...")
     import numpy as np  #late import like torch below, the no-op runs skip it
     from common.vectors import unit_rows
@@ -301,7 +301,7 @@ def swap_in(conn):
     #vectors and meta's embed_model go live in the one commit.
     #
     #line_tags empties because its ids point into the old table. attribute.py,
-    #the workflow's last step, fills it again.
+    #the daily job's last step, fills it again.
     #
     #a savepoint per try, so a search outlasting the lock timeout rolls back the
     #swap and not the encode before it. line_stats is locked in exchange's own
@@ -348,7 +348,7 @@ def publish_calibration(conn):
 
 
 def model_release():
-    #the weights EMBED_MODEL means: the github release update.yml fetches and the
+    #the weights EMBED_MODEL means: the github release ingest/Dockerfile fetches and the
     #model service is built from. its sha256 is what identifies the model, since
     #a retrain released under the same repo keeps the name.
     #
@@ -468,7 +468,7 @@ def main():
             prices_bulk = item
     updated_at = bulk["updated_at"]
 
-    #the gate that makes rerunning the workflow free: this exact bulk file was
+    #the gate that makes rerunning the job free: this exact bulk file was
     #already processed. a model change rebuilds either way
     row = conn.execute("SELECT value FROM meta WHERE key = 'scryfall_updated_at'").fetchone()
     if not model_changed and row and row[0] == updated_at:
