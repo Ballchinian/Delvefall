@@ -104,7 +104,7 @@ body.wide .filter-bar {
     min-height: 44px;
 }
 
-.filter-actions button.is-waiting { box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px var(--link); }
+.filter-bar button.is-waiting { box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px var(--link); }
 
 .filter-narrow {
     flex: 1 1 320px;
@@ -317,7 +317,14 @@ body.wide .filter-bar {
     font-size: 16px;
 }
 
+/* hidden and not removed, so the bar keeps its shape while the menu is open */
+@media (min-width: 701px) {
+    .filter-bar:has(.adv-filters[open]) .filter-actions button { visibility: hidden; }
+}
+
 @media (max-width: 700px) {
+    .filter-bar:has(.filter-actions) .adv-apply { display: none; }
+
     .adv-filters { position: static; flex-basis: 100%; }
 
     .adv-panel {
