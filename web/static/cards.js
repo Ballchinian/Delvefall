@@ -166,8 +166,7 @@ document.addEventListener("click", function(e) {
             return;
         }
     }
-    //links and buttons keep working: /unique's "what comes closest?" link lives
-    //inside a .more-lines
+    //links and buttons keep working
     if (!el || !el.title || e.target.closest("a, button")) {
         return;
     }

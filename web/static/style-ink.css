@@ -1350,8 +1350,7 @@ a.card-name { color: var(--link); }
     white-space: pre-line;
 }
 
-/* muted and NOT gold: gold is the match-percent colour, and on /unique this same
-   class holds an actual link */
+/* muted and NOT gold: gold is the match-percent colour */
 .more-lines {
     color: var(--muted);
     font-size: 14px;
@@ -2720,13 +2719,6 @@ body.home { background: var(--bar); }
 }
 
 #unique-reset:hover { border-color: var(--text); color: var(--text); }
-
-/* underlined like every other link, so it stops sharing a colour with
-   the standing above it */
-.more-lines a {
-    color: var(--link);
-    text-decoration: underline;
-}
 
 /* ---- the feedback loop: report flags, the report bar, /admin ---- */
 

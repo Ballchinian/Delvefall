@@ -268,11 +268,6 @@ function render(c) {
     line.title = "its most one-of-a-kind line, the one furthest from anything else in the game";
     details.appendChild(line);
 
-    var closest = document.createElement("div");
-    closest.className = "more-lines";
-    closest.innerHTML = '<a href="/search?q=' + encodeURIComponent(c.name) + '">what comes closest?</a>';
-    details.appendChild(closest);
-
     return div;
 }
 
