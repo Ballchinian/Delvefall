@@ -152,15 +152,10 @@ body.home { background: var(--bar); }
     align-items: center;
     min-height: 60px;
     padding: 0 26px;
-    border-radius: var(--radius);
     font-size: 19px;
-    font-weight: 700;
-    color: var(--on-gold);
-    background: var(--gold);
-    text-decoration: none;
 }
 
-.home-deal:hover { background: var(--gold-hover); text-decoration: underline; }
+.home-deal:hover { text-decoration: underline; }
 
 .home-unique-cards {
     display: grid;

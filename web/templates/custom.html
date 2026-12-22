@@ -19,24 +19,24 @@
     <form class="custom-form" action="/custom" method="post">
         <div class="custom-cols">
             <div class="custom-fields">
-                <label class="custom-label" for="custom-name">Card name
+                <label class="field-label" for="custom-name">Card name
                     <span class="custom-optional" title="a card that names itself is rewritten to say &quot;this card&quot;, which is how every printed card writes it. 6,558 stored lines say that and none say a card's own name, so without the name a self-referring line matches nothing">optional</span>
                 </label>
-                <input id="custom-name" name="name" type="text" maxlength="{{ max_name }}"
+                <input class="field" id="custom-name" name="name" type="text" maxlength="{{ max_name }}"
                        spellcheck="false" autocomplete="off" placeholder="Name it, or don't"
                        value="{{ name }}">
 
-                <label class="custom-label" for="custom-text">Rules text
+                <label class="field-label" for="custom-text">Rules text
                     <span class="custom-optional">one ability per line, up to {{ max_lines }}</span>
                 </label>
-                <textarea id="custom-text" name="text" rows="7" spellcheck="false"
+                <textarea class="field field-text" id="custom-text" name="text" rows="7" spellcheck="false"
                     data-max-lines="{{ max_lines }}"
                     placeholder="Flying&#10;When this card enters, each opponent sacrifices a creature.&#10;{2}, {T}: Draw a card.">{{ text }}</textarea>
 
                 {% if message %}<p class="message custom-message">{{ message }}</p>{% endif %}
 
                 <div class="custom-go">
-                    <button type="submit">Find the closest cards</button>
+                    <button type="submit" class="button button-gold">Find the closest cards</button>
                 </div>
                 {% if chips %}
                 <div class="custom-chips">
@@ -109,7 +109,7 @@
                     <option value="{{ key }}" {% if key == sort_field %}selected{% endif %}>{{ spec.label }}</option>
                     {% endfor %}
                 </select></label>
-                <button type="submit">Apply</button>
+                <button type="submit" class="button button-gold button-big">Apply</button>
             </span>
         </div>
         {% endif %}
@@ -118,7 +118,7 @@
     {% if answered %}
     {# "its rules text" and not "this card", because the tag half is not measured here #}
     <p class="custom-standing">{{ words }}</p>
-    <p class="custom-standing-note">Counted on your rules text alone, against every
+    <p class="note custom-standing-note">Counted on your rules text alone, against every
     commander-legal card: whatever printed line comes closest to your most unusual one is
     what decides it. The filters below change the list and never this number.</p>
 

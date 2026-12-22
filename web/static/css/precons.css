@@ -13,13 +13,6 @@
     max-width: 860px;
 }
 
-.deck-sorts button.precon-era,
-.deck-ends button.precon-era {
-    font: inherit;
-    font-size: 15px;
-    cursor: pointer;
-}
-
 .deck-sorts { margin: 16px 0 0; }
 .deck-ends { margin: 8px 0 0; }
 
@@ -38,20 +31,9 @@
     font-size: 15px;
 }
 
-.precon-back a {
-    color: var(--link);
-}
-
 .precon-source { white-space: nowrap; }
 
-.precon-method {
-    background: var(--wash);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 10px 14px;
-    margin: 16px 0;
-    font-size: 16px;
-}
+.precon-method { margin: 16px 0; }
 
 .precon-method summary {
     cursor: pointer;
@@ -87,16 +69,7 @@
     color: var(--paper);
 }
 
-.precon-depth-label {
-    font-size: 15px;
-    color: var(--muted);
-}
-
-.precon-count {
-    color: var(--muted);
-    font-size: 15px;
-    margin: 0 0 14px;
-}
+.precon-count { margin: 0 0 14px; }
 
 .precon-empty { color: var(--muted); }
 
@@ -136,15 +109,7 @@
     font-size: 16px;
 }
 
-.precon-sub, .precon-drivers {
-    font-size: 15px;
-    color: var(--muted);
-    margin-top: 2px;
-}
-
-.precon-sub a, .precon-drivers a {
-    color: var(--link);
-}
+.precon-sub, .precon-drivers { margin-top: 2px; }
 
 .precon-drivers-label { color: var(--muted); }
 
@@ -252,8 +217,7 @@
 
 .precon-cur { margin-bottom: 10px; }
 
-.precon-cur button.precon-era,
-.deck-cut button.precon-era {
+button.precon-era {
     font: inherit;
     font-size: 15px;
     cursor: pointer;

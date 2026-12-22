@@ -1,16 +1,8 @@
-.fb-row {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 12px 16px;
-    margin-top: 14px;
-}
+.fb-row { margin-top: 14px; }
 
 .fb-head {
     display: flex;
     justify-content: space-between;
-    color: var(--muted);
-    font-size: 14px;
 }
 
 .fb-usage {
@@ -83,8 +75,6 @@
 }
 
 .fb-meta {
-    color: var(--muted);
-    font-size: 14px;
     margin-top: 8px;
     overflow-wrap: anywhere;
 }
@@ -96,23 +86,14 @@
     margin-top: 10px;
 }
 
-.fb-actions button[value="accepted"] {
+.fb-accept {
     background: #2c7d4e;
     color: white;
-    border: 0;
-    border-radius: var(--radius);
-    padding: 8px 18px;
-    font-size: 16px;
-    cursor: pointer;
 }
 
-.fb-actions button[value="accepted"]:hover { background: #35935d; }
+.fb-accept:hover { background: #35935d; }
 
 .fb-done-row {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 8px 16px;
     font-size: 15px;
     justify-content: space-between;
     flex-wrap: wrap;

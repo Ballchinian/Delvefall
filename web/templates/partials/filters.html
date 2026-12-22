@@ -31,7 +31,7 @@
         <p class="adv-group">Narrowing</p>
         {# the script below disables a hidden slot, so nothing filters from off screen #}
         <div class="adv-slot" data-filter="colors" {% if not on_colors %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the colors filter">&times;</button><span class="slot-name">Colors</span></span>
+            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the colors filter">&times;</button><span class="note slot-name">Colors</span></span>
             <span class="filter-colors">
                 <label class="ci-w"><input type="checkbox" name="colors" value="W" {% if 'W' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/W.svg') }}" alt="white" width="26" height="26"></label>
                 <label class="ci-u"><input type="checkbox" name="colors" value="U" {% if 'U' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/U.svg') }}" alt="blue" width="26" height="26"></label>
@@ -47,7 +47,7 @@
             </select>
         </div>
         <div class="adv-slot" data-filter="price" {% if not on_price %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the price filter">&times;</button><span class="slot-name">Price</span></span>
+            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the price filter">&times;</button><span class="note slot-name">Price</span></span>
             {# no slider: almost every price is under 5 and the rest run to five figures #}
             <span class="filter-prices" title="cards with no listed price are hidden by any price filter">
                 <input type="number" name="pmin" min="0" step="0.01" placeholder="0.00" aria-label="minimum price" value="{{ request.args.get('pmin', '') }}">
@@ -55,7 +55,7 @@
             </span>
         </div>
         <div class="adv-slot" data-filter="mv" {% if not on_mv %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the mana value filter">&times;</button><span class="slot-name">Mana value</span></span>
+            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the mana value filter">&times;</button><span class="note slot-name">Mana value</span></span>
             {# 0 to 20 are the real bounds in the card pool #}
             <span class="filter-prices">
                 <input type="number" name="mvmin" min="0" max="20" step="1" placeholder="0" aria-label="minimum mana value" value="{{ request.args.get('mvmin', '') }}">
@@ -64,22 +64,22 @@
         </div>
         {# 0 to 3 is the real range of the survey #}
         <div class="adv-slot" data-filter="salt" {% if not on_salt %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the salt filter">&times;</button><span class="slot-name"><i class="salt-mark" aria-hidden="true"></i>Salt</span></span>
+            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the salt filter">&times;</button><span class="note slot-name"><i class="salt-mark" aria-hidden="true"></i>Salt</span></span>
             <span class="filter-prices" title="edhrec's salt survey: how much players dislike facing a card, 0 to about 3. anything over 1 is genuinely disliked, and only 2% of cards get there. cards nobody voted on are hidden by any salt filter">
                 <input type="number" name="smin" min="0" max="4" step="0.1" placeholder="0" aria-label="minimum salt" value="{{ request.args.get('smin', '') }}">
                 to <input type="number" name="smax" min="0" max="4" step="0.1" placeholder="any" aria-label="maximum salt" value="{{ request.args.get('smax', '') }}">
             </span>
         </div>
         <div class="adv-slot" data-filter="type" {% if not on_type %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the type filter">&times;</button><span class="slot-name">Type</span></span>
+            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the type filter">&times;</button><span class="note slot-name">Type</span></span>
             <span class="filter-types" role="group" aria-label="card types, any picked type matches">
                 {% for t in types %}
                 <label class="type-toggle"><input type="checkbox" name="type" value="{{ t }}" {% if t in request.args.getlist('type') %}checked{% endif %}>{{ t }}</label>
                 {% endfor %}
-                <span class="type-note" {% if on_type %}hidden{% endif %}>nothing picked, so any type matches</span>
+                <span class="note type-note" {% if on_type %}hidden{% endif %}>nothing picked, so any type matches</span>
             </span>
         </div>
-        <p class="adv-add">
+        <p class="note adv-add">
             <span>Add a filter:</span>
             <button type="button" class="slot-on" data-add="colors" {% if on_colors %}hidden{% endif %}>colors</button>
             <button type="button" class="slot-on" data-add="price" {% if on_price %}hidden{% endif %}>price</button>

@@ -14,7 +14,7 @@
         <input type="hidden" name="name" value="{{ deck_name }}">
         <input type="hidden" name="commander" value="{{ commander }}">
         <input type="hidden" name="seen" value="1">
-        <button type="submit">&larr; Back to this deck</button>
+        <button type="submit" class="button-link">&larr; Back to this deck</button>
         <a href="/deck">Read another deck</a>
     </form>
 
@@ -25,7 +25,7 @@
     {% include "partials/standing.html" %}
     {% elif not ranked %}
     {# the score averages the top half, so a short list cannot be compared #}
-    <p class="deck-section-note deck-unranked">Too few cards to place against the precons.
+    <p class="note-large deck-section-note deck-unranked">Too few cards to place against the precons.
     That needs at least {{ min_cards }} nonland cards and this deck has
     {{ counted }}.</p>
     {% endif %}
@@ -47,7 +47,7 @@
     <script id="deck-swap-axes" type="application/json">{{ swaps | tojson }}</script>
     {% endif %}
 
-    <p class="deck-detail-foot deck-support">Delvefall is free and has no ads. It costs
+    <p class="note deck-detail-foot deck-support">Delvefall is free and has no ads. It costs
     {{ running_cost }} to run. <a href="/support">You can chip in</a> if you found this
     useful.</p>
 </div>

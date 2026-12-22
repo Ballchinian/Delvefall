@@ -1,20 +1,20 @@
-<div class="deck-missing" id="deck-missing">
+<div class="box box-wash deck-missing" id="deck-missing">
     <strong>{{ missing|length }} line{{ '' if missing|length == 1 else 's' }} didn't match a card:</strong>
     <ul class="deck-missing-list">
         {% for m in missing %}
         <li class="deck-missing-row">
             <span class="deck-missing-raw">{{ m }}</span>
-            <button type="button" class="deck-missing-try" data-raw="{{ m }}">Find it</button>
+            <button type="button" class="button button-small deck-missing-try" data-raw="{{ m }}">Find it</button>
             <span class="deck-missing-fix" hidden>
-                <input type="text" class="deck-missing-input" spellcheck="false"
+                <input type="text" class="field field-small deck-missing-input" spellcheck="false"
                        aria-label="what card was {{ m }}?" value="{{ m }}">
-                <span class="deck-missing-drop"></span>
+                <span class="suggestions deck-missing-drop"></span>
             </span>
             <span class="deck-missing-said" role="status"></span>
         </li>
         {% endfor %}
     </ul>
-    <span class="deck-missing-why">Anything the site doesn't hold (a token, a sticker, a
+    <span class="note deck-missing-why">Anything the site doesn't hold (a token, a sticker, a
     typo) is simply left out. If one of these is a real card, find it and it goes back into
     the list.</span>
     {# its own copy of the list, which the fix writes into #}
@@ -24,6 +24,6 @@
         <input type="hidden" name="did" class="deck-did-field" value="{{ did or '' }}">
         <input type="hidden" name="name" value="{{ deck_name or '' }}">
         <input type="hidden" name="commander" value="{{ commander or '' }}">
-        <button type="submit">Read the deck again with them</button>
+        <button type="submit" class="button button-gold">Read the deck again with them</button>
     </form>
 </div>

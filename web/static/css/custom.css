@@ -19,39 +19,14 @@
     .custom-preview { justify-self: center; max-width: 100%; }
 }
 
-.custom-label {
-    display: block;
-    font-size: 15px;
-    color: var(--muted);
-    margin: 0 0 6px;
-}
-
 .custom-optional {
     font-style: italic;
     cursor: help;
 }
 
-.custom-fields input[type="text"],
-.custom-fields textarea {
-    width: 100%;
-    font: inherit;
-    font-size: 16px;
-    padding: 8px 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--panel);
-    color: var(--text);
-}
-
 .custom-fields input[type="text"] { margin-bottom: 14px; }
 
-.custom-fields textarea {
-    font-family: var(--mono);
-    font-size: 15px;
-    line-height: 1.5;
-    resize: vertical;
-    margin-bottom: 12px;
-}
+.custom-fields textarea { margin-bottom: 12px; }
 
 .custom-go {
     display: flex;
@@ -60,27 +35,12 @@
     flex-wrap: wrap;
 }
 
-.custom-go button {
-    font: inherit;
-    font-weight: 600;
-    padding: 8px 20px;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--gold);
-    color: var(--on-gold);
-    cursor: pointer;
-}
-
-.custom-go button:hover { background: var(--gold-hover); }
-
 .custom-go button:disabled,
 .custom-go button:disabled:hover {
     background: var(--gold);
     opacity: 0.7;
     cursor: progress;
 }
-
-.custom-note { font-size: 14px; color: var(--muted); }
 
 .custom-message { margin: 0 0 12px; }
 
@@ -161,8 +121,6 @@
 }
 
 .custom-standing-note {
-    font-size: 14px;
-    color: var(--muted);
     max-width: 640px;
     margin: 0;
 }

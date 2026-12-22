@@ -24,7 +24,7 @@
         {% endfor %}
     </div>
     <div class="deck-card-more"{% if cards|length <= section %} hidden{% endif %}>
-        <button type="button" class="deck-card-more-btn">Load {{ section }} more</button>
-        <span class="deck-card-more-left">{{ cards|length - section }} more</span>
+        <button type="button" class="button deck-card-more-btn">Load {{ section }} more</button>
+        <span class="note deck-card-more-left">{{ cards|length - section }} more</span>
     </div>
 </details>

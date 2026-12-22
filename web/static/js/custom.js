@@ -106,7 +106,7 @@ form.addEventListener("submit", function(e) {
     go.disabled = true;
     go.textContent = "Finding the closest cards...";
     if (!waiting) {
-        waiting = el("span", "custom-note", go.parentNode,
+        waiting = el("span", "note", go.parentNode,
                      "If the matcher was asleep it takes about ten seconds to wake.");
     }
     waiting.hidden = false;

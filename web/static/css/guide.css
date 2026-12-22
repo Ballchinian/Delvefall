@@ -115,14 +115,3 @@
     line-height: 1.55;
 }
 
-.guide-modal button {
-    background: var(--gold);
-    color: var(--on-gold);
-    border: 0;
-    border-radius: var(--radius);
-    padding: 7px 20px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-.guide-modal button:hover { background: var(--gold-hover); }

@@ -20,11 +20,11 @@ import { read, drop, patch, clear, full, KEEP } from "decks";
         var swaps = d.swaps || [];
         var n = swaps.length;
         if (!n) {
-            el("span", "deck-recent-meta", li, "unchanged");
+            el("span", "note deck-recent-meta", li, "unchanged");
             return;
         }
         var fold = el("details", "deck-recent-changes", li);
-        el("summary", "deck-recent-meta", fold,
+        el("summary", "note deck-recent-meta", fold,
            n + (n === 1 ? " change" : " changes"));
         var rows = el("ol", "deck-recent-swaps", fold);
         swaps.forEach(function (s) {
@@ -38,7 +38,7 @@ import { read, drop, patch, clear, full, KEEP } from "decks";
     }
 
     function opener(d, li) {
-        var btn = el("button", "deck-recent-open", li,
+        var btn = el("button", "button-link deck-recent-open", li,
                      d.label || (d.count ? d.count + " cards" : "Unnamed deck"));
         btn.type = "button";
         btn.addEventListener("click", function () { open(d); });

@@ -6,8 +6,6 @@
 .deck-standing-extra {
     display: block;
     margin-top: 4px;
-    font-size: 14px;
-    color: var(--muted);
 }
 
 .deck-neighbours {
@@ -26,15 +24,11 @@
 }
 
 .deck-neighbour-place {
-    color: var(--muted);
-    font-size: 14px;
     min-width: 2.5em;
     font-variant-numeric: tabular-nums;
 }
 
 .deck-neighbour-name { flex: 1; min-width: 0; }
-
-.deck-neighbour-name a { color: var(--link); }
 
 .deck-neighbour-figure {
     font-variant-numeric: tabular-nums;
@@ -62,16 +56,10 @@
     margin: 4px 0 16px;
 }
 
-.deck-detail-sub a { color: var(--link); }
-
 .deck-standing {
     display: flex;
     align-items: center;
     gap: 16px;
-    background: var(--wash);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 14px 18px;
     margin-bottom: 8px;
 }
 
@@ -102,11 +90,7 @@
     line-height: 1.5;
 }
 
-.deck-section-note {
-    color: var(--muted);
-    font-size: 15px;
-    margin: 4px 0 12px;
-}
+.deck-section-note { margin: 4px 0 12px; }
 
 .deck-cards {
     list-style: none;
@@ -137,11 +121,7 @@
     color: var(--score);
 }
 
-.deck-detail-foot {
-    color: var(--muted);
-    font-size: 14px;
-    margin-top: 18px;
-}
+.deck-detail-foot { margin-top: 18px; }
 
 .deck-support {
     border-top: 1px solid var(--line);
@@ -149,18 +129,12 @@
     margin-top: 14px;
 }
 
-.deck-support a { color: var(--link); }
-
 @media (max-width: 560px) {
     .deck-cards { columns: 1; }
 }
 
 .deck-board-link {
     margin: 0 0 10px;
-}
-
-.deck-board-link a {
-    color: var(--link);
 }
 
 .deck-card-open {
@@ -192,11 +166,7 @@
 
 .deck-detail .deck-money .precon-cur { margin: 6px 0 4px; }
 
-.deck-standing-what {
-    margin-top: 8px;
-    font-size: 14px;
-    color: var(--muted);
-}
+.deck-standing-what { margin-top: 8px; }
 
 .deck-standing-what summary {
     cursor: pointer;
@@ -213,11 +183,7 @@
 
 .deck-standing-what strong { color: var(--score); }
 
-.card-legend {
-    margin-top: 18px;
-    font-size: 14px;
-    color: var(--muted);
-}
+.card-legend { margin-top: 18px; }
 
 .card-legend summary {
     cursor: pointer;
@@ -245,21 +211,6 @@
     gap: 12px;
     margin-top: 14px;
 }
-
-.deck-card-more-btn {
-    background: none;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 6px 14px;
-    font: inherit;
-    font-size: 15px;
-    color: var(--link);
-    cursor: pointer;
-}
-
-.deck-card-more-btn:hover { background: var(--wash); }
-
-.deck-card-more-left { font-size: 14px; color: var(--muted); }
 
 .deck-card-grid .result.is-over { display: none; }
 

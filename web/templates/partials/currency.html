@@ -1,7 +1,7 @@
 {# a cookie holds the choice, so these links only have to set it #}
 {% if cur_urls %}
 <nav class="precon-eras precon-cur" aria-label="currency">
-    <span class="precon-depth-label">Prices in:</span>
+    <span class="note-large precon-depth-label">Prices in:</span>
     {% for code, label in cur_labels %}
         {% if code == cur %}
             <span class="precon-era on" aria-current="true">{{ label }}</span>
@@ -20,7 +20,7 @@
     <input type="hidden" name="did" value="{{ did }}">
     {# this form reposts the whole page, so anything missing is reset #}
     <input type="hidden" name="era" value="{{ era or 'all' }}">
-    <span class="precon-depth-label">Prices in:</span>
+    <span class="note-large precon-depth-label">Prices in:</span>
     {% for code, label in cur_labels %}
         {% if code == cur %}
             <span class="precon-era on" aria-current="true">{{ label }}</span>

@@ -46,19 +46,6 @@ body > header {
 
 .search-form input::placeholder { color: #cfc9dc; }
 
-.search-form button {
-    min-height: 46px;
-    padding: 0 20px;
-    border: 0;
-    border-radius: var(--radius);
-    font: 700 17px var(--sans);
-    background: var(--gold);
-    color: var(--on-gold);
-    cursor: pointer;
-}
-
-.search-form button:hover { background: var(--gold-hover); }
-
 .header-links {
     display: flex;
     gap: 22px;
@@ -134,23 +121,6 @@ body > header {
     background: currentColor;
     -webkit-mask: var(--external) center / contain no-repeat;
     mask: var(--external) center / contain no-repeat;
-}
-
-#suggestions, #report-suggest, .deck-missing-drop {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--panel);
-    color: var(--text);
-    text-align: left;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    box-shadow: 0 6px 18px rgba(28, 24, 38, 0.25);
-    max-height: 320px;
-    overflow-y: auto;
-    z-index: 10;
 }
 
 .suggestion {

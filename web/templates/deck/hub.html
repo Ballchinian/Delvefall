@@ -15,35 +15,35 @@
     how the deck stands against every Commander precon, and offers you swaps card by card.</p>
     <p class="deck-hub-promise">No accounts, nothing saved on our side, nothing to sign up for.</p>
 
-    {% if error %}<p class="deck-error">{{ error }}</p>{% endif %}
+    {% if error %}<p class="message">{{ error }}</p>{% endif %}
 
     {# shown by hub.js: a full shelf cannot keep another reading #}
-    <p class="deck-error" id="deck-full" hidden>Your saved decks are full. Forget one on
+    <p class="message" id="deck-full" hidden>Your saved decks are full. Forget one on
     the right and this will go through: reading a deck saves it, and the shelf will not
     drop an old deck to make room for a new one.</p>
 
     <div class="deck-hub-cols">
         <div class="deck-hub-main">
             <form class="deck-import" action="/deck/open" method="post">
-                <label for="url">Import from Archidekt or Moxfield</label>
+                <label class="field-label" for="url">Import from Archidekt or Moxfield</label>
                 <div class="deck-import-row">
-                    <input id="url" name="url" type="url" inputmode="url" spellcheck="false"
+                    <input class="field" id="url" name="url" type="url" inputmode="url" spellcheck="false"
                            placeholder="https://archidekt.com/decks/1234567" value="{{ url or '' }}">
-                    <button type="submit">Import</button>
+                    <button type="submit" class="button button-gold">Import</button>
                 </div>
-                <span class="deck-hub-note">The deck has to be public. Anywhere else, the
+                <span class="note deck-hub-note">The deck has to be public. Anywhere else, the
                 paste box below takes the export.</span>
             </form>
 
-            <div class="deck-or"><span>or</span></div>
+            <div class="note-large deck-or"><span>or</span></div>
 
             <form class="deck-paste" action="/deck/open" method="post">
-                <label for="list">Paste a decklist</label>
-                <textarea id="list" name="list" rows="10" spellcheck="false"
+                <label class="field-label" for="list">Paste a decklist</label>
+                <textarea class="field field-text" id="list" name="list" rows="10" spellcheck="false"
                     placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;1 Nekusar, the Mindrazer&#10;...">{{ pasted or '' }}</textarea>
                 <div class="deck-paste-go">
-                    <button type="submit">Read this deck</button>
-                    <span class="deck-hub-note">Text, CSV or .dek, from Moxfield, Archidekt,
+                    <button type="submit" class="button button-gold">Read this deck</button>
+                    <span class="note deck-hub-note">Text, CSV or .dek, from Moxfield, Archidekt,
                     MTGO, Arena or a plain list of names. All of them work. Any length is
                     read; placing it against the precons takes {{ deck_min }} nonland
                     cards.</span>
@@ -61,10 +61,10 @@
         <aside class="deck-recent" id="deck-recent" hidden>
             <h2>Your saved decks</h2>
             <ul class="deck-recent-list" id="deck-recent-list"></ul>
-            <p class="deck-hub-note">Saved to this browser the moment a deck is read, and
+            <p class="note deck-hub-note">Saved to this browser the moment a deck is read, and
             every change you make to it after that. Never sent anywhere, and nothing is kept
             on our side. <span id="deck-recent-room"></span>
-            <button type="button" class="deck-recent-clear" id="deck-recent-clear">Forget them all</button></p>
+            <button type="button" class="button-link deck-recent-clear" id="deck-recent-clear">Forget them all</button></p>
         </aside>
     </div>
 </div>

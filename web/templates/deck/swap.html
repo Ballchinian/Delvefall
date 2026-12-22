@@ -14,7 +14,7 @@
         <input type="hidden" name="name" value="{{ deck_name }}">
         <input type="hidden" name="commander" value="{{ commander }}">
         <input type="hidden" name="seen" value="1">
-        <button type="submit">&larr; Back to this deck</button>
+        <button type="submit" class="button-link">&larr; Back to this deck</button>
         <a href="/deck">Read another deck</a>
     </form>
 
@@ -27,29 +27,29 @@
         the worst card</button></p>
 
     {# a new metric is a new walk, so this posts again #}
-    <form class="deck-swap-axis" method="post" action="/deck/swap">
+    <form class="note-large deck-swap-axis" method="post" action="/deck/swap">
         <input type="hidden" name="list" value="{{ pasted }}">
         <input type="hidden" name="did" value="{{ did }}">
         <input type="hidden" name="name" value="{{ deck_name }}">
         <input type="hidden" name="commander" value="{{ commander }}">
         <input type="hidden" name="seen" value="1">
         <label for="swap-axis-pick">Make it</label>
-        <select name="goal" id="swap-axis-pick">
+        <select class="field field-small" name="goal" id="swap-axis-pick">
             {% for pair, spec in swap_axes.items() %}
             <option value="{{ pair[0] }}:{{ pair[1] }}"
                 {%- if pair == (axis, direction) %} selected{% endif %}>{{ spec.goal }}</option>
             {% endfor %}
         </select>
-        <button type="submit" id="swap-axis-go">Walk it again</button>
+        <button type="submit" id="swap-axis-go" class="button button-small">Walk it again</button>
     </form>
 
     <div class="swap-actions swap-more" id="swap-more" hidden>
-        <button type="button" class="swap-keep-going" id="swap-keep-going">Check
+        <button type="button" class="button button-gold" id="swap-keep-going">Check
         <span id="swap-more-left"></span> more cards</button>
     </div>
 
     {% if not queue %}
-    <p class="deck-section-note deck-unranked">Nothing in this list can be moved that way.
+    <p class="note-large deck-section-note deck-unranked">Nothing in this list can be moved that way.
     Either every card is already {{ goal }}, or the cards that aren't have no rules text to
     match on.</p>
     {% else %}
@@ -64,25 +64,25 @@
         <div class="swap-out-card" id="swap-out-card"></div>
 
         <div class="swap-actions swap-actions-top">
-            <button type="button" class="swap-skip" id="swap-skip">Keep it, next card</button>
-            <button type="button" class="swap-back" id="swap-back" hidden>&larr; Back a card</button>
+            <button type="button" class="button" id="swap-skip">Keep it, next card</button>
+            <button type="button" class="button" id="swap-back" hidden>&larr; Back a card</button>
         </div>
 
-        <p class="deck-section-note" id="swap-note" role="status" aria-live="polite">Looking for
+        <p class="note-large deck-section-note" id="swap-note" role="status" aria-live="polite">Looking for
         replacements&hellip;</p>
 
         {% with mode = 'swap' %}{% include "partials/reportbar.html" %}{% endwith %}
 
         <div class="card-grid swap-grid" id="swap-options" role="list"></div>
         <div class="load-more-wrap">
-            <button type="button" id="swap-options-more" hidden></button>
+            <button type="button" id="swap-options-more" class="button button-gold button-big" hidden></button>
         </div>
     </div>
 
     {# named, because "nothing does this job" is a finding #}
     <div class="swap-nothing" id="swap-nothing" hidden>
         <h2>Nothing close enough</h2>
-        <p class="deck-section-note">No card does what these do and moves the deck
+        <p class="note-large deck-section-note">No card does what these do and moves the deck
         {{ goal }}, so they were passed over rather than swapped for something worse.
         <span id="swap-nothing-cost"></span></p>
         <ul class="swap-made" id="swap-nothing-list"></ul>

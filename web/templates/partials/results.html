@@ -21,7 +21,7 @@
                 <div class="match-line" title="matches your card's line: {{ r.our_line }}{% if r.matched_back %} (printed on the back face, shown here){% endif %}">{{ r.their_line | mana }}</div>
                 {% endif %}
                 {% if r.more_count %}
-                <details class="more-lines"><summary>+{{ r.more_count }} more matching {% if r.more_count == 1 %}line{% else %}lines{% endif %}</summary>
+                <details class="note more-lines"><summary>+{{ r.more_count }} more matching {% if r.more_count == 1 %}line{% else %}lines{% endif %}</summary>
                 <p>{{ r.more_text }}</p></details>
                 {% endif %}
                 {% if r.concept_tags %}
@@ -33,7 +33,7 @@
 
         {% if has_more or next_band %}
         <div class="load-more-wrap">
-            <button id="load-more"{% if next_band %} data-next="{{ next_band.lo }}" data-words="{{ next_band.words }}"{% endif %}>
+            <button id="load-more" class="button button-gold button-big"{% if next_band %} data-next="{{ next_band.lo }}" data-words="{{ next_band.words }}"{% endif %}>
                 {%- if has_more %}Load 20 more{% else %}Show {{ next_band.count }} {{ next_band.words }}{% endif -%}
             </button>
         </div>

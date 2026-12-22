@@ -101,17 +101,8 @@ body.wide .filter-bar {
 
 /* only Apply: a bare ".filter-bar button" reaches every button in the filters panel */
 .filter-actions button {
-    background: var(--gold);
-    color: var(--on-gold);
-    border: 0;
-    border-radius: var(--radius);
     min-height: 44px;
-    padding: 0 20px;
-    font: 700 16px var(--sans);
-    cursor: pointer;
 }
-
-.filter-actions button:hover { background: var(--gold-hover); }
 
 .filter-actions button.is-waiting { box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px var(--link); }
 
@@ -243,11 +234,6 @@ body.wide .filter-bar {
     flex-shrink: 0;
 }
 
-.slot-name {
-    font-size: 14px;
-    color: var(--muted);
-}
-
 .slot-off {
     background: none;
     border: 0;
@@ -269,8 +255,6 @@ body.wide .filter-bar {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    font-size: 14px;
-    color: var(--muted);
 }
 
 .slot-on {
@@ -337,11 +321,7 @@ body.wide .filter-bar {
     pointer-events: none;
 }
 
-.type-note {
-    font-size: 14px;
-    color: var(--muted);
-    font-style: italic;
-}
+.type-note { font-style: italic; }
 
 .type-note[hidden] { display: none; }
 

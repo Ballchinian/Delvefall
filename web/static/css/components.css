@@ -1,0 +1,118 @@
+/* a page's own file comes later, so one class there is enough to change any of these */
+.button {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: var(--wash); }
+
+.button-gold {
+    border-color: transparent;
+    background: var(--gold);
+    color: var(--on-gold);
+    font-weight: 600;
+}
+
+.button-gold:hover { background: var(--gold-hover); }
+
+.button-quiet { background: var(--panel); color: var(--muted); }
+
+.button-quiet:hover {
+    border-color: var(--text);
+    background: var(--panel);
+    color: var(--text);
+}
+
+.button-big {
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.button-small { padding: 3px 10px; font-size: 14px; }
+
+.button-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.button-link:hover { text-decoration: underline; }
+
+.box {
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+}
+
+.box-wash { background: var(--wash); }
+
+.message {
+    padding: 12px 16px;
+    border: 1px solid #e0c3b4;
+    border-radius: var(--radius);
+    background: #fbf1ec;
+}
+
+.field {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+}
+
+.field-small { width: auto; padding: 3px 6px; font-size: 15px; }
+
+.field-text {
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.field-label {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* opened by the script that fills it */
+.suggestions {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: 0 6px 18px rgba(28, 24, 38, 0.25);
+    color: var(--text);
+    text-align: left;
+}
+
+.note { color: var(--muted); font-size: 14px; }
+
+.note-large { color: var(--muted); font-size: 15px; }

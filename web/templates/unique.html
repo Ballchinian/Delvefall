@@ -26,9 +26,9 @@
         matched ones, so no two people walk the same order. It works its way toward ordinary
         as you go.</p>
     <div class="unique-controls">
-        <button id="unique-back" title="the previous card you were dealt" aria-label="previous card on your trail">&#9664;</button>
-        <button id="unique-again" title="deal another unseen card that fits this search">Deal another card</button>
-        <button id="unique-fwd" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
+        <button id="unique-back" class="button button-quiet" title="the previous card you were dealt" aria-label="previous card on your trail">&#9664;</button>
+        <button id="unique-again" class="button button-gold button-big" title="deal another unseen card that fits this search">Deal another card</button>
+        <button id="unique-fwd" class="button button-quiet" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
     </div>
 
     <p class="unique-status" id="unique-status" role="status"></p>
@@ -43,15 +43,15 @@
 
     <div class="band">
     <div class="unique-reset-wrap">
-        <button id="unique-reset">Start over</button>
+        <button id="unique-reset" class="button button-quiet">Start over</button>
     </div>
 
     {# in the html, because a crawler cannot use the dealer above #}
     {% if top %}
     {# google counts folded text in full as long as it is in the html #}
-    <details class="unique-board-fold">
+    <details class="box box-wash unique-board-fold">
         <summary>See the {{ top_n }} most unique cards in Magic</summary>
-        <p class="unique-board-note">Ranked by how far away the closest thing to each one
+        <p class="note-large unique-board-note">Ranked by how far away the closest thing to each one
         sits, measured against every card ever printed: the average of its two scores, rules
         text and concepts. A card with no tags yet is left out, since half its score would be a
         guess. The line under a name is the one that sits furthest from the rest
@@ -60,13 +60,13 @@
         <ol class="unique-board">
             {% for c in top %}
             <li class="unique-row">
-                <span class="unique-rank">{{ loop.index }}</span>
+                <span class="note-large unique-rank">{{ loop.index }}</span>
                 {# every stored url is a /normal/ one, and a miss keeps that picture #}
                 {% if c.image %}<img class="unique-thumb" src="{{ c.image | replace('/normal/', '/small/') }}"
                      alt="{{ c.name }}" width="146" height="204" loading="lazy">{% endif %}
                 <span class="unique-body">
                     <a class="unique-name" href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}">{{ c.name }}</a>
-                    {% if c.unique_line %}<span class="unique-line-text">{{ c.unique_line }}</span>{% endif %}
+                    {% if c.unique_line %}<span class="note unique-line-text">{{ c.unique_line }}</span>{% endif %}
                 </span>
             </li>
             {% endfor %}

@@ -39,7 +39,7 @@
         {% endif %}
     </table>
     {% if usage|length > 14 %}
-    <button type="button" id="usage-more" class="fb-quiet">Show 14 more days</button>
+    <button type="button" id="usage-more" class="button button-quiet">Show 14 more days</button>
     {% endif %}
     <ul class="fb-legend">
         <li><strong>bots</strong> said so in their user agent.</li>
@@ -59,10 +59,10 @@
     <p class="message">Nothing waiting.</p>
     {% endif %}
     {% for r in pending %}
-    <div class="fb-row">
-        <div class="fb-head">
+    <div class="box fb-row">
+        <div class="note fb-head">
             <span>#{{ r.id }} · {{ r.kind }} · {{ r.created }}</span>
-            <span class="fb-quiet">{% if r.ip %}token {{ r.ip }}…{% endif %}</span>
+            <span class="button button-quiet">{% if r.ip %}token {{ r.ip }}…{% endif %}</span>
         </div>
         <div class="fb-cards">
             {% for c in r.cards %}
@@ -74,29 +74,29 @@
             {% endfor %}
         </div>
         {% if r.kind == 'tag' %}
-        <div class="fb-meta"><strong>tag: {{ r.tag }}</strong>
+        <div class="note fb-meta"><strong>tag: {{ r.tag }}</strong>
             {% if r.tag_was == 'kept' %}the picker KEPT it on the picked line, user says it does not belong
             {% elif r.tag_was == 'aside' %}the picker SET IT ASIDE, user says the line IS about it
             {% else %}direction unrecorded{% endif %}</div>
         {% endif %}
         {# a report with no source came from /search #}
         {% if r.source == 'swap' %}
-        <div class="fb-meta"><strong>from the swap tool</strong> - the site PROPOSED this card
+        <div class="note fb-meta"><strong>from the swap tool</strong> - the site PROPOSED this card
             as a replacement, so a complaint here is a stronger negative than the same words
             about a search result</div>
         {% endif %}
-        {% if r.reason %}<div class="fb-meta">reason: "{{ r.reason }}"</div>{% endif %}
-        {% if r.picked %}<div class="fb-meta">picked lines: {{ r.picked }}</div>{% endif %}
-        <div class="fb-meta">filters: {{ r.filters }}</div>
-        <div class="fb-meta">model: {{ r.model }}</div>
+        {% if r.reason %}<div class="note fb-meta">reason: "{{ r.reason }}"</div>{% endif %}
+        {% if r.picked %}<div class="note fb-meta">picked lines: {{ r.picked }}</div>{% endif %}
+        <div class="note fb-meta">filters: {{ r.filters }}</div>
+        <div class="note fb-meta">model: {{ r.model }}</div>
         <div class="fb-actions">
             <form method="post" action="/admin/act?key={{ key }}">
                 <input type="hidden" name="id" value="{{ r.id }}">
-                <button name="action" value="accepted">Accept</button>
+                <button name="action" value="accepted" class="button button-gold fb-accept">Accept</button>
             </form>
             <form method="post" action="/admin/act?key={{ key }}">
                 <input type="hidden" name="id" value="{{ r.id }}">
-                <button name="action" value="rejected" class="fb-quiet">Reject</button>
+                <button name="action" value="rejected" class="button button-quiet">Reject</button>
             </form>
         </div>
     </div>
@@ -123,18 +123,18 @@
     <div class="fb-export"><pre>{{ tag_md }}</pre></div>
     {% endif %}
     {% for r in accepted %}
-    <div class="fb-done-row">
+    <div class="box fb-done-row">
         <span>#{{ r.id }} · {{ r.kind }} ·
             {% if r.kind == 'deckline' %}"{{ r.reason }}" -&gt; {{ r.cards[0].name }}
             {%- else %}{{ r.cards[0].name }} -&gt;
             {% if r.kind == 'tag' %}{{ r.tag }}{% else %}{{ r.cards[1].name }}{% endif %}{% endif %}</span>
         <form method="post" action="/admin/act?key={{ key }}">
             <input type="hidden" name="id" value="{{ r.id }}">
-            <button name="action" value="archived" class="fb-quiet">copied, archive it</button>
+            <button name="action" value="archived" class="button button-quiet">copied, archive it</button>
         </form>
         <form method="post" action="/admin/act?key={{ key }}">
             <input type="hidden" name="id" value="{{ r.id }}">
-            <button name="action" value="pending" class="fb-quiet">back to pending</button>
+            <button name="action" value="pending" class="button button-quiet">back to pending</button>
         </form>
     </div>
     {% endfor %}

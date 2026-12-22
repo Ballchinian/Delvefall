@@ -46,9 +46,9 @@
             <div class="home-field">
                 <label for="home-q">Card name</label>
                 <input id="home-q" type="text" name="q" autofocus>
-                <div id="suggestions"></div>
+                <div class="suggestions" id="suggestions"></div>
             </div>
-            <button type="submit">Find similar cards</button>
+            <button type="submit" class="button button-gold button-big">Find similar cards</button>
         </form>
         <p>Delvefall compares the rules text of every card, so you can find a cheaper copy,
         a spare, or one your group hasn't seen.</p>
@@ -76,7 +76,7 @@
         <div>
             <p>The same comparison, turned around: every Magic card ranked by how little the
             rest of the game resembles it. Get dealt one at a time, the strangest first.</p>
-            <a class="home-deal" href="/unique">Deal me a unique card</a>
+            <a class="button button-gold button-big home-deal" href="/unique">Deal me a unique card</a>
         </div>
     </div>
     {% if unique %}
