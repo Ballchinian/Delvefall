@@ -12,6 +12,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import visitors
 #creates any missing table as it loads
 from logic import boot
+from views import admin_sign_in
 from views.admin import bp as admin_bp
 from views.assets import bp as assets_bp
 from views.crawlers import bp as crawlers_bp
@@ -59,6 +60,8 @@ def hsts(resp):
 
 Compress(app)
 
+admin_sign_in.set_up(app)
+
 #safe only because static_url puts a content hash in every address
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 60 * 60 * 24 * 365
 
@@ -78,6 +81,7 @@ app.register_blueprint(precons_bp)
 app.register_blueprint(deck_bp)
 app.register_blueprint(swap_bp)
 app.register_blueprint(feedback_bp)
+app.register_blueprint(admin_sign_in.bp)
 app.register_blueprint(admin_bp)
 
 
