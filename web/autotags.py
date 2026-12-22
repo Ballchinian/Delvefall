@@ -1,50 +1,18 @@
-#what the typed text on /custom is ABOUT: a list of tag chips, never a verdict.
-#the page says out loud that the chips do not count toward the originality
-#sentence, and they do not: that sentence is rules text alone.
-#
-#this is a port of rule_both in training/exam_autotags.py, which is what the
-#numbers were measured on: 98% marked precision at 5 chips, list overlap 0.71
-#against the stored tags. every constant below is that file's, and the two have
-#to move together: a constant changed on one side is a rule nothing measured.
-#only scoring real cards both ways says whether they still agree, and nothing
-#here can do that.
-#
-#no type filter: exam_autotags.py --typefilter measures one at 0.32 points of
-#precision, and it drops more chips tagger counts right (662) than wrong (396).
-#
-#PURE: scores in, chips out. the database work is views/custom.py's, because web
-#deploys on its own and this file is what the tests can reach without one.
-
-#a tag's score is the probe reading the typed line directly, blended with the
-#vote of the lines nearest it. 0.7/0.3 was tuned on the dev half
+#a port of rule_both in training/exam_autotags.py: the precision was measured there, so change both
 PROBE_SHARE = 0.7
 
-#the neighbours that vote, and how sharply a closer one outvotes a looser one.
-#at 16 a near copy decides the vote almost alone, which is the point: a tag is
-#worth showing when something almost identical carries it
 SHARE_K = 10
 SHARE_POWER = 16
 
-#the exam reads each line's probe scores out of a file that keeps the top 60,
-#and live there is no such cut. kept anyway so the two agree: 60 is far past the
-#10 chips a card can show, and a tag below it can only ever reach the floor
+#the exam only kept each line's top 60, so this does too
 PROBE_KEEP = 60
 
-#a chip needs CHIP_BAR. a card short of CHIPS_LOW takes its best tags down to
-#CHIP_FLOOR instead, so a keyword line still gets a chip or two when its
-#neighbours agree on anything at all
 CHIP_BAR = 0.40
 CHIP_FLOOR = 0.15
 CHIPS_LOW, CHIPS_HIGH = 2, 10
 
 
 def share_scores(per_line):
-    #per_line: one [(sim, tags), ...] per typed line, the SHARE_K nearest stored
-    #lines and what each is about.
-    #
-    #a tag's score is the weighted share of the neighbours carrying it, which is
-    #a plain estimate of how often it is right. the card takes the BEST over its
-    #lines, so one ability nobody else has does not drown out the rest
     best = {}
     for neighbours in per_line:
         weights = [max(sim, 0.0) ** SHARE_POWER for sim, _ in neighbours]
@@ -60,8 +28,6 @@ def share_scores(per_line):
 
 
 def probe_scores(per_line):
-    #per_line: one {tag: probability} per typed line. best over the lines, the
-    #same way share_scores rolls a card up
     best = {}
     for scores in per_line:
         for tag, p in sorted(scores.items(), key=lambda kv: -kv[1])[:PROBE_KEEP]:
@@ -71,24 +37,15 @@ def probe_scores(per_line):
 
 
 def blend(probe, share):
-    #a tag either half names. one with no probe of its own (58 tags are too rare
-    #to have been learned) tops out at 1 - PROBE_SHARE, under CHIP_BAR, so it can
-    #only ever arrive through the floor below
+    #a tag with no probe tops out below CHIP_BAR, so it only arrives through the floor
     return {tag: PROBE_SHARE * probe.get(tag, 0.0) + (1 - PROBE_SHARE) * share.get(tag, 0.0)
             for tag in set(probe) | set(share)}
 
 
 def chips(scores, banned=()):
-    #scores: {tag: score}. banned: the review's card and junk verdicts, which are
-    #never chips.
-    #
-    #dropped BEFORE ranking, so a tag nobody would show cannot take a slot from
-    #one they would
+    #banned tags go before ranking, so they cannot take a slot
     banned = set(banned)
     ranked = [(score, tag) for tag, score in scores.items() if tag not in banned]
-    #by score, then by name, so two tags on exactly the same neighbours always
-    #come out in the same order. the exam breaks that tie on its own tag ids, so
-    #a tie sitting across the cut is the one place the two can disagree
     ranked.sort(key=lambda st: (-st[0], st[1]))
 
     keep = [(s, t) for s, t in ranked if s >= CHIP_BAR][:CHIPS_HIGH]

@@ -16,10 +16,7 @@ _static_hash = {}
 
 @bp.app_template_global()
 def static_url(filename):
-    #memoised against the file's MTIME AND SIZE, never its name alone: on the
-    #name, an edited file keeps the hash it had at startup and the page goes on
-    #emitting ?v=<old> behind a year-long cache, so the fix reaches nobody. it
-    #only bites in development, where it is hardest to notice
+    #by time and size, or an edited file keeps its old address behind a year of caching
     path = os.path.join(current_app.static_folder, filename)
     try:
         st = os.stat(path)
@@ -34,27 +31,17 @@ def static_url(filename):
     return url_for("static", filename=filename) + "?v=" + _static_hash[filename][1]
 
 
-#the wire copy of every stylesheet and script. the source files keep every
-#comment: site.css is 25kb gzipped, over half of that is comment prose, and
-#it loads on every page.
-#
-#rcssmin and rjsmin remove comments and whitespace and NOTHING else. no
-#renaming, no reordering, no restructuring, which is what makes them safe over
-#the es modules in static/js and leaves a stack trace naming the right function
+#these only remove comments and whitespace, which is what keeps them safe for modules
 _MINIFY = {".css": rcssmin.cssmin, ".js": rjsmin.jsmin}
 
 _minified = {}
 
 
 def serve_static(filename):
-    #replaces flask's own static view, so url_for("static") and static_url above
-    #carry on unchanged. anything that is not css or js (the 150 symbol svgs, the
-    #logos, the woff2s) goes straight back to flask's sender
     make = _MINIFY.get(os.path.splitext(filename)[1])
     if make is None:
         return send_from_directory(current_app.static_folder, filename)
-    #NOT os.path.join the way static_url does it: that one is handed names the
-    #templates spell out, this one is handed whatever the url said
+    #safe_join, because this name comes from the url
     path = safe_join(current_app.static_folder, filename)
     if path is None:
         abort(404)
@@ -62,8 +49,7 @@ def serve_static(filename):
         st = os.stat(path)
     except OSError:
         abort(404)
-    #memoised on mtime AND size, the same stamp and for the same reason as
-    #static_url: on the name alone an edited file serves its old bytes forever
+    #by time and size, or an edited file serves its old bytes
     stamp = (st.st_mtime_ns, st.st_size)
     hit = _minified.get(filename)
     if hit is None or hit[0] != stamp:
@@ -72,35 +58,26 @@ def serve_static(filename):
         try:
             body = make(src).encode()
         except Exception:
-            #a minifier that chokes on a file serves it whole rather than 500ing
-            #the page that asked for it
             body = src.encode()
         hit = _minified[filename] = (stamp, body)
     resp = current_app.response_class(hit[1], mimetype=mimetypes.guess_type(filename)[0])
-    #the same year every other static file gets, safe for the same reason: the
-    #url carries static_url's content hash
     resp.cache_control.public = True
     resp.cache_control.max_age = current_app.config["SEND_FILE_MAX_AGE_DEFAULT"]
-    #of the MINIFIED bytes, which are what a browser is holding
     resp.set_etag(hashlib.md5(hit[1]).hexdigest())
     resp.last_modified = st.st_mtime
     return resp.make_conditional(request)
 
 
-#unfurls on other sites hold the share picture's address, and google the logo's
+#other sites' link previews still hold these addresses
 @bp.route("/static/<any(DelvefallShare, DelvefallLogo):name>.png")
 def moved_image(name):
     return redirect(static_url("images/" + name + ".png"), code=301)
 
 
-#no "{" inside a token: [^}]+ is quadratic on a run of open braces, 40,000 took
-#7s, and /custom draws whatever was posted. no printed card has one
+#"{" is excluded because [^}]+ is quadratic on a run of them, and /custom draws whatever is posted
 _MANA_TOKEN = re.compile(r"\{([^{}]+)\}")
 
 
-#the mana cost as scryfall's symbol svgs: {2}{W/U} becomes two imgs, named
-#the way the files in static/symbols are named (WU.svg). tokens with no file
-#and the text between tokens ({W} // {U} on split cards) stay as text
 @bp.app_template_filter()
 def mana(cost):
     if not cost:
@@ -120,18 +97,13 @@ def mana(cost):
     return Markup("").join(out)
 
 
-#the same symbols for the javascript side: rules text that arrives as json
-#(the /more results, the unique dealer) is rendered by manaFill in card-frames.js,
-#and this token -> cache-busted url map is what it renders from
+#rules text that arrives as json is drawn by manaFill in card-frames.js, from this map
 _mana_urls = {"stamp": None, "map": {}}
 
 
 @bp.app_template_global()
 def mana_urls():
-    #memoised against the FOLDER for the same reason static_url stats its file:
-    #built once, the map pins every symbol to the hash it had then.
-    #scandir hands back sizes and mtimes with the names, so the check is one
-    #directory walk rather than a stat per file
+    #by the folder's times and sizes, or the map keeps each symbol's old address
     folder = os.path.join(current_app.static_folder, "symbols")
     with os.scandir(folder) as entries:
         stamp = tuple(sorted((e.name, e.stat().st_mtime_ns, e.stat().st_size)
@@ -145,7 +117,6 @@ def mana_urls():
 
 @bp.app_template_filter()
 def cost_colour(cost):
-    #a split card's cost holds both halves, and the front one decides
     front = (cost or "").split(" // ")[0]
     colours = {c for symbol in _MANA_TOKEN.findall(front) for c in symbol if c in "WUBRG"}
     if not colours:

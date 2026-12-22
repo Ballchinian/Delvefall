@@ -2,9 +2,6 @@ from flask import request
 
 from logic.currency import CURRENCY_SIGNS
 
-#originality correlates with release year at r=+0.46, partly because design space
-#genuinely fills up. the ranking still separates decks INSIDE one era, so the
-#page says so and lets you rank like against like. bounds are inclusive
 PRECON_ERAS = [
     ("all", "All precons", None, None),
     ("early", "2011-2019", 2011, 2019),
@@ -12,45 +9,13 @@ PRECON_ERAS = [
     ("recent", "2023 on", 2023, 9999),
 ]
 
-#FIVE numbers, TEN readings: cheapest and priciest are one sum read from either
-#end, not two different numbers.
-#
-#"best" is which way the COLUMN runs to put the flattering reading first, and it
-#is not decoration: most played is the LOWEST median rank, because rank 1 is the
-#most played card in the format. everything else is better when bigger.
-#
-#"means" has to say what the FIGURE means, not what the idea means: nobody
-#meeting "19.4 years" or "#1204" can tell a high score from a low one.
-#
-#the SCALE is deliberately NOT written down here. it was, for an afternoon, and
-#all five were already drifting: age grows daily, prices move daily, and the ends
-#of the board move whenever the ingest picks up a new precon. the page reads its
-#own top and bottom row instead, which also makes it true of the era on screen
-#how long a precon counts as new, and NOT a guess: EDHREC's salt survey runs
-#once a year, so a card printed since the last one has had no chance to be voted
-#on. the longest settling window the five numbers depend on, so it sets the mark.
-#
-#measured 2026-07-26 over the 166 precons:
-#
-#  cards first printed inside a year   mean salt 0.059   (n=2568)
-#  cards older than that               mean salt 0.291   (n=28906)
-#
-#a FIFTH of the salt on 98.5% coverage, so the votes are not missing, they have
-#not been cast. at deck level 18.7 against 23.4. play rate does the same more
-#gently (#5216 against #4188), edhrec's rank counting decks built.
-#
-#prices move too but NOT reliably in one direction: new precons average $76
-#against $88, so hype and reprint gluts pull opposite ways
 PRECON_NEW_DAYS = 365
 
 PRECON_METRICS = [
     {
         "key": "original", "figure": "originality", "drivers": "drivers",
         "label": "Originality",
-        #NO swap axis on either reading. uniqueness is a contradiction as a sort,
-        #so there is nothing here to move a deck along, and the nearest honest
-        #thing ("cards fewer people play") reads as the wrong button on the wrong
-        #panel. absent rather than approximated
+        #EDHREC's salt survey runs once a year, so newer cards have had no chance to be voted on
         "decimals": 3, "best": "desc", "cards": "Most original cards",
         "noun": "originality",
         "settling": "A new deck reads as more original than it will look in five years, and that is half real: design space fills up, so a card printed today has had nobody to copy it yet.",
@@ -165,10 +130,6 @@ PRECON_METRICS = [
     },
     {
         "key": "played", "figure": "play_median", "drivers": "play_drivers",
-        #"Play rate", the name /search's sort uses and the name every tooltip on
-        #the site says. "Played cards" here would be both a second name for one
-        #metric and nearly its own readings' names ("most played cards", "least
-        #played cards") a word short
         "label": "Play rate",
         "decimals": 0, "best": "asc", "cards": "Most played cards",
         "noun": "median play rate",
@@ -245,10 +206,6 @@ PRECON_METRICS = [
     },
 ]
 
-#the flat list the board's nav, its urls and the standings walk: one entry per
-#metric per direction, ten in all. built rather than typed so a metric cannot
-#gain a reading on one page and not the other, which is the drift the single
-#PRECON_SORTS list was there to prevent in the first place
 PRECON_SORTS = []
 
 for _m in PRECON_METRICS:
@@ -260,28 +217,18 @@ for _m in PRECON_METRICS:
 
 PRECON_SORT_BY_KEY = {s["key"]: s for s in PRECON_SORTS}
 
-#the default reading of each metric, which is what the detail pages open on and
-#what an unqualified link means
 PRECON_DEFAULT = PRECON_SORTS[0]
 
 
 def sort_column_order(sort):
-    #which way the COLUMN runs for this reading. the metric knows which
-    #direction of its own number is the flattering one, and the reading either
-    #wants that end or the other, so this is one xor rather than a table
     best = sort["metric"]["best"]
     return best if sort["dir"] == "desc" else ("asc" if best == "desc" else "desc")
 
 
 def read_precon_sort():
-    #an unknown sort falls back to originality rather than 404ing, same as
-    #every other url reader here
     return PRECON_SORT_BY_KEY.get(request.args.get("sort", ""), PRECON_DEFAULT)
 
 
 def figure_units(key, cur):
-    #the figure's units. price needs the sign of whichever currency the toggle
-    #is showing, age needs a word or "12.4" means nothing, play rate needs the
-    #hash that says "rank" everywhere else on the site
     return ({"price": CURRENCY_SIGNS[cur], "played": "#"}.get(key, ""),
             " years" if key == "age" else "")
