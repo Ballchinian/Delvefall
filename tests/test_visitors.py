@@ -45,7 +45,7 @@ class TestWhatARequestCountsAs:
 
     def test_a_head_is_nobody(self):
         #link checkers send HEAD
-        assert kind_of("/search", method="HEAD") is None
+        assert kind_of("/suggest?q=so", method="HEAD") is None
 
     def test_the_font_is_the_render(self):
         #a script that never draws the page does not fetch it

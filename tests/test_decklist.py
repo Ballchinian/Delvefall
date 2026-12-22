@@ -99,10 +99,11 @@ class TestExporterWrappingPaper:
 
 
 class TestHeadings:
-    def test_plain_headings(self):
-        for heading in ("Deck", "Sideboard", "Commander", "Creatures", "Lands",
-                        "Sorceries", "Artifacts", "Maybeboard", "Ramp"):
+    def test_a_heading_is_neither_a_card_nor_a_missing_one(self):
+        for heading in ("Deck", "Sideboard", "Commander", "Creatures", "Lands", "Sorceries",
+                        "Artifacts", "Maybeboard", "Ramp", "Commander (1)", "Creatures (24)"):
             assert found(heading) == [], heading
+            assert missing(heading) == [], heading
 
     def test_a_heading_does_not_eat_the_cards_under_it(self):
         assert found("Commander (1)\n1 Sol Ring") == ["Sol Ring"]
