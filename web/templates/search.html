@@ -142,7 +142,7 @@
     {# search.js is a module and cannot be reached into, so window is the whole
        boundary between what jinja renders and what the browser runs #}
     <script>
-        //the token -> url map manaFill in cards.js renders rules text with
+        //the token -> url map manaFill in card-frames.js renders rules text with
         window.MANA_URLS = {{ mana_urls() | tojson }};
         //the searched card's own figures, so results added by load more can
         //name what their arrows are measured against

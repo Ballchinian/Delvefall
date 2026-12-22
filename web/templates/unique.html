@@ -107,7 +107,7 @@
 
 {% block scripts %}
 <script>
-//the token -> url map manaFill in cards.js renders rules text with
+//the token -> url map manaFill in card-frames.js renders rules text with
 window.MANA_URLS = {{ mana_urls() | tojson }};
 /*
     the dealer. the page deals one card on load, and every "repeat this
@@ -168,7 +168,7 @@ function saveSeen() {
 
 function render(c) {
     //one card. the rotate/flip/transform buttons come from the shared
-    //card-frame overlay (static/cards.js), this just marks the frame up the
+    //card-frame overlay (static/js/card-frames.js), this just marks the frame up the
     //same way the search page does
     var div = document.createElement("div");
     div.className = "result";

@@ -220,7 +220,7 @@ def mana(cost):
 
 
 #the same symbols for the javascript side: rules text that arrives as json
-#(the /more results, the unique dealer) is rendered by manaFill in cards.js,
+#(the /more results, the unique dealer) is rendered by manaFill in card-frames.js,
 #and this token -> cache-busted url map is what it renders from
 _mana_urls = {"stamp": None, "map": {}}
 

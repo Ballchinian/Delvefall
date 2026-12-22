@@ -1,7 +1,7 @@
 //loaded with --import so the resolve hook is in place before any test runs.
 //
 //the browser modules also reach for a few things that only exist in a page:
-//document, localStorage, and the two globals cards.js defines. none of them is
+//document, localStorage, and the two globals card-frames.js defines. none of them is
 //touched at import time, so a module loads fine without them; they are stubbed
 //here for the tests that call a function which does use one.
 //
@@ -37,7 +37,7 @@ class MemoryStorage {
 globalThis.MemoryStorage = MemoryStorage;
 globalThis.localStorage = new MemoryStorage();
 
-//cards.js is a classic script in the browser, so these are globals rather than
+//card-frames.js is a classic script in the browser, so these are globals rather than
 //imports. only the drawing paths call them, which the tests here do not
 globalThis.manaFill = function () {};
 globalThis.enhanceCardFrames = function () {};

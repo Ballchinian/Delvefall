@@ -170,7 +170,7 @@
 
 {% block scripts %}
 <script>
-    //the token -> url map manaFill in cards.js renders rules text with, for the
+    //the token -> url map manaFill in card-frames.js renders rules text with, for the
     //cards load more adds. the server-rendered ones above went through app.py's
     //mana filter instead
     window.MANA_URLS = {{ mana_urls() | tojson }};

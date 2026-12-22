@@ -62,7 +62,7 @@ jobs:
           for f in web/static/js/*.js; do
             node --input-type=module --check < "$f" || { echo "FAILED: $f"; exit 1; }
           done
-          node --check web/static/cards.js
+          node --check web/static/js/card-frames.js
 
       #node's own runner, no install and no browser. tests/js/resolve.mjs is
       #node's half of the importmap in base.html, which is what lets these

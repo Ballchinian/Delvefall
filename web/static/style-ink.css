@@ -1353,7 +1353,7 @@ a.card-name { color: var(--link); }
     cursor: help;
 }
 
-/* built by cards.js. pre-line keeps the breaks in the "+n more" pair list */
+/* built by card-frames.js. pre-line keeps the breaks in the "+n more" pair list */
 .tap-tip {
     background: var(--bar);
     color: #ffffff;
