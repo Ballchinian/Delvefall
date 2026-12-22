@@ -36,7 +36,7 @@
                 {% if message %}<p class="message custom-message">{{ message }}</p>{% endif %}
 
                 <div class="custom-go">
-                    <button type="submit">Find the closest cards</button>
+                    <button type="submit" class="button button-gold">Find the closest cards</button>
                 </div>
                 {% if chips %}
                 <div class="custom-chips">
@@ -109,7 +109,7 @@
                     <option value="{{ key }}" {% if key == sort_field %}selected{% endif %}>{{ spec.label }}</option>
                     {% endfor %}
                 </select></label>
-                <button type="submit">Apply</button>
+                <button type="submit" class="button button-gold button-big">Apply</button>
             </span>
         </div>
         {% endif %}

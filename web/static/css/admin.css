@@ -96,17 +96,12 @@
     margin-top: 10px;
 }
 
-.fb-actions button[value="accepted"] {
+.fb-accept {
     background: #2c7d4e;
     color: white;
-    border: 0;
-    border-radius: var(--radius);
-    padding: 8px 18px;
-    font-size: 16px;
-    cursor: pointer;
 }
 
-.fb-actions button[value="accepted"]:hover { background: #35935d; }
+.fb-accept:hover { background: #35935d; }
 
 .fb-done-row {
     background: var(--panel);

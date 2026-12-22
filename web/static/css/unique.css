@@ -69,49 +69,23 @@
 }
 
 #unique-again {
-    background: var(--gold);
-    color: var(--on-gold);
-    border: 0;
-    border-radius: var(--radius);
     flex: 0 1 250px;
     min-height: 60px;
     padding: 0 10px;
-    font: 700 19px var(--sans);
-    cursor: pointer;
+    font-size: 19px;
 }
 
-#unique-again:hover { background: var(--gold-hover); }
-
-#unique-back, #unique-fwd {
-    background: var(--panel);
+#unique-back:disabled, #unique-fwd:disabled {
+    opacity: 0.45;
+    cursor: default;
+    border-color: var(--line-strong);
     color: var(--muted);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 10px 16px;
-    font-size: 16px;
-    cursor: pointer;
 }
-
-#unique-back:hover:enabled, #unique-fwd:hover:enabled { border-color: var(--text); color: var(--text); }
-
-#unique-back:disabled, #unique-fwd:disabled { opacity: 0.45; cursor: default; }
 
 .unique-reset-wrap {
     text-align: center;
     margin-top: 40px;
 }
-
-#unique-reset {
-    background: var(--panel);
-    color: var(--muted);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 8px 24px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-#unique-reset:hover { border-color: var(--text); color: var(--text); }
 
 .unique-board-fold {
     max-width: 1720px;

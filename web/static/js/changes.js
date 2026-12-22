@@ -80,7 +80,7 @@ function paintMore(total) {
 }
 
 function undo(parent, label, i, fn) {
-    var b = el("button", "swap-undo", parent, label);
+    var b = el("button", "button button-small swap-undo", parent, label);
     b.type = "button";
     b.addEventListener("click", function () { fn(i); });
 }

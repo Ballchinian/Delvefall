@@ -29,7 +29,7 @@
                 <div class="deck-import-row">
                     <input id="url" name="url" type="url" inputmode="url" spellcheck="false"
                            placeholder="https://archidekt.com/decks/1234567" value="{{ url or '' }}">
-                    <button type="submit">Import</button>
+                    <button type="submit" class="button button-gold">Import</button>
                 </div>
                 <span class="deck-hub-note">The deck has to be public. Anywhere else, the
                 paste box below takes the export.</span>
@@ -42,7 +42,7 @@
                 <textarea id="list" name="list" rows="10" spellcheck="false"
                     placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;1 Nekusar, the Mindrazer&#10;...">{{ pasted or '' }}</textarea>
                 <div class="deck-paste-go">
-                    <button type="submit">Read this deck</button>
+                    <button type="submit" class="button button-gold">Read this deck</button>
                     <span class="deck-hub-note">Text, CSV or .dek, from Moxfield, Archidekt,
                     MTGO, Arena or a plain list of names. All of them work. Any length is
                     read; placing it against the precons takes {{ deck_min }} nonland
@@ -64,7 +64,7 @@
             <p class="deck-hub-note">Saved to this browser the moment a deck is read, and
             every change you make to it after that. Never sent anywhere, and nothing is kept
             on our side. <span id="deck-recent-room"></span>
-            <button type="button" class="deck-recent-clear" id="deck-recent-clear">Forget them all</button></p>
+            <button type="button" class="button-link deck-recent-clear" id="deck-recent-clear">Forget them all</button></p>
         </aside>
     </div>
 </div>

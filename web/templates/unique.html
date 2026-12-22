@@ -26,9 +26,9 @@
         matched ones, so no two people walk the same order. It works its way toward ordinary
         as you go.</p>
     <div class="unique-controls">
-        <button id="unique-back" title="the previous card you were dealt" aria-label="previous card on your trail">&#9664;</button>
-        <button id="unique-again" title="deal another unseen card that fits this search">Deal another card</button>
-        <button id="unique-fwd" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
+        <button id="unique-back" class="button button-quiet" title="the previous card you were dealt" aria-label="previous card on your trail">&#9664;</button>
+        <button id="unique-again" class="button button-gold button-big" title="deal another unseen card that fits this search">Deal another card</button>
+        <button id="unique-fwd" class="button button-quiet" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
     </div>
 
     <p class="unique-status" id="unique-status" role="status"></p>
@@ -43,7 +43,7 @@
 
     <div class="band">
     <div class="unique-reset-wrap">
-        <button id="unique-reset">Start over</button>
+        <button id="unique-reset" class="button button-quiet">Start over</button>
     </div>
 
     {# in the html, because a crawler cannot use the dealer above #}

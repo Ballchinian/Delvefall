@@ -92,30 +92,6 @@
     background: var(--panel);
 }
 
-#report-send {
-    background: var(--gold);
-    color: var(--on-gold);
-    border: 0;
-    border-radius: var(--radius);
-    padding: 8px 18px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-#report-send:hover { background: var(--gold-hover); }
-
-#report-cancel, .fb-quiet {
-    background: var(--panel);
-    color: var(--muted);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 8px 14px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-#report-cancel:hover, .fb-quiet:hover { border-color: var(--text); color: var(--text); }
-
 .report-why {
     color: var(--muted);
     font-size: 14px;

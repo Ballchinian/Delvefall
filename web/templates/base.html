@@ -54,7 +54,7 @@
                 {# no autofocus: space and the arrow keys would type instead of scroll #}
                 <form action="/search" method="get" class="search-form" autocomplete="off">
                     <input type="text" name="q" placeholder="Search for a card by name..." aria-label="card name" value="{{ query or '' }}">
-                    <button type="submit">Search</button>
+                    <button type="submit" class="button button-gold button-big">Search</button>
                     <div id="suggestions"></div>
                 </form>
                 {% endblock %}

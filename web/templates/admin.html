@@ -39,7 +39,7 @@
         {% endif %}
     </table>
     {% if usage|length > 14 %}
-    <button type="button" id="usage-more" class="fb-quiet">Show 14 more days</button>
+    <button type="button" id="usage-more" class="button button-quiet">Show 14 more days</button>
     {% endif %}
     <ul class="fb-legend">
         <li><strong>bots</strong> said so in their user agent.</li>
@@ -62,7 +62,7 @@
     <div class="fb-row">
         <div class="fb-head">
             <span>#{{ r.id }} · {{ r.kind }} · {{ r.created }}</span>
-            <span class="fb-quiet">{% if r.ip %}token {{ r.ip }}…{% endif %}</span>
+            <span class="button button-quiet">{% if r.ip %}token {{ r.ip }}…{% endif %}</span>
         </div>
         <div class="fb-cards">
             {% for c in r.cards %}
@@ -92,11 +92,11 @@
         <div class="fb-actions">
             <form method="post" action="/admin/act?key={{ key }}">
                 <input type="hidden" name="id" value="{{ r.id }}">
-                <button name="action" value="accepted">Accept</button>
+                <button name="action" value="accepted" class="button button-gold fb-accept">Accept</button>
             </form>
             <form method="post" action="/admin/act?key={{ key }}">
                 <input type="hidden" name="id" value="{{ r.id }}">
-                <button name="action" value="rejected" class="fb-quiet">Reject</button>
+                <button name="action" value="rejected" class="button button-quiet">Reject</button>
             </form>
         </div>
     </div>
@@ -130,11 +130,11 @@
             {% if r.kind == 'tag' %}{{ r.tag }}{% else %}{{ r.cards[1].name }}{% endif %}{% endif %}</span>
         <form method="post" action="/admin/act?key={{ key }}">
             <input type="hidden" name="id" value="{{ r.id }}">
-            <button name="action" value="archived" class="fb-quiet">copied, archive it</button>
+            <button name="action" value="archived" class="button button-quiet">copied, archive it</button>
         </form>
         <form method="post" action="/admin/act?key={{ key }}">
             <input type="hidden" name="id" value="{{ r.id }}">
-            <button name="action" value="pending" class="fb-quiet">back to pending</button>
+            <button name="action" value="pending" class="button button-quiet">back to pending</button>
         </form>
     </div>
     {% endfor %}

@@ -46,19 +46,6 @@ body > header {
 
 .search-form input::placeholder { color: #cfc9dc; }
 
-.search-form button {
-    min-height: 46px;
-    padding: 0 20px;
-    border: 0;
-    border-radius: var(--radius);
-    font: 700 17px var(--sans);
-    background: var(--gold);
-    color: var(--on-gold);
-    cursor: pointer;
-}
-
-.search-form button:hover { background: var(--gold-hover); }
-
 .header-links {
     display: flex;
     gap: 22px;

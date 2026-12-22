@@ -101,17 +101,8 @@ body.wide .filter-bar {
 
 /* only Apply: a bare ".filter-bar button" reaches every button in the filters panel */
 .filter-actions button {
-    background: var(--gold);
-    color: var(--on-gold);
-    border: 0;
-    border-radius: var(--radius);
     min-height: 44px;
-    padding: 0 20px;
-    font: 700 16px var(--sans);
-    cursor: pointer;
 }
-
-.filter-actions button:hover { background: var(--gold-hover); }
 
 .filter-actions button.is-waiting { box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px var(--link); }
 

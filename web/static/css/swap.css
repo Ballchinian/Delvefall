@@ -29,17 +29,7 @@
     display: block;
     width: 100%;
     margin-top: 8px;
-    padding: 7px 10px;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--gold);
-    color: var(--on-gold);
-    font: inherit;
-    font-size: 16px;
-    cursor: pointer;
 }
-
-.swap-take:hover { background: var(--gold-hover); }
 
 .swap-actions {
     display: flex;
@@ -48,19 +38,6 @@
     flex-wrap: wrap;
     margin: 14px 0 4px;
 }
-
-.swap-actions button {
-    padding: 7px 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: none;
-    color: var(--link);
-    font: inherit;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-.swap-actions button:hover { background: var(--wash); }
 
 .swap-again { color: var(--link); font-size: 16px; }
 
@@ -120,20 +97,6 @@
     gap: 6px;
     margin-bottom: 20px;
 }
-
-/* .swap-actions is here to outrank ".swap-actions button", which would hide the white label */
-.swap-actions .swap-keep-going {
-    background: var(--gold);
-    border: none;
-    border-radius: var(--radius);
-    padding: 8px 16px;
-    font: inherit;
-    font-size: 16px;
-    color: var(--on-gold);
-    cursor: pointer;
-}
-
-.swap-actions .swap-keep-going:hover { background: var(--gold-hover); }
 
 .swap-made .swap-made-row.is-over,
 .swap-pairs .swap-pair.is-over { display: none; }
@@ -231,18 +194,6 @@
     padding: 2px 4px;
 }
 
-.deck-swap-axis button {
-    font: inherit;
-    color: var(--link);
-    background: none;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 2px 8px;
-    cursor: pointer;
-}
-
-.deck-swap-axis button:hover { background: var(--wash); }
-
 .swap-restart {
     font: inherit;
     font-size: 15px;
@@ -260,19 +211,6 @@
 #swap-resumed { color: var(--text); }
 
 .swap-pair .swap-undo { grid-column: 1 / -1; justify-self: start; }
-
-.swap-undo {
-    background: none;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 3px 10px;
-    font: inherit;
-    font-size: 14px;
-    color: var(--link);
-    cursor: pointer;
-}
-
-.swap-undo:hover { background: var(--wash); }
 
 .swap-made-row .swap-undo { margin-left: auto; }
 

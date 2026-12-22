@@ -1,0 +1,53 @@
+/* a page's own file comes later, so one class there is enough to change any of these */
+.button {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: var(--wash); }
+
+.button-gold {
+    border-color: transparent;
+    background: var(--gold);
+    color: var(--on-gold);
+    font-weight: 600;
+}
+
+.button-gold:hover { background: var(--gold-hover); }
+
+.button-quiet { background: var(--panel); color: var(--muted); }
+
+.button-quiet:hover {
+    border-color: var(--text);
+    background: var(--panel);
+    color: var(--text);
+}
+
+.button-big {
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.button-small { padding: 3px 10px; font-size: 14px; }
+
+.button-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.button-link:hover { text-decoration: underline; }

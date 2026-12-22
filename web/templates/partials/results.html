@@ -33,7 +33,7 @@
 
         {% if has_more or next_band %}
         <div class="load-more-wrap">
-            <button id="load-more"{% if next_band %} data-next="{{ next_band.lo }}" data-words="{{ next_band.words }}"{% endif %}>
+            <button id="load-more" class="button button-gold button-big"{% if next_band %} data-next="{{ next_band.lo }}" data-words="{{ next_band.words }}"{% endif %}>
                 {%- if has_more %}Load 20 more{% else %}Show {{ next_band.count }} {{ next_band.words }}{% endif -%}
             </button>
         </div>

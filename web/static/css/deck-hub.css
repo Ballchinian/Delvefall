@@ -31,19 +31,6 @@
     margin-top: 8px;
 }
 
-.deck-paste button {
-    font: inherit;
-    font-weight: 600;
-    padding: 8px 20px;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--gold);
-    color: var(--on-gold);
-    cursor: pointer;
-}
-
-.deck-paste button:hover { background: var(--gold-hover); }
-
 .deck-missing-why, .deck-hub-note {
     font-size: 14px;
     color: var(--muted);
@@ -87,19 +74,7 @@
     color: var(--text);
 }
 
-.deck-import button {
-    font: inherit;
-    font-weight: 600;
-    padding: 8px 18px;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--gold);
-    color: var(--on-gold);
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.deck-import button:hover { background: var(--gold-hover); }
+.deck-import button { white-space: nowrap; }
 
 .deck-import .deck-hub-note { display: block; margin-top: 6px; }
 
@@ -199,31 +174,9 @@
     line-height: 1.35;
 }
 
-.deck-recent-open {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    font-size: 16px;
-    color: var(--link);
-    text-align: left;
-    cursor: pointer;
-}
-
-.deck-recent-open:hover { text-decoration: underline; }
-
 .deck-recent-meta { font-size: 14px; color: var(--muted); }
 
-.deck-recent-clear {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    font-size: 14px;
-    color: var(--link);
-    cursor: pointer;
-    text-decoration: underline;
-}
+.deck-recent-clear { text-decoration: underline; }
 
 .deck-recent-tools {
     display: flex;

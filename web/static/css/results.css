@@ -225,21 +225,6 @@ a.card-name { color: var(--link); }
     margin: 28px 0 8px 0;
 }
 
-#load-more,
-#swap-options-more {
-    background: var(--gold);
-    color: var(--on-gold);
-    border: 0;
-    border-radius: var(--radius);
-    min-height: 46px;
-    padding: 0 24px;
-    font: 700 17px var(--sans);
-    cursor: pointer;
-}
-
-#load-more:hover,
-#swap-options-more:hover { background: var(--gold-hover); }
-
 .weak-divider {
     grid-column: 1 / -1;
     text-align: center;

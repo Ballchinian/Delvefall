@@ -60,19 +60,6 @@
     flex-wrap: wrap;
 }
 
-.custom-go button {
-    font: inherit;
-    font-weight: 600;
-    padding: 8px 20px;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--gold);
-    color: var(--on-gold);
-    cursor: pointer;
-}
-
-.custom-go button:hover { background: var(--gold-hover); }
-
 .custom-go button:disabled,
 .custom-go button:disabled:hover {
     background: var(--gold);

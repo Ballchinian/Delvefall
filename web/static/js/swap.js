@@ -248,7 +248,7 @@ import { bringUp, costNote, paintNothing, wirePanel } from "swapview";
             var c = cards[i];
             var card = build(c, outName);
             card.setAttribute("role", "listitem");
-            var take_btn = el("button", "swap-take", card, "Swap this in");
+            var take_btn = el("button", "button button-gold swap-take", card, "Swap this in");
             take_btn.type = "button";
             //twelve buttons all read "Swap this in" otherwise
             take_btn.setAttribute("aria-label", "Swap this in, " + c.name + ", replacing "

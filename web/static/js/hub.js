@@ -38,7 +38,7 @@ import { read, drop, patch, clear, full, KEEP } from "decks";
     }
 
     function opener(d, li) {
-        var btn = el("button", "deck-recent-open", li,
+        var btn = el("button", "button-link deck-recent-open", li,
                      d.label || (d.count ? d.count + " cards" : "Unnamed deck"));
         btn.type = "button";
         btn.addEventListener("click", function () { open(d); });

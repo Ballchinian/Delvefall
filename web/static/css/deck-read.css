@@ -246,19 +246,6 @@
     margin-top: 14px;
 }
 
-.deck-card-more-btn {
-    background: none;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 6px 14px;
-    font: inherit;
-    font-size: 15px;
-    color: var(--link);
-    cursor: pointer;
-}
-
-.deck-card-more-btn:hover { background: var(--wash); }
-
 .deck-card-more-left { font-size: 14px; color: var(--muted); }
 
 .deck-card-grid .result.is-over { display: none; }

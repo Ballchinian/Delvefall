@@ -13,13 +13,6 @@
     max-width: 860px;
 }
 
-.deck-sorts button.precon-era,
-.deck-ends button.precon-era {
-    font: inherit;
-    font-size: 15px;
-    cursor: pointer;
-}
-
 .deck-sorts { margin: 16px 0 0; }
 .deck-ends { margin: 8px 0 0; }
 
@@ -252,8 +245,7 @@
 
 .precon-cur { margin-bottom: 10px; }
 
-.precon-cur button.precon-era,
-.deck-cut button.precon-era {
+button.precon-era {
     font: inherit;
     font-size: 15px;
     cursor: pointer;

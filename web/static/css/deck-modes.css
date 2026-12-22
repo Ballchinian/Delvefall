@@ -131,17 +131,6 @@
     color: var(--muted);
 }
 
-.deck-missing-try {
-    background: none;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 1px 8px;
-    font: inherit;
-    font-size: 14px;
-    color: var(--link);
-    cursor: pointer;
-}
-
 .deck-missing-try:hover { background: var(--panel); }
 
 .deck-missing-fix {
@@ -165,19 +154,6 @@
 .deck-missing-row.is-fixed .deck-missing-said { color: #1b6439; }
 
 .deck-missing-again { margin: 10px 0 0; }
-
-.deck-missing-again button {
-    background: var(--gold);
-    border: none;
-    border-radius: var(--radius);
-    padding: 6px 14px;
-    font: inherit;
-    font-size: 15px;
-    color: var(--on-gold);
-    cursor: pointer;
-}
-
-.deck-missing-again button:hover { background: var(--gold-hover); }
 
 .deck-lead {
     margin: 22px 0 0;
@@ -237,19 +213,6 @@
     color: var(--muted);
 }
 
-.deck-lead-clear {
-    background: none;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 5px 10px;
-    font: inherit;
-    font-size: 15px;
-    color: var(--link);
-    cursor: pointer;
-}
-
-.deck-lead-clear:hover { background: var(--wash); }
-
 .deck-lead .deck-hub-note { display: block; margin-top: 8px; }
 
 .deck-back {
@@ -257,18 +220,6 @@
     align-items: baseline;
     gap: 14px;
 }
-
-.deck-back button {
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    font-size: 15px;
-    color: var(--link);
-    cursor: pointer;
-}
-
-.deck-back button:hover { text-decoration: underline; }
 
 .deck-mode-axis {
     display: block;

@@ -4,7 +4,7 @@
         {% for m in missing %}
         <li class="deck-missing-row">
             <span class="deck-missing-raw">{{ m }}</span>
-            <button type="button" class="deck-missing-try" data-raw="{{ m }}">Find it</button>
+            <button type="button" class="button button-small deck-missing-try" data-raw="{{ m }}">Find it</button>
             <span class="deck-missing-fix" hidden>
                 <input type="text" class="deck-missing-input" spellcheck="false"
                        aria-label="what card was {{ m }}?" value="{{ m }}">
@@ -24,6 +24,6 @@
         <input type="hidden" name="did" class="deck-did-field" value="{{ did or '' }}">
         <input type="hidden" name="name" value="{{ deck_name or '' }}">
         <input type="hidden" name="commander" value="{{ commander or '' }}">
-        <button type="submit">Read the deck again with them</button>
+        <button type="submit" class="button button-gold">Read the deck again with them</button>
     </form>
 </div>
