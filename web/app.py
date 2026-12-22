@@ -43,7 +43,7 @@ from mirror import (REMINDER_KEYWORDS, reminder_is_the_rule, clean_line, line_we
 import visitors
 from visitors import client_ip, visitor_token, usage_row, SPLIT_COUNTS, _utc_day
 #the model runs in a service of its own, embed/. this is the client
-import embedder
+import model_client
 from views.meta import bp as meta_bp
 from views.custom import bp as custom_bp
 
@@ -5233,14 +5233,14 @@ def admin():
         #connection that long leaves a transaction on lines for an ingest to
         #queue behind, which is how 09-22 went down
         checking = parity_due(request.args.get("parity") == "1")
-        model_rows = embedder.parity_rows(conn) if checking else []
+        model_rows = model_client.parity_rows(conn) if checking else []
 
     #WAKES the model service, which is why it is on this page and nowhere else.
     #it is the standing guard against the ingest and the service drifting onto
     #different weights, and a wake costs nothing but seconds. the connection is
     #back in the pool by here: 4 wakes measured 09-23 took 7s to 13s each
     if checking:
-        _parity["model"] = embedder.parity(model_rows)
+        _parity["model"] = model_client.parity(model_rows)
         _parity["at"] = time.monotonic()
     model = _parity["model"]
     model_age = round((time.monotonic() - _parity["at"]) / 60)

@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 import app
-import embedder
+import model_client
 from conftest import needs_db
 from views.custom import (MAX_CHARS, MAX_LINES, Rejected, custom_words, read_custom,
                           rules_standing, typed_lines)
@@ -139,13 +139,13 @@ def served(monkeypatch):
 
     def serve(answers, budget=0.5):
         answers = list(answers)
-        monkeypatch.setattr(embedder, "EMBED_URL", "http://embed.test")
+        monkeypatch.setattr(model_client, "EMBED_URL", "http://embed.test")
         #no real waiting: the retry loop is under test, not the clock. the
         #BUDGET goes down WITH it, or a test whose service never answers spins
         #for the full 90 seconds instead of failing. it is an argument because
         #this runs AFTER whatever the test set, and would otherwise overrule it
-        monkeypatch.setattr(embedder, "RETRY_EVERY", 0.0)
-        monkeypatch.setattr(embedder, "BUDGET", budget)
+        monkeypatch.setattr(model_client, "RETRY_EVERY", 0.0)
+        monkeypatch.setattr(model_client, "BUDGET", budget)
 
         def fake(req, timeout=None):
             req.waited = timeout
@@ -155,7 +155,7 @@ def served(monkeypatch):
                 raise a
             return a
 
-        monkeypatch.setattr(embedder.urllib.request, "urlopen", fake)
+        monkeypatch.setattr(model_client.urllib.request, "urlopen", fake)
         return calls
 
     return serve
@@ -166,30 +166,30 @@ class TestTheClientForTheModelService:
     def test_no_service_configured_fails_at_once(self, monkeypatch):
         #a laptop that never started one, and every test that does not want it.
         #it must not spend the budget discovering there is nothing to call
-        monkeypatch.setattr(embedder, "EMBED_URL", "")
-        with pytest.raises(embedder.EmbedderDown):
-            embedder.embed(["Flying"])
+        monkeypatch.setattr(model_client, "EMBED_URL", "")
+        with pytest.raises(model_client.EmbedderDown):
+            model_client.embed(["Flying"])
 
     def test_vectors_come_back_as_float32(self, served):
         #pgvector's adapter sends an ndarray as a vector and postgres casts
         #vector to halfvec, so this is what goes straight into the sql
         served([_Answer({"vectors": [[0.5] * 768], "sha256": "abc123"})])
-        got = embedder.embed(["Flying"])
+        got = model_client.embed(["Flying"])
         assert len(got) == 1 and got[0].dtype == np.float32 and got[0].shape == (768,)
-        assert embedder._last_sha256 == "abc123"
+        assert model_client._last_sha256 == "abc123"
 
     def test_a_waking_service_is_retried_and_then_answers(self, served):
         #the first request into a sleeping container can be refused while it
         #comes up, which is the whole reason this retries rather than fails
         calls = served([http_error(503), http_error(502),
                         _Answer({"vectors": [[0.1] * 768], "sha256": "s"})])
-        assert len(embedder.embed(["Flying"])) == 1
+        assert len(model_client.embed(["Flying"])) == 1
         assert len(calls) == 3
 
     def test_a_service_that_never_wakes_gives_up_inside_the_budget(self, served):
         calls = served([http_error(503)], budget=0.0)
-        with pytest.raises(embedder.EmbedderDown):
-            embedder.embed(["Flying"])
+        with pytest.raises(model_client.EmbedderDown):
+            model_client.embed(["Flying"])
         #tried once, then found no budget to sleep into. a budget of zero that
         #still slept would hold a request thread for nothing
         assert len(calls) == 1
@@ -199,8 +199,8 @@ class TestTheClientForTheModelService:
         #its queue. on 2026-09-22 each 30s retry queued another 20 line request
         #behind the last, and /admin never got an answer again
         calls = served([TimeoutError("timed out")], budget=5.0)
-        with pytest.raises(embedder.EmbedderDown):
-            embedder.embed(["Flying"])
+        with pytest.raises(model_client.EmbedderDown):
+            model_client.embed(["Flying"])
         assert len(calls) == 1
         assert 4.0 < calls[0].waited <= 5.0
 
@@ -209,60 +209,60 @@ class TestTheClientForTheModelService:
         #the page and the service have drifted apart. that is a bug, and
         #retrying it would spend the budget hiding one
         calls = served([http_error(400, {"error": "at most 20 texts, got 21"})])
-        with pytest.raises(embedder.EmbedderRefused, match="at most 20 texts"):
-            embedder.embed(["Flying"] * 21)
+        with pytest.raises(model_client.EmbedderRefused, match="at most 20 texts"):
+            model_client.embed(["Flying"] * 21)
         assert len(calls) == 1
 
     def test_the_wrong_number_of_vectors_is_refused(self, served):
         served([_Answer({"vectors": [[0.1] * 768], "sha256": "s"})])
-        with pytest.raises(embedder.EmbedderRefused):
-            embedder.embed(["Flying", "Trample"])
+        with pytest.raises(model_client.EmbedderRefused):
+            model_client.embed(["Flying", "Trample"])
 
     def test_a_body_cut_short_is_asked_again(self, served):
         #the service finished and the connection dropped mid answer, which is the
         #network and not the service, so it is retried like a wake
         calls = served([_Cut(), _Answer({"vectors": [[0.1] * 768], "sha256": "s"})])
-        assert len(embedder.embed(["Flying"])) == 1
+        assert len(model_client.embed(["Flying"])) == 1
         assert len(calls) == 2
 
     def test_a_page_that_is_not_json_is_a_service_that_is_down(self, served):
         #a proxy's html speaking for a container that is not there
         served([_Raw(b"<html>Application failed to respond</html>")], budget=0.0)
-        with pytest.raises(embedder.EmbedderDown):
-            embedder.embed(["Flying"])
+        with pytest.raises(model_client.EmbedderDown):
+            model_client.embed(["Flying"])
 
     def test_an_answer_that_is_not_an_object_is_refused(self, served):
         served([_Answer([[0.1] * 768])])
-        with pytest.raises(embedder.EmbedderRefused, match="list"):
-            embedder.embed(["Flying"])
+        with pytest.raises(model_client.EmbedderRefused, match="list"):
+            model_client.embed(["Flying"])
 
     def test_a_vector_of_another_length_is_refused(self, served):
         #another model's width, which would reach the sql and 500 there
         served([_Answer({"vectors": [[0.1] * 384], "sha256": "s"})])
-        with pytest.raises(embedder.EmbedderRefused, match="768"):
-            embedder.embed(["Flying"])
+        with pytest.raises(model_client.EmbedderRefused, match="768"):
+            model_client.embed(["Flying"])
 
     def test_only_so_many_requests_wait_at_once(self, served, monkeypatch):
         #2 workers of 4 threads serve the whole site. a cold start must not be
         #able to park them all waiting on the model while /search queues behind
         served([_Answer({"vectors": [[0.1] * 768], "sha256": "s"})])
-        monkeypatch.setattr(embedder, "_waiting", embedder.MAX_WAITING)
-        with pytest.raises(embedder.EmbedderDown, match="already waiting"):
-            embedder.embed(["Flying"])
+        monkeypatch.setattr(model_client, "_waiting", model_client.MAX_WAITING)
+        with pytest.raises(model_client.EmbedderDown, match="already waiting"):
+            model_client.embed(["Flying"])
 
     def test_the_counter_comes_back_down_after_a_failure(self, served):
         #or the third failed wake of the process locks /custom out for good
         served([http_error(503)], budget=0.0)
-        for _ in range(embedder.MAX_WAITING + 1):
-            with pytest.raises(embedder.EmbedderDown):
-                embedder.embed(["Flying"])
-        assert embedder._waiting == 0
+        for _ in range(model_client.MAX_WAITING + 1):
+            with pytest.raises(model_client.EmbedderDown):
+                model_client.embed(["Flying"])
+        assert model_client._waiting == 0
 
     def test_the_wake_ping_never_raises(self, served):
         #fired at the first keystroke and never waited on, so a service that is
         #not there yet must not turn into an error on the page
         served([http_error(502)])
-        assert embedder.wake() is False
+        assert model_client.wake() is False
 
 
 class TestReadingTheForm:
@@ -411,7 +411,7 @@ class TestAnAnswerWithNoListKeepsTheControls:
 
     def post(self, monkeypatch, **extra):
         from views.custom import custom_post
-        monkeypatch.setattr(embedder, "EMBED_URL", "")
+        monkeypatch.setattr(model_client, "EMBED_URL", "")
         with app.app.test_request_context("/custom", method="POST", data=dict(self.DATA, **extra)):
             got = custom_post()
         return got[0] if isinstance(got, tuple) else got
@@ -443,7 +443,7 @@ class TestTheDrawnCardShowsSymbols:
 
     def post(self, monkeypatch, text):
         from views.custom import custom_post
-        monkeypatch.setattr(embedder, "EMBED_URL", "")
+        monkeypatch.setattr(model_client, "EMBED_URL", "")
         with app.app.test_request_context("/custom", method="POST", data={"text": text}):
             got = custom_post()
         return got[0] if isinstance(got, tuple) else got
@@ -551,13 +551,13 @@ class TestTheSentenceIsCountedOnRulesTextAlone:
 
 @pytest.fixture
 def typed(monkeypatch, seeded):
-    #scores typed text without the model: custom_score imports embedder inside
+    #scores typed text without the model: custom_score imports model_client inside
     #itself, so this is the same module object it reaches for.
     #
     #at module level rather than in a class, both the sentence and the chips
     #being answers to the same call
     def score(vectors, **kwargs):
-        monkeypatch.setattr(embedder, "embed",
+        monkeypatch.setattr(model_client, "embed",
                             lambda texts: [np.asarray(v, dtype=np.float32) for v in vectors])
         from views.custom import custom_score
         with app.app.test_request_context("/custom"):
@@ -907,7 +907,7 @@ class TestPickingALineRanksOnIt:
             embedded.append(list(texts))
             return [np.asarray(seed.vec(1), dtype=np.float32) for _ in texts]
 
-        monkeypatch.setattr(embedder, "embed", fake)
+        monkeypatch.setattr(model_client, "embed", fake)
         real = app.similar_from_lines
 
         def spy(qlines, *args, **kwargs):
