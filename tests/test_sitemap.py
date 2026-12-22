@@ -2,16 +2,13 @@ from views.crawlers import CARD_TIERS, urlset
 
 
 class TestTheBands:
-    def test_the_bands_are_contiguous(self):
+    def test_the_bands_run_from_the_top_with_no_gap(self):
         #a gap is a card in no sitemap
+        assert CARD_TIERS[0]["lo"] == 1
         for earlier, later in zip(CARD_TIERS, CARD_TIERS[1:]):
             assert earlier["hi"] is not None, "only the last band may be open ended"
+            assert earlier["lo"] <= earlier["hi"]
             assert later["lo"] == earlier["hi"] + 1
-
-    def test_the_bands_start_at_the_top_and_never_overlap(self):
-        assert CARD_TIERS[0]["lo"] == 1
-        for tier in CARD_TIERS:
-            assert tier["hi"] is None or tier["lo"] <= tier["hi"]
 
     def test_the_last_band_is_open_ended(self):
         assert CARD_TIERS[-1]["hi"] is None

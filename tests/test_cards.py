@@ -1,3 +1,5 @@
+import pytest
+
 from common.cards import (can_command, clean_line, get_colors, get_mana_cost, get_text, keep_card,
                           reminder_is_the_rule, split_lines)
 
@@ -140,17 +142,9 @@ class TestCleanLineReminders:
 
 
 class TestCleanLineTableRows:
-    def test_em_dash_range_the_commonest_by_far(self):
-        assert clean_line("1—9 | Draw a card.", "X") == "Draw a card."
-
-    def test_threshold_row(self):
-        assert clean_line("10+ | Draw a card.", "X") == "Draw a card."
-
-    def test_bare_number_row(self):
-        assert clean_line("20 | Draw a card.", "X") == "Draw a card."
-
-    def test_plain_hyphen_range(self):
-        assert clean_line("1-9 | Draw a card.", "X") == "Draw a card."
+    @pytest.mark.parametrize("label", ["1—9", "10+", "20", "1-9"])
+    def test_the_row_label_goes(self, label):
+        assert clean_line(label + " | Draw a card.", "X") == "Draw a card."
 
 
 class TestCleanLinePrefixes:
