@@ -58,7 +58,7 @@ jobs:
 
       #not web/requirements.txt, because gunicorn never runs here
       - name: install the test dependencies
-        run: python -m pip install --quiet pytest flask flask-compress "psycopg[binary,pool]" pgvector rcssmin rjsmin numpy requests
+        run: python -m pip install --quiet pytest flask flask-compress "psycopg[binary,pool]" pgvector rcssmin rjsmin numpy requests ijson
 
       #without this the tests that need rows are skipped
       - name: run the tests
