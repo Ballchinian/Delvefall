@@ -50,7 +50,6 @@
                 {%- if pair == (axis, direction) %} selected{% endif %}>{{ spec.goal }}</option>
             {% endfor %}
         </select>
-        {# no-js fallback, hidden once the script can submit on change #}
         <button type="submit" id="swap-axis-go">Walk it again</button>
     </form>
 

@@ -5,6 +5,7 @@
 import { el, resultCard } from "dom";
 import { wireReports } from "report";
 import { hold, keep } from "place";
+import { wireSort } from "sort";
 
 //before anything below can change the page height under it
 keep();
@@ -13,47 +14,7 @@ keep();
 //arrows are measured against
 var ANCHOR = window.ANCHOR;
 
-/*
-    the sort applies ITSELF, because it sits outside the filters panel and people
-    changed it, saw nothing happen and reported it broken. everything inside the
-    panel waits for Apply, or touching a control throws you out of the panel you
-    were still working in.
-
-    changing it no longer carries the weaker matches you had opened (out
-    2026-07-27): it was the only reload on the site that did not start clean, so
-    how deep you were depended on which control you touched last.
-
-    the direction's wording belongs to whichever field is picked, so changing the
-    field rewrites its options and resets it to that field's natural end. best
-    match has no direction and hides it
-*/
-var SORT_DIRS = window.SORT_DIRS;
-var sortSel = document.querySelector('.filter-bar select[name="sort"]');
-var dirSel = document.querySelector('.filter-bar select[name="dir"]');
-
-function applySort(el) {
-    el.form.requestSubmit();
-}
-
-sortSel.onchange = function() {
-    var spec = SORT_DIRS[this.value] || {};
-    if (!spec.asc) {
-        //no direction to offer, and disabled so it stays out of the url
-        dirSel.hidden = true;
-        dirSel.disabled = true;
-    } else {
-        dirSel.options[0].textContent = spec.asc[1];
-        dirSel.options[1].textContent = spec.desc[1];
-        dirSel.value = spec["default"] || "desc";
-        dirSel.hidden = false;
-        dirSel.disabled = false;
-    }
-    applySort(this);
-};
-
-dirSel.onchange = function() {
-    applySort(this);
-};
+wireSort(document.querySelector(".filter-bar"));
 
 /* setCustomValidity is what makes the form refuse to submit, so it is kept
    current as you type rather than checked on the way out. the red note above the
@@ -83,7 +44,6 @@ function checkRanges() {
 filterForm.addEventListener("input", checkRanges);
 checkRanges();
 
-/* covers Apply, the narrow box and both sorts: they all reload through here */
 filterForm.addEventListener("submit", function () {
     hold(".filter-bar");
 });

@@ -17,16 +17,6 @@ import { find, patch } from "decks";
     if (!dataEl) return;
     var D = JSON.parse(dataEl.textContent);
 
-    /* wired before the empty-queue bail below, so a deck with nothing to move
-       can still pick another metric. the submit button is the no-js fallback */
-    var axisForm = document.querySelector(".deck-swap-axis");
-    if (axisForm) {
-        var axisGo = document.getElementById("swap-axis-go");
-        if (axisGo) axisGo.hidden = true;
-        document.getElementById("swap-axis-pick").addEventListener("change", function () {
-            axisForm.requestSubmit();
-        });
-    }
     if (!D.queue.length) return;
 
     /*

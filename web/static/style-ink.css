@@ -684,6 +684,9 @@ body.wide .filter-bar {
 
 .filter-actions button:hover { background: var(--gold-hover); }
 
+/* a sort picked and not applied yet */
+.filter-actions button.is-waiting { box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px var(--link); }
+
 h2 { margin: 28px 0 14px; }
 
 /* a FLOOR and not a media query, because these grids sit in containers of

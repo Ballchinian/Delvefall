@@ -8,6 +8,7 @@
 
 import { el, resultCard } from "dom";
 import { hold, keep } from "place";
+import { wireSort } from "sort";
 
 //before anything below can change the page height under it
 keep();
@@ -130,8 +131,8 @@ previewRules.addEventListener("click", function(e) {
 /*
     one question at a time. every submit parks a server thread for as long as
     the matcher takes, up to 90s on a cold wake, and a wake measures 7 to 13s
-    with nothing else on screen. the line clicks, the sort and apply all
-    submit through here
+    with nothing else on screen. the line clicks and apply submit
+    through here
 */
 var go = form.querySelector(".custom-go button");
 var goLabel = go.textContent;
@@ -168,40 +169,9 @@ window.addEventListener("pageshow", function(e) {
 nameBox.addEventListener("input", paint);
 text.addEventListener("input", paint);
 
-/*
-    the sort applies itself, for the reason it does on /search: it sits outside
-    the filters panel, and people changed it, saw nothing happen and reported it
-    broken.
-
-    the direction's wording belongs to whichever field is picked, so changing
-    the field rewrites its options and resets it to that field's own end. without
-    the reset the old value rides along with the submit, and moving from price
-    to salt would ask for the least salty first
-*/
-var sortSel = form.querySelector('select[name="sort"]');
-var dirSel = form.querySelector('select[name="dir"]');
-
-if (sortSel && window.SORT_DIRS) {
-    sortSel.onchange = function() {
-        var spec = window.SORT_DIRS[this.value] || {};
-        if (!spec.asc) {
-            //no direction to offer, and disabled so it stays out of the post
-            dirSel.hidden = true;
-            dirSel.disabled = true;
-        } else {
-            dirSel.options[0].textContent = spec.asc[1];
-            dirSel.options[1].textContent = spec.desc[1];
-            dirSel.value = spec["default"] || "desc";
-            dirSel.hidden = false;
-            dirSel.disabled = false;
-        }
-        hold(".filter-bar");
-        form.requestSubmit();
-    };
-    dirSel.onchange = function() {
-        hold(".filter-bar");
-        form.requestSubmit();
-    };
+var bar = form.querySelector(".filter-bar");
+if (bar) {
+    wireSort(bar);
 }
 
 /* a box inside a shut panel cannot be focused, so the browser refuses to submit
