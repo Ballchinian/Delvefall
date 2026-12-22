@@ -267,6 +267,8 @@ body.wide .filter-bar {
 
 .adv-add[hidden] { display: none; }
 
+.adv-apply { margin-top: 6px; }
+
 .adv-panel input[type="number"],
 .adv-panel select {
     border-radius: 14px;
