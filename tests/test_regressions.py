@@ -10,6 +10,7 @@
 import pytest
 
 import app
+from logic.cards import CARD_FIELDS
 import seed
 from conftest import needs_db
 
@@ -162,7 +163,7 @@ class TestSwapToolAlwaysAnswers:
     #tool returned nothing at all, silently
 
     def anchor(self, conn):
-        row = conn.execute("SELECT " + ", ".join("c." + f for f in app.CARD_FIELDS.split(", ")) +
+        row = conn.execute("SELECT " + ", ".join("c." + f for f in CARD_FIELDS.split(", ")) +
                            ", c.cmc, c.price_usd AS price FROM cards c WHERE c.oracle_id = %s",
                            (seed.ANCHOR,)).fetchone()
         return dict(row)

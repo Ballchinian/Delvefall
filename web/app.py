@@ -13,8 +13,6 @@ import random
 import hashlib
 import datetime
 import threading
-import urllib.request
-from urllib.parse import urlencode
 from concurrent.futures import ThreadPoolExecutor
 
 from flask import (Flask, abort, make_response, redirect, render_template, request,
@@ -36,9 +34,15 @@ import model_client
 #creates any missing table as it loads
 from logic import boot
 from logic.boot import TAG_VEC_WIDTH
-from logic.deck_import import IMPORT_AGENT, import_allowed, import_site, import_token
+from logic.cards import (CARD_FIELDS, CARD_TYPES, SALT_BASIC_SQL, SALT_SKIP_BASICS, find_card,
+                         is_basic_land, sideways)
+from logic.currency import (CURRENCY_LABELS, CURRENCY_SIGNS, currency_urls, price_col, price_in,
+                            price_label, read_currency)
+from logic.deck_import import import_allowed, import_site, import_token
 from logic.decklist import (DECK_MAX_CARDS, DECK_MAX_CHARS, DECK_TRAILING_NUM, deck_norm,
                             parse_commanders, parse_decklist)
+from logic.figures import (age_label, age_verdict, price_verdict, rank_label, rank_verdict,
+                           salt_label, salt_verdict)
 from views.crawlers import bp as crawlers_bp
 from views.custom import bp as custom_bp
 
@@ -263,13 +267,6 @@ KOFI_URL = "https://ko-fi.com/ballchinian"
 #a real number is the persuasion: "support us" asks to be trusted, "£10 a month"
 #can be checked against the bill
 RUNNING_COST = "about £10 a month"
-
-#the display columns the frontend needs, so every query grabs the same set
-CARD_FIELDS = "oracle_id, name, mana_cost, type_line, oracle_text, color_identity, image, scryfall_uri, price_usd, price_eur, layout, image_back, edhrec_rank, salt, released_at"
-
-#the choices in the type filter dropdown. also acts as a whitelist so
-#nothing weird from the url ends up inside a LIKE pattern
-CARD_TYPES = ["Creature", "Instant", "Sorcery", "Artifact", "Enchantment", "Planeswalker", "Battle", "Land"]
 
 #the /unique page deals this many cards per request. one at a time, its the
 #counterpart to scryfall's random card button
@@ -531,155 +528,6 @@ def concept_between(conn, oracle_a, oracle_b, dropped=(), picked=(), forced=()):
     if row is None:
         return 0
     return concept_display(row["raw"])
-
-
-def find_card(query):
-    #one query instead of four round trips: every way a name can match becomes a
-    #tier and the best-tiered card wins. inside the substring tiers ALPHABETICAL
-    #order decides, because trigram closeness favours short names and "delver"
-    #must find Delver of Secrets, not Delver's Torch. the fuzzy tier goes closest
-    #first, its alphabetical CASE key being NULL, which sorts after every real
-    #name. the % operator means "similar enough to bother", so garbage queries
-    #still return nothing. %% because psycopg uses % for parameters
-    q = query.strip()
-    with pool.connection() as conn:
-        return conn.execute("""
-            SELECT """ + CARD_FIELDS + """,
-                   CASE WHEN lower(name) = lower(%s) THEN 0
-                        WHEN name ILIKE %s THEN 1
-                        WHEN name ILIKE %s THEN 2
-                        ELSE 3 END AS tier
-            FROM cards
-            WHERE lower(name) = lower(%s) OR name ILIKE %s OR name ILIKE %s OR name %% %s
-            ORDER BY tier, CASE WHEN name ILIKE %s THEN name END, name <-> %s, name
-            LIMIT 1
-        """, (q, q + "%", "%" + q + "%", q, q + "%", "%" + q + "%", q, "%" + q + "%", q)).fetchone()
-
-
-#all the url params past q and offset live in these little readers. home()
-#and /more both use them, so the load more button sees exactly the same
-#filters and picked lines as the page it's glued onto
-
-def rank_label(rank):
-    #edhrec's popularity rank next to the price, 1 being the most played card
-    #in the format. plenty of cards are unranked (nobody plays them, or
-    #they're too new to have a rank yet), those just show nothing
-    return "#" + str(rank) if rank is not None else ""
-
-
-def salt_label(salt):
-    #on EVERY card that has a score, not just the salty ones: the number is
-    #only useful if its absence means "nobody voted" rather than "below some
-    #bar you cannot see". two decimals to match the deck pages, and because
-    #most of the pool lives between 0.07 and 0.38 where one decimal collapses
-    #half the range into "0.2"
-    return "" if salt is None else "%.2f" % salt
-
-
-#a year, in days, and the SAME one the board's sql divides by. the age column
-#there is seconds over 31557600, which is 365.25 days, so a card cannot read as
-#12.4 years on one page and 12.5 on another
-YEAR_DAYS = 365.25
-
-
-def age_label(released):
-    #how long ago this card was first printed, the fourth number on the row
-    #under a card, and what the date sorts reorder the page by.
-    #
-    #the word "years" is not decoration. a bare "12.4" sitting between a price
-    #and a #rank has to say what kind of number it is before it says anything
-    #else, which is the same reason the salt figure wears a mark.
-    #
-    #released_at is scryfall's EARLIEST printing, so a reprint does not make an
-    #old card new, and a deck stuffed with reprints still reads old. no date
-    #shows nothing at all, like an unpriced or unvoted card: absent is not zero
-    if released is None:
-        return ""
-    return "%.1f years" % ((datetime.date.today() - released).days / YEAR_DAYS)
-
-
-CURRENCY_SIGNS = {"usd": "$", "eur": "€", "gbp": "£"}
-
-CURRENCY_LABELS = [("usd", "$ dollars"), ("eur", "€ euros"), ("gbp", "£ pounds (approx.)")]
-
-#pounds are DERIVED, not sourced: scryfall quotes dollars and euros only, so the
-#gbp figure is each known price converted and averaged, which is why the label
-#says approximate. the rates are the ecb's dailies via frankfurter.app, and the
-#seeds below hold whenever the fetch fails, so an outage cannot break a page
-_gbp_rates = {"usd": 0.74, "eur": 0.86, "at": 0.0}
-
-
-def _fetch_gbp_rates():
-    #THE AGENT IS THE WHOLE REQUEST. sent with urllib's default, frankfurter
-    #answers 403, so this had never once succeeded: every pound price the site
-    #ever printed came from the seeds. the except swallows it and the seeds are
-    #close enough to look right (0.74 against a real 0.7526, about 1.7% light),
-    #so the failure was invisible
-    req = urllib.request.Request("https://api.frankfurter.app/latest?from=GBP&to=USD,EUR",
-                                 headers={"User-Agent": IMPORT_AGENT, "Accept": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=3) as r:
-            rates = json.load(r)["rates"]
-        _gbp_rates["usd"] = 1.0 / rates["USD"]
-        _gbp_rates["eur"] = 1.0 / rates["EUR"]
-    except Exception:
-        pass
-
-
-def gbp_rates():
-    #NOBODY WAITS ON THIS. the refresh is a background thread and the caller gets
-    #whatever is already in hand: yesterday's rates, or the seeds on a process's
-    #first call. inline, one visitor a day pays up to three seconds for a number
-    #that moves by a fraction of a penny.
-    #
-    #the CLOCK MOVES BEFORE THE WORK STARTS, which does two jobs: a dead rate api
-    #is retried daily rather than per request, and only one thread is ever started
-    #per day however many requests arrive together
-    now = time.time()
-    if now - _gbp_rates["at"] > 60 * 60 * 24:
-        _gbp_rates["at"] = now
-        threading.Thread(target=_fetch_gbp_rates, daemon=True).start()
-    return _gbp_rates["usd"], _gbp_rates["eur"]
-
-
-def price_col(currency):
-    #dollars and euros are real columns, pounds are computed on the spot. the
-    #COALESCE PAIR averages without a CASE: both prices known, each side is one
-    #of them; one known, both collapse to it; neither, the whole thing is NULL,
-    #exactly how the real columns behave for an unpriced card.
-    #the rates are our own floats, never user input, so this interpolation is safe
-    if currency == "gbp":
-        ru, re_ = gbp_rates()
-        u = "c.price_usd * " + str(round(ru, 6))
-        e = "c.price_eur * " + str(round(re_, 6))
-        return "((coalesce(" + u + ", " + e + ") + coalesce(" + e + ", " + u + ")) / 2)"
-    return "c.price_usd" if currency == "usd" else "c.price_eur"
-
-
-def price_in(c, currency):
-    #the python twin of price_col, for code holding the row rather than a query
-    if currency == "gbp":
-        ru, re_ = gbp_rates()
-        known = [float(c[col]) * rate for col, rate in (("price_usd", ru), ("price_eur", re_))
-                 if c[col] is not None]
-        return sum(known) / len(known) if known else None
-    p = c["price_usd"] if currency == "usd" else c["price_eur"]
-    return None if p is None else float(p)
-
-
-def price_label(c, currency):
-    #ALWAYS two decimal places: printing the stored number as it comes back
-    #writes "$0.2" for a twenty cent card, which is what str() does to a Decimal
-    #ending in a zero
-    p = price_in(c, currency)
-    return "" if p is None else CURRENCY_SIGNS[currency] + "%.2f" % p
-
-
-def sideways(layout, type_line):
-    #battles and split cards are printed sideways, so their frames offer the
-    #rotate button. battles dont get their own layout from scryfall (theyre
-    #transform cards), but Battle always leads the type line
-    return layout == "split" or "Battle" in (type_line or "")
 
 
 #---- the filter box compiler ----
@@ -1025,16 +873,6 @@ def focus_class(key):
     return FOCUS_CLASS.get(key, "")
 
 
-def read_currency():
-    #usd, eur or gbp, for every price the site shows, filters and sorts on.
-    #the url wins, then the remembered cookie, then dollars. scryfall only
-    #prices the first two; pounds are derived (see gbp_rates)
-    cur = request.args.get("cur")
-    if cur is None:
-        cur = request.cookies.get("cur", "usd")
-    return cur if cur in CURRENCY_SIGNS else "usd"
-
-
 @app.before_request
 def refresh_calibration():
     #two ways a worker ends up serving maps that are not the database's: it booted
@@ -1057,20 +895,6 @@ def remember_currency(resp):
     if cur in CURRENCY_SIGNS:
         resp.set_cookie("cur", cur, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
-
-
-def currency_urls():
-    #built off the request's own args, so a page need not know its own url and
-    #every other control survives the flip.
-    #
-    #items(multi=True) and NOT to_dict(), which keeps one value per name: the
-    #colour and type boxes send theirs repeatedly, so colors=W&colors=U would come
-    #back as colors=W and the flip would drop every colour but the first
-    out = {}
-    keep = [(k, v) for k, v in request.args.items(multi=True) if k != "cur"]
-    for code in CURRENCY_SIGNS:
-        out[code] = request.path + "?" + urlencode(keep + [("cur", code)])
-    return out
 
 
 def json_body():
@@ -1226,88 +1050,6 @@ def filter_sql(filters):
         where += " AND (" + filters["fq_sql"] + ")"
         params.extend(filters["fq_params"])
     return where, params
-
-
-#a result's price against the searched card's. the arrow is the message and
-#the colour is how big the move is: a "much" verdict needs BOTH a doubling
-#(or halving) and a real gap in money, because 25p against 10p is 2.5x and
-#nobody would call it much more expensive
-PRICE_MUCH_RATIO = 2.0
-
-PRICE_MUCH_GAP = 1.0
-
-#edhrec ranks are ordinal over the whole format, so two cards 40 places apart
-#are equally played in any sense that matters. only a fifth of a rank apart
-#either way earns an arrow
-RANK_BAND = 0.2
-
-
-def price_verdict(price, anchor):
-    #a stored 0.00 is an unpriced promo rather than a card that costs nothing,
-    #so it says nothing on WHICHEVER side of the comparison it lands. guarding
-    #the anchor alone made the pair disagree with itself: the promo wore "much
-    #cheaper" beside a fiver, and the fiver wore nothing beside the promo
-    if price is None or anchor is None or price <= 0 or anchor <= 0:
-        return ""
-    if price == anchor:
-        return ""
-    much = abs(price - anchor) >= PRICE_MUCH_GAP and (
-        price >= anchor * PRICE_MUCH_RATIO or price <= anchor / PRICE_MUCH_RATIO)
-    if price < anchor:
-        return "much-cheaper" if much else "cheaper"
-    return "much-pricier" if much else "pricier"
-
-
-def rank_verdict(rank, anchor):
-    #rank 1 is the most played card in the format, so a SMALLER number means
-    #more played and the arrow points up for it
-    if anchor is None or rank is None:
-        return ""
-    if abs(rank - anchor) < anchor * RANK_BAND:
-        return ""
-    return "more-played" if rank < anchor else "less-played"
-
-
-#salt is judged on the GAP alone, no ratio test: it is an average of votes
-#rather than an amount of something, so 0.1 against 0.2 is double and means
-#nothing. the pool's whole interquartile range is 0.31, so 0.4 is a gap wider
-#than the middle half of every card in the game
-SALT_BAND = 0.1
-
-SALT_MUCH_GAP = 0.4
-
-#a year is the unit two cards are contemporary in: four sets a year means a six
-#month gap says nothing. no MUCH gap, there being no colour here to earn
-AGE_BAND_DAYS = 365.25
-
-
-def salt_verdict(salt, anchor):
-    #four states like the price verdict: a small move gets the arrow alone, a big
-    #one earns colour, green for less salt, matching money. the play-rate arrow
-    #stays colourless because more played is not better or worse, where more
-    #annoying is
-    if anchor is None or salt is None:
-        return ""
-    diff = salt - anchor
-    if abs(diff) < SALT_BAND:
-        return ""
-    much = abs(diff) >= SALT_MUCH_GAP
-    if diff < 0:
-        return "much-milder" if much else "milder"
-    return "much-saltier" if much else "saltier"
-
-
-def age_verdict(released, anchor):
-    #TWO states where the other three have four: price and salt each have a
-    #better end, so a big move there earns colour, where older is no better than
-    #newer. the rule the guide states is that colour means one end is better
-    if anchor is None or released is None:
-        return ""
-    diff = (anchor - released).days
-    if abs(diff) < AGE_BAND_DAYS:
-        return ""
-    #the anchor is the LATER date, so this card was printed first
-    return "older" if diff > 0 else "newer"
 
 
 #everything under the cut splits into 10 point bands, one on the page at a time,
@@ -1991,37 +1733,6 @@ PRECON_ERAS = [
     ("mid", "2020-2022", 2020, 2022),
     ("recent", "2023 on", 2023, 9999),
 ]
-
-#BASIC lands are left out of the salt tally, and nothing else is. not a judgement
-#about the votes, which stay untouched in the database: a DECK-LEVEL SUM cannot
-#use them fairly, because how many basics a deck holds is a fact about its mana
-#base.
-#
-#the giveaway is that the distortion runs in OPPOSITE DIRECTIONS depending on an
-#arbitrary choice of arithmetic, measured over the 166 precons:
-#
-#  counting distinct cards  r = +0.29 against the number of basic land types
-#  counting every copy      r = -0.15 against the same thing
-#
-#so five colour decks were charged for being five colours, and under the other
-#rule mono decks for running thirty Islands. basics were 11% of the average
-#distinct total and 30% counting copies, all of it noise.
-#
-#BASIC only, NEVER lands in general: The Tabernacle at Pendrell Vale (2.68),
-#Gaea's Cradle (2.17) and Strip Mine (1.48) stay counted.
-SALT_SKIP_BASICS = True
-
-
-def is_basic_land(type_line):
-    #'Basic Land - Island' and 'Basic Snow Land - Forest', but NOT the one
-    #'Basic Creature - Shapeshifter' in the pool, hence both words
-    t = type_line or ""
-    return t.startswith("Basic") and "Land" in t
-
-
-#the same rule as is_basic_land, in sql. the two HAVE to agree, or a pasted
-#deck's tally disagrees with the board it is ranked against
-SALT_BASIC_SQL = "(c.type_line LIKE 'Basic%%' AND c.type_line LIKE '%%Land%%')"
 
 #one query, both numbers. originality is the mean of the top N nonland
 #uniqueness scores; salt is the plain sum over everything the rule above

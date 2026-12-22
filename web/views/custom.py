@@ -24,6 +24,7 @@ from flask import Blueprint, render_template, request
 import autotags
 from db import pool
 from mirror import EMBED_COL, line_weight, split_lines
+from logic.cards import CARD_TYPES
 
 bp = Blueprint("custom", __name__)
 
@@ -433,8 +434,6 @@ def form_page(text, name, pairs=(), **extra):
     #limits is drawn as typed and never cleaned. counts arrive in extra when
     #there was a database read to get them from, and without one the card says
     #nothing about how common a line is rather than "no printed card says this"
-    from app import CARD_TYPES
-
     picked = extra.pop("picked", None) or set()
     counts = extra.pop("counts", None)
     typed = [{"idx": i, "text": line, "cleaned": cleaned,

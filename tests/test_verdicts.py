@@ -16,6 +16,8 @@ import datetime
 
 #conftest's stub stands in for the pool, so this import costs no database
 import app
+from logic.figures import (age_label, age_verdict, price_verdict, rank_label, rank_verdict,
+                           salt_label, salt_verdict)
 
 
 class TestPriceVerdict:
@@ -26,25 +28,25 @@ class TestPriceVerdict:
         #the comment above PRICE_MUCH_GAP names this pair: 25p against 10p is
         #2.5x and nobody would call it much more expensive. the ratio clears on
         #its own, so this is the test that fails if the gap is ever dropped
-        assert app.price_verdict(0.25, 0.10) == "pricier"
+        assert price_verdict(0.25, 0.10) == "pricier"
 
     def test_a_real_gap_without_a_doubling_is_not_much_either(self):
         #the mirror of the case above, and the half a ratio-only rule would miss:
         #a fiver is real money and 15 against 10 is nowhere near double
-        assert app.price_verdict(15.0, 10.0) == "pricier"
-        assert app.price_verdict(10.0, 15.0) == "cheaper"
+        assert price_verdict(15.0, 10.0) == "pricier"
+        assert price_verdict(10.0, 15.0) == "cheaper"
 
     def test_both_conditions_together_earn_the_colour(self):
-        assert app.price_verdict(20.0, 10.0) == "much-pricier"
-        assert app.price_verdict(10.0, 20.0) == "much-cheaper"
+        assert price_verdict(20.0, 10.0) == "much-pricier"
+        assert price_verdict(10.0, 20.0) == "much-cheaper"
 
     def test_the_corner_where_the_two_conditions_meet(self):
         #2.00 against 1.00 is the cheapest pair that satisfies both at once: the
         #gap is exactly the pound and the ratio is exactly the doubling. a penny
         #under and the gap fails while the ratio still holds, which is the whole
         #point of the pair of them
-        assert app.price_verdict(2.00, 1.00) == "much-pricier"
-        assert app.price_verdict(1.99, 1.00) == "pricier"
+        assert price_verdict(2.00, 1.00) == "much-pricier"
+        assert price_verdict(1.99, 1.00) == "pricier"
 
     def test_the_same_two_cards_agree_whichever_one_was_searched(self):
         #a result's arrow is read against the anchor, so the two pages showing
@@ -63,15 +65,15 @@ class TestPriceVerdict:
         prices = (0.0, 0.10, 0.25, 1.00, 2.00, 10.00)
         for a in prices:
             for b in prices:
-                assert app.price_verdict(a, b) == mirror[app.price_verdict(b, a)], (a, b)
+                assert price_verdict(a, b) == mirror[price_verdict(b, a)], (a, b)
 
     def test_an_identical_price_says_nothing(self):
-        assert app.price_verdict(5.0, 5.0) == ""
+        assert price_verdict(5.0, 5.0) == ""
 
     def test_an_unpriced_card_on_either_side_says_nothing(self):
         #absent is not zero, the same rule price_label follows
-        assert app.price_verdict(None, 5.0) == ""
-        assert app.price_verdict(5.0, None) == ""
+        assert price_verdict(None, 5.0) == ""
+        assert price_verdict(5.0, None) == ""
 
     def test_a_free_price_says_nothing_from_either_end(self):
         #a stored 0.00 is an unpriced promo rather than a card that costs
@@ -82,8 +84,8 @@ class TestPriceVerdict:
         #both ways round, because the same two cards are shown on two pages and
         #each is the other's anchor there. guarding one side alone is what had
         #the promo reading "much cheaper" on a page where the fiver read nothing
-        assert app.price_verdict(5.0, 0.0) == ""
-        assert app.price_verdict(0.0, 5.0) == ""
+        assert price_verdict(5.0, 0.0) == ""
+        assert price_verdict(0.0, 5.0) == ""
 
 
 class TestRankVerdict:
@@ -93,19 +95,19 @@ class TestRankVerdict:
     def test_a_smaller_rank_is_the_more_played_card(self):
         #the direction that is easy to flip, and flipping it tells someone their
         #staple is the obscure one
-        assert app.rank_verdict(10, 1000) == "more-played"
-        assert app.rank_verdict(1000, 10) == "less-played"
+        assert rank_verdict(10, 1000) == "more-played"
+        assert rank_verdict(1000, 10) == "less-played"
 
     def test_forty_places_apart_is_the_same_card(self):
         #the sentence RANK_BAND was written for: ranks are ordinal over the whole
         #format, so two cards forty places apart are equally played in any sense
         #that matters
-        assert app.rank_verdict(1040, 1000) == ""
+        assert rank_verdict(1040, 1000) == ""
 
     def test_the_band_is_a_fifth_of_the_anchor(self):
         #199 places off a rank of 1000 is inside the band, 201 is outside it
-        assert app.rank_verdict(1199, 1000) == ""
-        assert app.rank_verdict(1201, 1000) == "less-played"
+        assert rank_verdict(1199, 1000) == ""
+        assert rank_verdict(1201, 1000) == "less-played"
 
     def test_the_band_belongs_to_the_anchor_and_not_to_the_pair(self):
         #recorded rather than wished away. the band is a fraction of the CARD YOU
@@ -113,13 +115,13 @@ class TestRankVerdict:
         #nothing on the other. that is the right reading (a fifth of rank 100 is
         #a different distance from a fifth of rank 20000) but it does mean the
         #relation is not symmetric, unlike the price one above
-        assert app.rank_verdict(121, 100) == "less-played"
-        assert app.rank_verdict(100, 121) == ""
+        assert rank_verdict(121, 100) == "less-played"
+        assert rank_verdict(100, 121) == ""
 
     def test_an_unranked_card_on_either_side_says_nothing(self):
         #plenty of cards are unranked: nobody plays them, or they are too new
-        assert app.rank_verdict(None, 500) == ""
-        assert app.rank_verdict(500, None) == ""
+        assert rank_verdict(None, 500) == ""
+        assert rank_verdict(500, None) == ""
 
 
 class TestSaltVerdict:
@@ -131,21 +133,21 @@ class TestSaltVerdict:
         #0.1 against 0.2 is the pair the "no ratio test" comment names. it is a
         #doubling, and a doubling is exactly what the price rule would colour, so
         #this is the test that fails if the two verdicts are ever unified
-        assert not app.salt_verdict(0.2, 0.1).startswith("much")
+        assert not salt_verdict(0.2, 0.1).startswith("much")
 
     def test_a_gap_inside_the_band_says_nothing(self):
-        assert app.salt_verdict(0.59, 0.50) == ""
-        assert app.salt_verdict(0.41, 0.50) == ""
+        assert salt_verdict(0.59, 0.50) == ""
+        assert salt_verdict(0.41, 0.50) == ""
 
     def test_a_gap_past_the_band_earns_the_arrow(self):
-        assert app.salt_verdict(0.61, 0.50) == "saltier"
-        assert app.salt_verdict(0.39, 0.50) == "milder"
+        assert salt_verdict(0.61, 0.50) == "saltier"
+        assert salt_verdict(0.39, 0.50) == "milder"
 
     def test_a_gap_wider_than_the_middle_half_of_the_game_earns_colour(self):
         #SALT_MUCH_GAP is 0.4 because the pool's whole interquartile range is
         #0.31, so this is a move wider than the middle half of every card there is
-        assert app.salt_verdict(0.95, 0.50) == "much-saltier"
-        assert app.salt_verdict(0.50, 0.95) == "much-milder"
+        assert salt_verdict(0.95, 0.50) == "much-saltier"
+        assert salt_verdict(0.50, 0.95) == "much-milder"
 
     def test_a_salt_of_zero_is_a_reading_and_not_a_blank(self):
         #the invariant three other places in the codebase had to learn. an unvoted
@@ -153,12 +155,12 @@ class TestSaltVerdict:
         #minded it, which is a real and useful thing to say. contrast
         #test_a_free_anchor_says_nothing above, where zero DOES mean absent
         #because an unpriced card is stored as a missing price rather than a free one
-        assert app.salt_verdict(0.5, 0.0) == "much-saltier"
-        assert app.salt_verdict(0.0, 0.5) == "much-milder"
+        assert salt_verdict(0.5, 0.0) == "much-saltier"
+        assert salt_verdict(0.0, 0.5) == "much-milder"
 
     def test_an_unvoted_card_on_either_side_says_nothing(self):
-        assert app.salt_verdict(None, 0.5) == ""
-        assert app.salt_verdict(0.5, None) == ""
+        assert salt_verdict(None, 0.5) == ""
+        assert salt_verdict(0.5, None) == ""
 
 
 class TestAgeVerdict:
@@ -173,15 +175,15 @@ class TestAgeVerdict:
         #card came first. getting it backwards labels every reprint as older than
         #the card it reprints
         anchor = self.date(2020, 1, 1)
-        assert app.age_verdict(self.date(2015, 1, 1), anchor) == "older"
-        assert app.age_verdict(self.date(2024, 1, 1), anchor) == "newer"
+        assert age_verdict(self.date(2015, 1, 1), anchor) == "older"
+        assert age_verdict(self.date(2024, 1, 1), anchor) == "newer"
 
     def test_half_a_year_apart_is_contemporary(self):
         #the sentence AGE_BAND_DAYS was written for: four sets a year means a six
         #month gap says nothing about whether two cards are of an era
         anchor = self.date(2020, 7, 1)
-        assert app.age_verdict(self.date(2020, 1, 1), anchor) == ""
-        assert app.age_verdict(self.date(2020, 12, 1), anchor) == ""
+        assert age_verdict(self.date(2020, 1, 1), anchor) == ""
+        assert age_verdict(self.date(2020, 12, 1), anchor) == ""
 
     def test_the_boundary_sits_between_365_days_and_366(self):
         #the band is 365.25 days against an integer number of days, so a card
@@ -189,8 +191,8 @@ class TestAgeVerdict:
         #the arrow across a leap one. that is a day of slack on a year long band
         #and it is the shape this records rather than a fault to fix
         anchor = self.date(2020, 1, 1)
-        assert app.age_verdict(self.date(2019, 1, 1), anchor) == ""       #365 days
-        assert app.age_verdict(self.date(2018, 12, 31), anchor) == "older"  #366 days
+        assert age_verdict(self.date(2019, 1, 1), anchor) == ""       #365 days
+        assert age_verdict(self.date(2018, 12, 31), anchor) == "older"  #366 days
 
     def test_age_never_wears_colour(self):
         #the rule the guide states out loud: colour means one end is better, and
@@ -199,12 +201,12 @@ class TestAgeVerdict:
         #two branches to stay two
         anchor = self.date(2020, 1, 1)
         for offset in range(-4000, 4000, 31):
-            got = app.age_verdict(anchor + datetime.timedelta(days=offset), anchor)
+            got = age_verdict(anchor + datetime.timedelta(days=offset), anchor)
             assert got in ("", "older", "newer"), (offset, got)
 
     def test_an_undated_card_on_either_side_says_nothing(self):
-        assert app.age_verdict(None, self.date(2020, 1, 1)) == ""
-        assert app.age_verdict(self.date(2020, 1, 1), None) == ""
+        assert age_verdict(None, self.date(2020, 1, 1)) == ""
+        assert age_verdict(self.date(2020, 1, 1), None) == ""
 
 
 class TestTheFiguresUnderACard:
@@ -216,26 +218,26 @@ class TestTheFiguresUnderACard:
         #an unranked, unpriced or unvoted card shows a blank. printing a 0 there
         #says "we measured this and it came to nothing", which is a different and
         #false claim
-        assert app.rank_label(None) == ""
-        assert app.salt_label(None) == ""
-        assert app.age_label(None) == ""
+        assert rank_label(None) == ""
+        assert salt_label(None) == ""
+        assert age_label(None) == ""
 
     def test_a_scored_zero_still_prints_its_zero(self):
         #the other half, and the half that makes the blanks mean anything at all
-        assert app.salt_label(0.0) == "0.00"
+        assert salt_label(0.0) == "0.00"
 
     def test_salt_keeps_two_decimals(self):
         #most of the pool lives between 0.07 and 0.38, where one decimal place
         #collapses half the range into "0.2"
-        assert app.salt_label(0.2) == "0.20"
-        assert app.salt_label(0.375) != app.salt_label(0.325)
+        assert salt_label(0.2) == "0.20"
+        assert salt_label(0.375) != salt_label(0.325)
 
     def test_age_counts_from_the_first_printing(self):
         #released_at is scryfall's EARLIEST printing, so a reprint does not make
         #an old card new. ten years is 3653 days at the 365.25 the whole site uses
         today = datetime.date.today()
-        assert app.age_label(today) == "0.0 years"
-        assert app.age_label(today - datetime.timedelta(days=3653)) == "10.0 years"
+        assert age_label(today) == "0.0 years"
+        assert age_label(today - datetime.timedelta(days=3653)) == "10.0 years"
 
 
 class TestStandingBand:

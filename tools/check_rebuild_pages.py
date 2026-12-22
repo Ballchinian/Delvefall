@@ -104,6 +104,8 @@ def main():
     visitors.register = lambda app: None
     import db
     import app as web
+    from logic.cards import find_card
+    from logic.currency import price_in
     import psycopg
     from psycopg.rows import dict_row
     from psycopg_pool import ConnectionPool
@@ -169,7 +171,7 @@ def main():
     for n, c in enumerate(cards):
         lines = read_lines(probe, c["oracle_id"], old, new)
         with web.app.test_request_context("/search?q=" + urllib.parse.quote(c["name"])):
-            card = web.find_card(c["name"])
+            card = find_card(c["name"])
             if card is None or card["oracle_id"] != c["oracle_id"]:
                 continue
             filters = web.read_filters()
@@ -177,10 +179,10 @@ def main():
             for t in (old, new):
                 use(pools[t])
                 results, _, _ = web.find_similar(card["oracle_id"], [], filters, web.TIER_CUT, web.read_sort(),
-                                                 currency=filters["cur"],
-                                                 anchor_price=web.price_in(card, filters["cur"]),
-                                                 anchor_rank=card["edhrec_rank"], anchor_salt=card["salt"],
-                                                 anchor_released=card["released_at"])
+                                             currency=filters["cur"],
+                                             anchor_price=price_in(card, filters["cur"]),
+                                             anchor_rank=card["edhrec_rank"], anchor_salt=card["salt"],
+                                             anchor_released=card["released_at"])
                 lists.append(results)
             use(site)
         a, b = lists
