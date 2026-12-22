@@ -1,4 +1,4 @@
-#a port of rule_both in training/exam_autotags.py: the precision was measured there, so change both
+#a port of rule_both in training/autotag_rules.py: the precision was measured there, so change both
 PROBE_SHARE = 0.7
 
 SHARE_K = 10

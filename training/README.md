@@ -52,6 +52,7 @@ Three models have shown results on the site. Only two were trained here.
 | `freeze_tagdata.py` | v2 | copies what the tag scripts read out of the database into `tagdata/`, about 250MB |
 | `make_tagprobe.py` | v2 | reads `tagdata/`, writes the weights behind the tag chips on /custom |
 | `exam_autotags.py` | v2 | the tag chips, from `tagdata/` |
+| `autotag_*.py` | v2 | the parts of that exam: the data, the rules, the hand marks and the type line reports |
 
 Run any of them from the top of the repository, such as `python -m training.exam_pairs`. The exams, `make_training.py`, `make_tagreview.py` and `freeze_tagdata.py` need `DATABASE_URL`, and none of them writes to the database.
 

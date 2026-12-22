@@ -28,7 +28,7 @@ def both_sides(conn, card, known):
     import numpy as np
 
     import autotags
-    import exam_autotags as ea
+    import autotag_rules
     from mirror import EMBED_COL
     from views.custom import line_neighbours, probe_rows
 
@@ -65,10 +65,10 @@ def both_sides(conn, card, known):
     for line_id, tags in carried.items():
         d.line_tags[line_id] = {d.tag_of[t] for t in tags if t in d.tag_of}
     #these read a module cache, so it is filled by hand
-    ea._probe["idx"] = {q: [d.tag_of[t] for t in scores] for q, scores in enumerate(probe)}
-    ea._probe["p"] = {q: list(scores.values()) for q, scores in enumerate(probe)}
-    ea._probe["ban"] = {d.tag_of[t] for t in banned if t in d.tag_of}
-    theirs = {d.tags[t]: s for t, s in ea.rule_both(d, 0).items()}
+    autotag_rules._probe["idx"] = {q: [d.tag_of[t] for t in scores] for q, scores in enumerate(probe)}
+    autotag_rules._probe["p"] = {q: list(scores.values()) for q, scores in enumerate(probe)}
+    autotag_rules._probe["ban"] = {d.tag_of[t] for t in banned if t in d.tag_of}
+    theirs = {d.tags[t]: s for t, s in autotag_rules.rule_both(d, 0).items()}
     return mine, theirs
 
 
