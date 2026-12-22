@@ -60,7 +60,7 @@
     {% endif %}
     {% for r in pending %}
     <div class="box fb-row">
-        <div class="fb-head">
+        <div class="note fb-head">
             <span>#{{ r.id }} · {{ r.kind }} · {{ r.created }}</span>
             <span class="button button-quiet">{% if r.ip %}token {{ r.ip }}…{% endif %}</span>
         </div>
@@ -74,21 +74,21 @@
             {% endfor %}
         </div>
         {% if r.kind == 'tag' %}
-        <div class="fb-meta"><strong>tag: {{ r.tag }}</strong>
+        <div class="note fb-meta"><strong>tag: {{ r.tag }}</strong>
             {% if r.tag_was == 'kept' %}the picker KEPT it on the picked line, user says it does not belong
             {% elif r.tag_was == 'aside' %}the picker SET IT ASIDE, user says the line IS about it
             {% else %}direction unrecorded{% endif %}</div>
         {% endif %}
         {# a report with no source came from /search #}
         {% if r.source == 'swap' %}
-        <div class="fb-meta"><strong>from the swap tool</strong> - the site PROPOSED this card
+        <div class="note fb-meta"><strong>from the swap tool</strong> - the site PROPOSED this card
             as a replacement, so a complaint here is a stronger negative than the same words
             about a search result</div>
         {% endif %}
-        {% if r.reason %}<div class="fb-meta">reason: "{{ r.reason }}"</div>{% endif %}
-        {% if r.picked %}<div class="fb-meta">picked lines: {{ r.picked }}</div>{% endif %}
-        <div class="fb-meta">filters: {{ r.filters }}</div>
-        <div class="fb-meta">model: {{ r.model }}</div>
+        {% if r.reason %}<div class="note fb-meta">reason: "{{ r.reason }}"</div>{% endif %}
+        {% if r.picked %}<div class="note fb-meta">picked lines: {{ r.picked }}</div>{% endif %}
+        <div class="note fb-meta">filters: {{ r.filters }}</div>
+        <div class="note fb-meta">model: {{ r.model }}</div>
         <div class="fb-actions">
             <form method="post" action="/admin/act?key={{ key }}">
                 <input type="hidden" name="id" value="{{ r.id }}">

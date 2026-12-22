@@ -171,8 +171,6 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 15px;
-    color: var(--muted);
     margin: 0 0 16px;
 }
 

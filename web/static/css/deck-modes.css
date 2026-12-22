@@ -40,8 +40,6 @@
 
 .deck-mode-body {
     grid-column: 2;
-    font-size: 15px;
-    color: var(--muted);
     line-height: 1.5;
 }
 
@@ -178,8 +176,6 @@
 .deck-mode-axis {
     display: block;
     margin-top: 10px;
-    font-size: 15px;
-    color: var(--muted);
 }
 
 .deck-mode-axis select { margin-left: 6px; }

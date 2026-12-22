@@ -31,10 +31,6 @@
     font-size: 15px;
 }
 
-.precon-back a {
-    color: var(--link);
-}
-
 .precon-source { white-space: nowrap; }
 
 .precon-method { margin: 16px 0; }
@@ -73,16 +69,7 @@
     color: var(--paper);
 }
 
-.precon-depth-label {
-    font-size: 15px;
-    color: var(--muted);
-}
-
-.precon-count {
-    color: var(--muted);
-    font-size: 15px;
-    margin: 0 0 14px;
-}
+.precon-count { margin: 0 0 14px; }
 
 .precon-empty { color: var(--muted); }
 
@@ -122,15 +109,7 @@
     font-size: 16px;
 }
 
-.precon-sub, .precon-drivers {
-    font-size: 15px;
-    color: var(--muted);
-    margin-top: 2px;
-}
-
-.precon-sub a, .precon-drivers a {
-    color: var(--link);
-}
+.precon-sub, .precon-drivers { margin-top: 2px; }
 
 .precon-drivers-label { color: var(--muted); }
 

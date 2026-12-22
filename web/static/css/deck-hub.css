@@ -11,11 +11,6 @@
     margin-top: 8px;
 }
 
-.deck-missing-why, .deck-hub-note {
-    font-size: 14px;
-    color: var(--muted);
-}
-
 .deck-hub-lede { font-size: 16px; }
 
 .deck-hub-cols {
@@ -49,8 +44,6 @@
     align-items: center;
     gap: 12px;
     margin: 18px 0;
-    color: var(--muted);
-    font-size: 15px;
 }
 
 .deck-or::before, .deck-or::after {
@@ -139,8 +132,6 @@
     font-size: 14px;
     line-height: 1.35;
 }
-
-.deck-recent-meta { font-size: 14px; color: var(--muted); }
 
 .deck-recent-clear { text-decoration: underline; }
 

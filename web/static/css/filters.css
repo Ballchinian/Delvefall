@@ -234,11 +234,6 @@ body.wide .filter-bar {
     flex-shrink: 0;
 }
 
-.slot-name {
-    font-size: 14px;
-    color: var(--muted);
-}
-
 .slot-off {
     background: none;
     border: 0;
@@ -260,8 +255,6 @@ body.wide .filter-bar {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    font-size: 14px;
-    color: var(--muted);
 }
 
 .slot-on {
@@ -328,11 +321,7 @@ body.wide .filter-bar {
     pointer-events: none;
 }
 
-.type-note {
-    font-size: 14px;
-    color: var(--muted);
-    font-style: italic;
-}
+.type-note { font-style: italic; }
 
 .type-note[hidden] { display: none; }
 

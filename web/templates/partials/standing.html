@@ -1,7 +1,7 @@
 {# every panel is in the page, so it reads without a script and a crawler sees all five #}
 {% if panels %}
 <nav class="precon-eras deck-sorts" id="deck-sorts" hidden aria-label="rank by">
-    <span class="precon-depth-label">Rank by:</span>
+    <span class="note-large precon-depth-label">Rank by:</span>
     {% for p in panels %}
     <button type="button" class="precon-era deck-sort" data-panel="metric-{{ p.key }}"
             aria-pressed="false">{{ p.label }}</button>
@@ -10,7 +10,7 @@
 
 {# hidden until the script labels it #}
 <nav class="precon-eras deck-ends" id="deck-ends" hidden aria-label="which end">
-    <span class="precon-depth-label">From the:</span>
+    <span class="note-large precon-depth-label">From the:</span>
     {% for d in ['desc', 'asc'] %}
     <button type="button" class="precon-era deck-end" data-end="{{ d }}"
             aria-pressed="{{ 'true' if d == 'desc' else 'false' }}"></button>
@@ -25,7 +25,7 @@
     <input type="hidden" name="commander" value="{{ commander }}">
     {# without it the swap page cannot find the deck on the shelf #}
     <input type="hidden" name="did" value="{{ did }}">
-    <span class="precon-depth-label">Era:</span>
+    <span class="note-large precon-depth-label">Era:</span>
     {% for key, label, lo, hi in eras %}
         {% if key == era %}
         <span class="precon-era on" aria-current="true">{{ label }}</span>
@@ -47,7 +47,7 @@
     {% set r = p.readings[d] %}
     <div class="deck-reading" data-end="{{ d }}" {{ 'hidden' if d == 'asc' }}>
         {# the era goes along, or the board compares against every deck #}
-        <p class="deck-section-note deck-board-link"><a href="/precons?sort={{ r.sort_key }}{% if era and era != 'all' %}&amp;era={{ era }}{% endif %}">See all
+        <p class="note-large deck-section-note deck-board-link"><a href="/precons?sort={{ r.sort_key }}{% if era and era != 'all' %}&amp;era={{ era }}{% endif %}">See all
         {{ total }} Commander precons ranked by {{ r.reading }} &rarr;</a></p>
 
         <div class="box box-wash deck-standing">
@@ -66,10 +66,10 @@
                     In the {{ r.band_end }} {{ r.band_pct }}%.
                 {% endif %}
                 {% if p.total_years %}
-                <span class="deck-standing-extra">{{ '%.0f'|format(p.total_years) }} years all
+                <span class="note deck-standing-extra">{{ '%.0f'|format(p.total_years) }} years all
                 told, across {{ p.age_cards }} cards.</span>
                 {% endif %}
-                <details class="deck-standing-what">
+                <details class="note deck-standing-what">
                     <summary>What {{ p.noun }} means here{% if is_new %}, and what is still
                     settling{% endif %}</summary>
                     <p>{{ p.means }}</p>
@@ -81,7 +81,7 @@
         <ol class="deck-neighbours">
             {% for n in r.window %}
             <li class="deck-neighbour{{ ' is-you' if n.you }}">
-                <span class="deck-neighbour-place">{{ n.place }}</span>
+                <span class="note deck-neighbour-place">{{ n.place }}</span>
                 <span class="deck-neighbour-name">
                     {%- if n.slug and not n.you %}<a href="/precons/{{ n.slug }}?sort={{ r.sort_key }}"
                         {%- if n.source %} data-source="{{ n.source }}" title="this deck's page here. ctrl-click for the official decklist"{% endif %}>{{ n.name }}</a>
@@ -134,7 +134,7 @@
         </div>
         <div class="deck-card-more">
             <button type="button" class="button deck-card-more-btn">View more card images</button>
-            <span class="deck-card-more-left"></span>
+            <span class="note deck-card-more-left"></span>
         </div>
     </details>
     {% endif %}
@@ -142,7 +142,7 @@
 {% endfor %}
 
 {# what the tooltips say, for anyone without a script #}
-<details class="card-legend">
+<details class="note card-legend">
     <summary>What the figures on each card mean</summary>
     <dl>
         <dt>Originality</dt>

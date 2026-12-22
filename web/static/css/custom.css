@@ -42,8 +42,6 @@
     cursor: progress;
 }
 
-.custom-note { font-size: 14px; color: var(--muted); }
-
 .custom-message { margin: 0 0 12px; }
 
 .ink-card {
@@ -123,8 +121,6 @@
 }
 
 .custom-standing-note {
-    font-size: 14px;
-    color: var(--muted);
     max-width: 640px;
     margin: 0;
 }

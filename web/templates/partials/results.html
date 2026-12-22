@@ -21,7 +21,7 @@
                 <div class="match-line" title="matches your card's line: {{ r.our_line }}{% if r.matched_back %} (printed on the back face, shown here){% endif %}">{{ r.their_line | mana }}</div>
                 {% endif %}
                 {% if r.more_count %}
-                <details class="more-lines"><summary>+{{ r.more_count }} more matching {% if r.more_count == 1 %}line{% else %}lines{% endif %}</summary>
+                <details class="note more-lines"><summary>+{{ r.more_count }} more matching {% if r.more_count == 1 %}line{% else %}lines{% endif %}</summary>
                 <p>{{ r.more_text }}</p></details>
                 {% endif %}
                 {% if r.concept_tags %}

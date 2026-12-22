@@ -163,7 +163,7 @@ export function resultCard(c, against, opts) {
             c.our_line + (c.matched_back ? " (printed on the back face, shown here)" : "");
     }
     if (c.more_count) {
-        var more = el("details", "more-lines", div);
+        var more = el("details", "note more-lines", div);
         el("summary", "", more, "+" + c.more_count + " more matching " +
             (c.more_count === 1 ? "line" : "lines"));
         el("p", "", more, c.more_text);

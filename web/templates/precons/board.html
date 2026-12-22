@@ -39,7 +39,7 @@
 
     {# five controls and ten urls, because each end is its own page #}
     <nav class="precon-eras precon-sorts" aria-label="rank by">
-        <span class="precon-depth-label">Rank by:</span>
+        <span class="note-large precon-depth-label">Rank by:</span>
         {% for m in metrics %}
             {% set to = m[sort.dir] %}
             {% if m.key == sort.metric.key %}
@@ -51,7 +51,7 @@
     </nav>
 
     <nav class="precon-eras" aria-label="which end">
-        <span class="precon-depth-label">From the:</span>
+        <span class="note-large precon-depth-label">From the:</span>
         {% for d in ['desc', 'asc'] %}
             {% set reading = sort.metric[d] %}
             {% if d == sort.dir %}
@@ -63,7 +63,7 @@
     </nav>
 
     <nav class="precon-eras" aria-label="filter by era">
-        <span class="precon-depth-label">Era:</span>
+        <span class="note-large precon-depth-label">Era:</span>
         {% for key, label, lo, hi in eras %}
             {% if key == era %}
                 <span class="precon-era on" aria-current="true">{{ label }}</span>
@@ -161,7 +161,7 @@
         {% endif %}
     </details>
 
-    <p class="precon-count">{{ rows|length }} deck{{ '' if rows|length == 1 else 's' }},
+    <p class="note-large precon-count">{{ rows|length }} deck{{ '' if rows|length == 1 else 's' }},
     {{ sort.first }} first. Collector's editions are folded into the deck they reprint.
     {% if hide_new %}<span class="precon-count-new">{{ new_here }} published inside the last
     year are hidden, because their salt, price and play rate are all still
@@ -177,7 +177,7 @@
                 {# data-source is where ctrl-click goes #}
                 <div class="precon-name"><a href="/precons/{{ r.slug }}{% if sort.key != 'original' %}?sort={{ sort.key }}{% endif %}"
                     {%- if r.source %} data-source="{{ r.source }}" title="this deck's page here. ctrl-click for the official decklist"{% endif %}>{{ r.name }}</a></div>
-                <div class="precon-sub">
+                <div class="note-large precon-sub">
                     {% if r.leaders %}
                         {% for leader in r.leaders %}
                         <a href="/search?q={{ leader | urlencode }}" data-card="{{ leader }}">{{ leader }}</a>{{ '' if loop.last else ' / ' }}
@@ -194,7 +194,7 @@
                     {% endif %}
                 </div>
                 {% if r.cards %}
-                <div class="precon-drivers"><span class="precon-drivers-label">{{ sort.cards }}:</span>
+                <div class="note-large precon-drivers"><span class="precon-drivers-label">{{ sort.cards }}:</span>
                     {% for d in r.cards %}<a href="/search?q={{ d | urlencode }}" data-card="{{ d }}">{{ d }}</a>{{ '' if loop.last else ', ' }}{% endfor %}
                 </div>
                 {% endif %}

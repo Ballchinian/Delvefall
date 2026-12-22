@@ -101,8 +101,6 @@
 
 .unique-board-note {
     max-width: 52em;
-    color: var(--muted);
-    font-size: 15px;
     margin: 0 0 18px;
 }
 
@@ -128,8 +126,6 @@
     width: 2.2em;
     text-align: right;
     font-variant-numeric: tabular-nums;
-    font-size: 15px;
-    color: var(--muted);
 }
 
 .unique-thumb {
@@ -154,8 +150,6 @@
     display: block;
     overflow-wrap: anywhere;
     margin-top: 2px;
-    font-size: 14px;
-    color: var(--muted);
 }
 
 @media (max-width: 560px) {

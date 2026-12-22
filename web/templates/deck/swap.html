@@ -27,7 +27,7 @@
         the worst card</button></p>
 
     {# a new metric is a new walk, so this posts again #}
-    <form class="deck-swap-axis" method="post" action="/deck/swap">
+    <form class="note-large deck-swap-axis" method="post" action="/deck/swap">
         <input type="hidden" name="list" value="{{ pasted }}">
         <input type="hidden" name="did" value="{{ did }}">
         <input type="hidden" name="name" value="{{ deck_name }}">
@@ -49,7 +49,7 @@
     </div>
 
     {% if not queue %}
-    <p class="deck-section-note deck-unranked">Nothing in this list can be moved that way.
+    <p class="note-large deck-section-note deck-unranked">Nothing in this list can be moved that way.
     Either every card is already {{ goal }}, or the cards that aren't have no rules text to
     match on.</p>
     {% else %}
@@ -68,7 +68,7 @@
             <button type="button" class="button" id="swap-back" hidden>&larr; Back a card</button>
         </div>
 
-        <p class="deck-section-note" id="swap-note" role="status" aria-live="polite">Looking for
+        <p class="note-large deck-section-note" id="swap-note" role="status" aria-live="polite">Looking for
         replacements&hellip;</p>
 
         {% with mode = 'swap' %}{% include "partials/reportbar.html" %}{% endwith %}
@@ -82,7 +82,7 @@
     {# named, because "nothing does this job" is a finding #}
     <div class="swap-nothing" id="swap-nothing" hidden>
         <h2>Nothing close enough</h2>
-        <p class="deck-section-note">No card does what these do and moves the deck
+        <p class="note-large deck-section-note">No card does what these do and moves the deck
         {{ goal }}, so they were passed over rather than swapped for something worse.
         <span id="swap-nothing-cost"></span></p>
         <ul class="swap-made" id="swap-nothing-list"></ul>

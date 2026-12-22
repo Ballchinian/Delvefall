@@ -31,11 +31,11 @@
                            placeholder="https://archidekt.com/decks/1234567" value="{{ url or '' }}">
                     <button type="submit" class="button button-gold">Import</button>
                 </div>
-                <span class="deck-hub-note">The deck has to be public. Anywhere else, the
+                <span class="note deck-hub-note">The deck has to be public. Anywhere else, the
                 paste box below takes the export.</span>
             </form>
 
-            <div class="deck-or"><span>or</span></div>
+            <div class="note-large deck-or"><span>or</span></div>
 
             <form class="deck-paste" action="/deck/open" method="post">
                 <label class="field-label" for="list">Paste a decklist</label>
@@ -43,7 +43,7 @@
                     placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;1 Nekusar, the Mindrazer&#10;...">{{ pasted or '' }}</textarea>
                 <div class="deck-paste-go">
                     <button type="submit" class="button button-gold">Read this deck</button>
-                    <span class="deck-hub-note">Text, CSV or .dek, from Moxfield, Archidekt,
+                    <span class="note deck-hub-note">Text, CSV or .dek, from Moxfield, Archidekt,
                     MTGO, Arena or a plain list of names. All of them work. Any length is
                     read; placing it against the precons takes {{ deck_min }} nonland
                     cards.</span>
@@ -61,7 +61,7 @@
         <aside class="deck-recent" id="deck-recent" hidden>
             <h2>Your saved decks</h2>
             <ul class="deck-recent-list" id="deck-recent-list"></ul>
-            <p class="deck-hub-note">Saved to this browser the moment a deck is read, and
+            <p class="note deck-hub-note">Saved to this browser the moment a deck is read, and
             every change you make to it after that. Never sent anywhere, and nothing is kept
             on our side. <span id="deck-recent-room"></span>
             <button type="button" class="button-link deck-recent-clear" id="deck-recent-clear">Forget them all</button></p>

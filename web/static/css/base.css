@@ -166,8 +166,6 @@ body > footer {
     padding: 24px;
 }
 
-body > footer a { color: var(--link); }
-
 .footer-links {
     display: flex;
     justify-content: center;

@@ -112,3 +112,7 @@
     color: var(--text);
     text-align: left;
 }
+
+.note { color: var(--muted); font-size: 14px; }
+
+.note-large { color: var(--muted); font-size: 15px; }

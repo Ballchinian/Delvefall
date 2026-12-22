@@ -3,8 +3,6 @@
 .fb-head {
     display: flex;
     justify-content: space-between;
-    color: var(--muted);
-    font-size: 14px;
 }
 
 .fb-usage {
@@ -77,8 +75,6 @@
 }
 
 .fb-meta {
-    color: var(--muted);
-    font-size: 14px;
     margin-top: 8px;
     overflow-wrap: anywhere;
 }

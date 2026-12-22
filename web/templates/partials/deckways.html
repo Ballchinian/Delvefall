@@ -16,13 +16,13 @@
     <button type="submit">
         {% if marks.get(action) %}<i class="mode-mark mode-{{ marks[action] }}" aria-hidden="true"></i>{% endif %}
         <span class="deck-mode-title">{{ title }}</span>
-        {% if body %}<span class="deck-mode-body">{{ body }}</span>{% endif %}
+        {% if body %}<span class="note-large deck-mode-body">{{ body }}</span>{% endif %}
         <span class="deck-mode-go">{% if to_swap %}Make this deck
             {{ swap_axes[(chosen.split(':')[0], chosen.split(':')[1])].goal }}{% else %}{{ go }}{% endif %} &rarr;</span>
     </button>
     {# outside the button, because opening a select inside one submits the form #}
     {% if to_swap %}
-    <label class="deck-mode-axis">Make it
+    <label class="note-large deck-mode-axis">Make it
         <select class="field field-small" name="goal" aria-label="which way to change the deck">
             {% for pair, spec in swap_axes.items() %}
             <option value="{{ pair[0] }}:{{ pair[1] }}"
