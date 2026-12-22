@@ -12,7 +12,7 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-import exam_autotags as ea
+from autotag_data import DATA, Data
 
 MIN_LINES = 2
 EPOCHS = 120
@@ -66,19 +66,19 @@ def main():
     ap.add_argument("--crossfit", action="store_true")
     args = ap.parse_args()
 
-    d = ea.Data()
+    d = Data()
     x = torch.from_numpy(d.emb) * SCALE
     labels = [d.line_tags.get(i, ()) for i in range(len(d.line_ids))]
 
     if not args.crossfit:
         #load_tag_probe.py refuses a probe trained on other weights
-        with open(os.path.join(ea.DATA, "meta.json"), encoding="utf-8") as f:
+        with open(os.path.join(DATA, "meta.json"), encoding="utf-8") as f:
             frozen = json.load(f)
         if not frozen.get("embed_sha256"):
             raise SystemExit("tagdata/meta.json has no embed_sha256: refreeze with training/freeze_tagdata.py")
         print("training on all %d lines..." % len(labels))
         cols, lin = train(x, labels, len(d.tags), 0)
-        np.savez(os.path.join(ea.DATA, "tagprobe.npz"), tags=np.array([d.tags[t] for t in cols]),
+        np.savez(os.path.join(DATA, "tagprobe.npz"), tags=np.array([d.tags[t] for t in cols]),
                  weight=lin.weight.detach().numpy() * SCALE, bias=lin.bias.detach().numpy(),
                  model=np.array(frozen["embed_model"]), sha256=np.array(frozen["embed_sha256"]))
         print("wrote tagprobe.npz, %d tags" % len(cols))
@@ -99,7 +99,7 @@ def main():
                 top = np.argpartition(-p, KEEP, axis=1)[:, :KEEP]
                 idx[part] = cols[top]
                 prob[part] = np.take_along_axis(p, top, axis=1)
-    np.savez(os.path.join(ea.DATA, "probe_crossfit.npz"), idx=idx, p=prob)
+    np.savez(os.path.join(DATA, "probe_crossfit.npz"), idx=idx, p=prob)
     print("wrote probe_crossfit.npz")
 
 

@@ -1,0 +1,129 @@
+.fb-row {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-top: 14px;
+}
+
+.fb-head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.fb-usage {
+    border-collapse: collapse;
+    font-size: 16px;
+    margin-bottom: 14px;
+    min-width: 260px;
+}
+
+#usage-more {
+    margin-bottom: 14px;
+}
+
+.fb-usage th, .fb-usage td {
+    text-align: left;
+    padding: 4px 18px 4px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.fb-usage th {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.fb-usage td + td {
+    font-variant-numeric: tabular-nums;
+}
+
+.fb-usage .fb-none {
+    color: var(--muted);
+}
+
+.fb-legend {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 62ch;
+    margin: 0 0 24px;
+    padding-left: 18px;
+}
+
+.fb-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.fb-card {
+    width: 150px;
+    font-size: 15px;
+    text-align: center;
+}
+
+.fb-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 4.75% / 3.5%;
+}
+
+.fb-role {
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.fb-meta {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+.fb-actions, .fb-done-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.fb-actions button[value="accepted"] {
+    background: #2c7d4e;
+    color: white;
+    border: 0;
+    border-radius: var(--radius);
+    padding: 8px 18px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.fb-actions button[value="accepted"]:hover { background: #35935d; }
+
+.fb-done-row {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    font-size: 15px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.fb-export pre {
+    background: var(--bar);
+    color: #ffffff;
+    padding: 14px;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.5;
+}

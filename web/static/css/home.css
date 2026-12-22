@@ -1,0 +1,193 @@
+body.home { background: var(--bar); }
+
+.home-top { min-height: calc(100svh - 120px); }
+
+@media (min-width: 960px) {
+    .home-top { grid-template-columns: 3fr 2fr; }
+}
+
+.home-find {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    background: var(--plum);
+}
+
+.home-find h1 {
+    margin: 0;
+    font-size: clamp(44px, 6.6vw, 124px);
+    line-height: .96;
+}
+
+.home-find p { margin: 0; max-width: 32em; font-size: clamp(19px, 1vw, 28px); }
+
+.home-search {
+    flex: none;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    padding-top: 12px;
+}
+
+.home-field {
+    flex: 1 1 240px;
+    min-width: 0;
+    position: relative;
+}
+
+.home-field label {
+    display: block;
+    padding-bottom: 8px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.home-search input {
+    width: 100%;
+    min-height: 60px;
+    font-size: 21px;
+    border-width: 2px;
+    background: var(--bar);
+}
+
+.home-search button { min-height: 60px; font-size: 19px; }
+
+.home-find .home-recent { max-width: none; }
+
+.home-recent a { display: inline-block; margin-right: 14px; }
+
+.home-start {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--bar);
+}
+
+.split > .home-start { padding: 32px 0 32px var(--gutter); }
+
+.home-start h2 {
+    margin: 0;
+    font: 700 18px var(--sans);
+    letter-spacing: 0;
+}
+
+.home-bars {
+    --slide: 42px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-bars li { flex: 1 0 auto; display: flex; }
+
+.home-bars a {
+    flex: 1;
+    min-width: 0;
+    min-height: 104px;
+    display: flex;
+    overflow: clip;
+    border-radius: 3px 0 0 3px;
+    color: #1d1710;
+    background: var(--bar-muted);
+}
+
+.bar-face {
+    flex: 1;
+    min-width: 0;
+    padding: 16px max(22px, var(--slide)) 16px 22px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-radius: 3px 0 0 3px;
+    font-size: clamp(22px, 1.25vw, 34px);
+    font-weight: 700;
+    line-height: 1.2;
+    background: var(--bar-colour);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bar-face { transition: transform .2s ease-out; }
+
+    .home-bars a:hover .bar-face,
+    .home-bars a:focus-visible .bar-face { transform: translateX(var(--slide)); }
+}
+
+@media (max-width: 600px) {
+    .home-bars { --slide: 20px; }
+}
+
+.home-bars .bar-w { --bar-colour: #e9d5a1; --bar-muted: #8b8062; }
+.home-bars .bar-u { --bar-colour: #7fafbc; --bar-muted: #4d6a73; }
+.home-bars .bar-b { --bar-colour: #48444f; --bar-muted: #34303c; color: #f6eedc; }
+.home-bars .bar-r { --bar-colour: #dd7a4b; --bar-muted: #854c33; }
+.home-bars .bar-g { --bar-colour: #93ad79; --bar-muted: #59694b; }
+
+.home-bars img { flex: none; }
+
+.home-unique { padding: 72px var(--gutter) 80px; }
+
+.home-unique-head {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+    align-items: end;
+    gap: 20px 64px;
+    margin-bottom: 44px;
+}
+
+.home-unique h2 {
+    margin: 0;
+    font-size: clamp(44px, 6.4vw, 88px);
+    line-height: .96;
+}
+
+.home-unique-head p { margin: 0 0 22px; max-width: 34em; font-size: clamp(20px, 1vw, 28px); }
+
+.home-deal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 60px;
+    padding: 0 26px;
+    border-radius: var(--radius);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--on-gold);
+    background: var(--gold);
+    text-decoration: none;
+}
+
+.home-deal:hover { background: var(--gold-hover); text-decoration: underline; }
+
+.home-unique-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (max-width: 900px) {
+    .home-unique { padding: 48px var(--gutter) 56px; }
+    .home-unique-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+}
+
+.home-unique-cards a img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4.75% / 3.5%;
+}
+
+.home-unique-cards p img { width: 14px; height: 14px; vertical-align: -2px; }
+
+.home-unique-cards p { margin: 6px 0 0; font-size: 16px; line-height: 1.4; }
+
+.home-unique-cards .home-place {
+    margin-top: 14px;
+    font: 600 17px/1.4 var(--mono);
+}

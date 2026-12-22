@@ -1,7 +1,8 @@
-import { announce, el, cardLink, resultCard } from "dom";
+import { announce, el, resultCard } from "dom";
 import { wireReports } from "report";
 import { paintChanges, rebuild, addedList, carryList } from "changes";
-import { find, patch } from "decks";
+import { find, patch, shelfCard } from "decks";
+import { bringUp, costNote, paintNothing, wirePanel } from "swapview";
 (function () {
     var dataEl = document.getElementById("swap-data");
     if (!dataEl) return;
@@ -156,7 +157,7 @@ import { find, patch } from "decks";
 
         if (panels[key]) {
             out.innerHTML = panels[key];
-            wirePanel(out);
+            drawPanel(out);
         } else if (!out.querySelector(".searched-card")) {
             out.innerHTML = "";
             out.appendChild(build(card));
@@ -191,35 +192,22 @@ import { find, patch } from "decks";
         (over ? $("swap-done") : skipBtn).focus({preventScroll: true});
     }
 
-    function wirePanel(root) {
-        root.querySelectorAll(".oracle-line").forEach(function (line) {
-            line.onclick = function () {
-                var idx = line.dataset.idx;
-                var i = picks.lines.indexOf(idx);
-                if (i === -1) picks.lines.push(idx); else picks.lines.splice(i, 1);
-                repick('.oracle-line[data-idx="' + idx + '"]');
-            };
-        });
-        //notags means ignore this tag, yestags means the line picker missed it
-        root.querySelectorAll(".tag-chip").forEach(function (chip) {
-            chip.onclick = function () {
-                var state = chip.dataset.state;
-                var key = (state === "aside" || state === "kept") ? "yestags" : "notags";
-                var list = picks[key];
-                var i = list.indexOf(chip.dataset.tag);
-                if (i === -1) list.push(chip.dataset.tag); else list.splice(i, 1);
-                repick('.tag-chip[data-tag="' + chip.dataset.tag + '"]');
-            };
-        });
-        //the panel is redrawn on every card, and its handlers go with it
-        if (reports) {
-            reports.fillTags(root);
-            var link = root.querySelector("#report-tag");
-            if (link) link.onclick = function (e) {
-                e.preventDefault();
-                reports.open("tag", null);
-            };
-        }
+    function toggle(kind, value, control) {
+        var i = picks[kind].indexOf(value);
+        if (i === -1) picks[kind].push(value); else picks[kind].splice(i, 1);
+        repick(control);
+    }
+
+    //the panel is redrawn on every card, and its handlers go with it
+    function drawPanel(root) {
+        wirePanel(root, toggle);
+        if (!reports) return;
+        reports.fillTags(root);
+        var link = root.querySelector("#report-tag");
+        if (link) link.onclick = function (e) {
+            e.preventDefault();
+            reports.open("tag", null);
+        };
     }
 
     function repick(control) {
@@ -280,13 +268,6 @@ import { find, patch } from "decks";
         enhanceCardFrames(options);
     }
 
-    function costNote(h) {
-        if (!h || !h.n || h.lo === null || h.lo === undefined) return "";
-        return " " + h.n + (h.n === 1 ? " other match was" : " other matches were")
-            + " left out for costing outside " + Math.max(0, h.lo) + " to " + h.hi
-            + ": what a card does is not what it costs, and the slot has a curve.";
-    }
-
     //an answer can predate a later swap, so cards now in the deck are dropped here
     function offerable(cards) {
         if (!Array.isArray(cards)) return cards;
@@ -315,19 +296,6 @@ import { find, patch } from "decks";
         shown = Math.min(shown + D.offer, got.length);
         paintOptions(got);
     });
-
-    //only when it is off screen, so the cursor stays over the button on a wide one
-    var SMOOTH = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    function bringUp() {
-        var live = $("swap-live");
-        var node = live.hidden ? $("swap-done") : live;
-        if (!node) return;
-        var top = node.getBoundingClientRect().top;
-        if (top >= 0 && top <= window.innerHeight) return;
-        window.scrollTo({top: Math.max(0, window.scrollY + top - 12),
-                         behavior: SMOOTH ? "smooth" : "auto"});
-    }
 
     function take(c) {
         //whole cards, because the review has no url to ask for them
@@ -445,27 +413,7 @@ import { find, patch } from "decks";
         done.hidden = false;
 
         if (nothing.length) {
-            var costly = nothing.filter(function (c) {
-                var h = held[c.oracle_id + "|||"];
-                return h && h.n;
-            }).length;
-            var costEl = $("swap-nothing-cost");
-            if (costEl) {
-                costEl.textContent = costly
-                    ? (costly === 1 ? "One of them has" : costly + " of them have")
-                      + " matches that do the job at a different mana value, held"
-                      + " back because a slot has a curve."
-                    : "";
-            }
-            var box = $("swap-nothing"), list = $("swap-nothing-list");
-            var pics = $("swap-nothing-cards");
-            list.innerHTML = "";
-            pics.innerHTML = "";
-            nothing.forEach(function (c) {
-                el("li", "swap-made-row", list).appendChild(cardLink(c.name, "swap-made-out"));
-                pics.appendChild(build(c, ""));
-            });
-            box.hidden = false;
+            paintNothing(nothing, function (c) { return held[c.oracle_id + "|||"]; }, build);
         }
 
         //from the deck as imported, or the earlier swaps are applied twice
@@ -490,17 +438,6 @@ import { find, patch } from "decks";
         land();
     }
 
-    function keep(c) {
-        //only the card coming in is measured against another
-        return {oracle_id: c.oracle_id, name: c.name, image: c.image,
-                image_back: c.image_back || "",
-                sideways: !!c.sideways, flip: !!c.flip,
-                scryfall_uri: c.scryfall_uri, price: c.price,
-                rank: c.rank, salt: c.salt, age: c.age,
-                price_vs: c.price_vs || "", rank_vs: c.rank_vs || "",
-                salt_vs: c.salt_vs || "", age_vs: c.age_vs || ""};
-    }
-
     //on every decision, or leaving midway loses the swaps
     function remember() {
         var built = rebuild(baseList, swaps);
@@ -510,7 +447,7 @@ import { find, patch } from "decks";
         if (!entry) return;
         patch(D.did, {
             swaps: swaps.map(function (s) {
-                return {out: keep(s.out), "in": keep(s["in"])};
+                return {out: shelfCard(s.out), "in": shelfCard(s["in"])};
             }),
             goal: D.goal,
             newList: built,

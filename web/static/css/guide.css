@@ -1,0 +1,128 @@
+.guide {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.guide h2 {
+    margin-top: 28px;
+}
+
+.guide code {
+    background: var(--wash);
+    padding: 1px 5px;
+    border-radius: var(--radius);
+    font-size: 15px;
+}
+
+.guide-demo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+    margin: 12px 0;
+}
+
+.guide-demo .result {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+.guide-demo .report-flag.guide-static {
+    opacity: 1;
+    pointer-events: none;
+}
+
+.guide-demo .card-overlay.guide-static-overlay {
+    opacity: 1;
+    align-items: center;
+}
+
+.guide-demo .guide-static-overlay button { cursor: default; }
+
+.guide-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin-left: 5px;
+    vertical-align: 1px;
+    border: 1px solid var(--link);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--link);
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.guide-info:hover {
+    background: var(--link);
+    color: #fff;
+}
+
+.guide-info-demo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    vertical-align: 1px;
+    border: 1px solid var(--link);
+    border-radius: 50%;
+    color: var(--link);
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 14px;
+}
+
+.guide-info-flag {
+    position: absolute;
+    bottom: 4%;
+    right: 15%;
+    z-index: 2;
+}
+
+.guide-info-overlay {
+    position: absolute;
+    bottom: 5%;
+    right: 68%;
+    z-index: 2;
+}
+
+.guide-modal {
+    max-width: 460px;
+    padding: 20px 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--text);
+}
+
+.guide-modal::backdrop { background: rgba(28, 24, 38, 0.6); }
+
+.guide-modal h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.guide-modal p {
+    margin: 0 0 18px;
+    line-height: 1.55;
+}
+
+.guide-modal button {
+    background: var(--gold);
+    color: var(--on-gold);
+    border: 0;
+    border-radius: var(--radius);
+    padding: 7px 20px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.guide-modal button:hover { background: var(--gold-hover); }

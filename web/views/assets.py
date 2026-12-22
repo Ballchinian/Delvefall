@@ -11,23 +11,44 @@ import rjsmin
 
 bp = Blueprint("assets", __name__)
 
+#sent as one file. the order matters: between two equal rules the later one wins
+STYLESHEETS = ("base", "header", "card-panel", "filters", "results", "guide", "reports", "precons",
+               "deck-hub", "deck-modes", "deck-read", "swap", "home", "unique", "admin", "custom",
+               "overrides")
+_JOINED = {"css/site.css": ["css/" + name + ".css" for name in STYLESHEETS]}
+
+
+def source_paths(filename):
+    #safe_join, because this name can come from the url
+    paths = [safe_join(current_app.static_folder, part) for part in _JOINED.get(filename, [filename])]
+    if None in paths:
+        raise FileNotFoundError(filename)
+    return paths
+
+
+def file_stamp(paths):
+    #by time and size, or an edited file keeps its old address and its old bytes
+    return [(st.st_mtime_ns, st.st_size) for st in map(os.stat, paths)]
+
+
+def read_joined(paths):
+    parts = []
+    for path in paths:
+        with open(path, "rb") as f:
+            parts.append(f.read())
+    return b"\n".join(parts)
+
+
 _static_hash = {}
 
 
 @bp.app_template_global()
 def static_url(filename):
-    #by time and size, or an edited file keeps its old address behind a year of caching
-    path = os.path.join(current_app.static_folder, filename)
-    try:
-        st = os.stat(path)
-        stamp = (st.st_mtime_ns, st.st_size)
-    except OSError:
-        stamp = None
+    paths = source_paths(filename)
+    stamp = file_stamp(paths)
     hit = _static_hash.get(filename)
     if hit is None or hit[0] != stamp:
-        with open(path, "rb") as f:
-            v = hashlib.md5(f.read()).hexdigest()[:8]
-        _static_hash[filename] = (stamp, v)
+        _static_hash[filename] = (stamp, hashlib.md5(read_joined(paths)).hexdigest()[:8])
     return url_for("static", filename=filename) + "?v=" + _static_hash[filename][1]
 
 
@@ -41,20 +62,14 @@ def serve_static(filename):
     make = _MINIFY.get(os.path.splitext(filename)[1])
     if make is None:
         return send_from_directory(current_app.static_folder, filename)
-    #safe_join, because this name comes from the url
-    path = safe_join(current_app.static_folder, filename)
-    if path is None:
-        abort(404)
     try:
-        st = os.stat(path)
+        paths = source_paths(filename)
+        stamp = file_stamp(paths)
     except OSError:
         abort(404)
-    #by time and size, or an edited file serves its old bytes
-    stamp = (st.st_mtime_ns, st.st_size)
     hit = _minified.get(filename)
     if hit is None or hit[0] != stamp:
-        with open(path, encoding="utf-8") as f:
-            src = f.read()
+        src = read_joined(paths).decode("utf-8").replace("\r\n", "\n")
         try:
             body = make(src).encode()
         except Exception:
@@ -64,7 +79,7 @@ def serve_static(filename):
     resp.cache_control.public = True
     resp.cache_control.max_age = current_app.config["SEND_FILE_MAX_AGE_DEFAULT"]
     resp.set_etag(hashlib.md5(hit[1]).hexdigest())
-    resp.last_modified = st.st_mtime
+    resp.last_modified = max(changed for changed, _ in stamp) / 1e9
     return resp.make_conditional(request)
 
 

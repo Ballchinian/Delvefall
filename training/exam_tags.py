@@ -247,7 +247,7 @@ def main():
                 print("  %-38s %3d/%-3d missed   %.0f%%" % (t, m, s, 100 * rate))
 
     if args.scorer in ("text", "both"):
-        from ingest.update import EMBED_MODEL, EMBED_PROMPT
+        from ingest.embed_model import EMBED_MODEL, EMBED_PROMPT
         name = args.model or EMBED_MODEL
         vecs = build_tag_texts(conn, tags, name, EMBED_PROMPT)
         results["text"] = evaluate(lines @ vecs.T, golds, tags, "text: line vs the tag's own words")

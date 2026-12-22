@@ -1,0 +1,199 @@
+/* .on-dark swaps the tokens, so no rule needs a second colour for dark areas */
+@font-face {
+    font-family: "Young Serif";
+    src: url("../fonts/YoungSerif.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Schibsted Grotesk";
+    src: url("../fonts/SchibstedGrotesk.woff2") format("woff2");
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --bar: #1c1826;
+    --plum: #2b253a;
+    --paper: #f4f5f8;
+    --panel: #ffffff;
+    --line: #c9c5d6;
+    --line-strong: #6a5f85; /* WCAG 1.4.11: 3:1 for the edge of a control */
+    --text: #16161d;
+    --muted: #565168;
+    --link: #4a2a85;
+    --link-hover: #6a41b8;
+    --gold: #edbe45;
+    --gold-hover: #f8d673;
+    --on-gold: #16161d;
+    --score: #6b5200;
+    --wash: #e9e7f1;
+    --radius: 6px;
+    --gutter: 32px;
+    --serif: "Young Serif", Georgia, serif;
+    --sans: "Schibsted Grotesk", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    /* inline svg, so they cost no request and can be masked from currentColor */
+    --funnel: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M1.5%202.5h13L9.5%208.5v5l-3%201.5v-6.5z'/%3E%3C/svg%3E");
+    --burger: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M1%203h14M1%208h14M1%2013h14'%20stroke='%23000'%20stroke-width='2'%20stroke-linecap='round'/%3E%3C/svg%3E");
+    --external: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20fill='none'%20stroke='%23000'%20stroke-width='1.7'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6.5%202.75H2.75v10.5h10.5V9.5'/%3E%3Cpath%20d='M9.75%202.75h3.5v3.5'/%3E%3Cpath%20d='M13.25%202.75L7%209'/%3E%3C/svg%3E");
+    /* cut out with evenodd, because a masked shape has no second colour */
+    --shaker: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20fill-rule='evenodd'%20d='M8%201.6c-2%200-3.6%201.6-3.6%203.6v7.3c0%20.9.7%201.6%201.6%201.6h4c.9%200%201.6-.7%201.6-1.6V5.2c0-2-1.6-3.6-3.6-3.6zM4.6%206.2h6.8v1H4.6zM6.5%203.3a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2zm3%200a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2zM8%202.6a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2z'/%3E%3C/svg%3E");
+    
+    --tick: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%208'%3E%3Cpath%20d='M1%204l3%203%205-6'%20fill='none'%20stroke='%23000'%20stroke-width='2'/%3E%3C/svg%3E");
+    --lens: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.5'%20stroke-linecap='round'%3E%3Ccircle%20cx='10.1'%20cy='10.1'%20r='6.9'/%3E%3Cpath%20d='M15%2015l5.8%205.8'/%3E%3C/svg%3E");
+    --split: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.5'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M13%204H6C4.9%204%204%204.9%204%206V18C4%2019.1%204.9%2020%206%2020H13M17%204H18C19.1%204%2020%204.9%2020%206V7M20%2017V18C20%2019.1%2019.1%2020%2018%2020H17M20%2011V13M12%202V22'/%3E%3C/svg%3E");
+    --exchange: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20stroke='%23000'%20stroke-width='1.1'%20stroke-linejoin='round'%3E%3Cpath%20d='M28,6H18V4a2,2,0,0,0-2-2H4A2,2,0,0,0,2,4V24a2,2,0,0,0,2,2H14v2a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V8A2,2,0,0,0,28,6ZM4,15h6.17L7.59,17.59,9,19l5-5L9,9,7.59,10.41,10.17,13H4V4H16V24H4ZM16,28V26a2,2,0,0,0,2-2V8H28v9H21.83l2.58-2.59L23,13l-5,5,5,5,1.41-1.41L21.83,19H28v9Z'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 600px) {
+    :root { --gutter: 16px; }
+}
+
+.on-dark {
+    --text: #ffffff;
+    --muted: #cfc9dc;
+    --link: #ffffff;
+    --link-hover: #ffffff;
+    --panel: #1c1826;
+    --line: #4a4260;
+    --line-strong: #a79fbe;
+    --score: #edbe45;
+    --wash: #3a3350;
+    color: var(--text);
+}
+
+* { box-sizing: border-box; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 20;
+    background: var(--panel);
+    color: var(--link);
+    border: 1px solid var(--link);
+    border-radius: 0 0 3px 0;
+    padding: 8px 14px;
+    text-decoration: none;
+}
+
+.skip-link:focus { left: 0; }
+
+body {
+    margin: 0;
+    font-family: var(--sans);
+    line-height: 1.45;
+    background: var(--paper);
+    color: var(--text);
+}
+
+h1, h2, h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    overflow-wrap: break-word;
+}
+
+h1 { margin: 8px 0 18px; font-size: clamp(34px, 4.6vw, 56px); }
+
+h2 { font-size: clamp(24px, 2.6vw, 32px); }
+
+a { color: var(--link); text-underline-offset: 3px; }
+
+button { font-family: inherit; }
+
+a:hover { text-decoration-thickness: 2px; }
+
+::placeholder { color: var(--muted); opacity: 1; }
+
+main {
+    max-width: 1064px;
+    margin: 0 auto;
+    padding: 28px var(--gutter);
+    min-height: 70vh;
+}
+
+/* columns sized in px sit small and lost in the middle of a big window */
+:root { --column-zoom: 1; }
+
+body:not(.wide) main {
+    zoom: var(--column-zoom);
+    min-height: calc(70vh / var(--column-zoom));
+}
+
+@media (min-width: 1900px) { :root { --column-zoom: 1.15; } }
+
+@media (min-width: 2300px) { :root { --column-zoom: 1.3; } }
+
+body.wide main {
+    max-width: none;
+    padding: 0;
+}
+
+.band { padding: 30px var(--gutter) 40px; }
+
+.split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+}
+
+.split > * {
+    min-width: 0;
+    padding: 40px var(--gutter) 32px;
+}
+
+h2 { margin: 28px 0 14px; }
+
+.message {
+    background: #fbf1ec;
+    border: 1px solid #e0c3b4;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+}
+
+body > footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 24px;
+}
+
+body > footer a { color: var(--link); }
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.support-cta { margin: 14px 0 18px; }
+
+.support-link {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid var(--link);
+    border-radius: var(--radius);
+    color: var(--link);
+    text-decoration: none;
+    font-size: 16px;
+}
+
+.support-link:hover {
+    background: var(--link);
+    color: var(--panel);
+}

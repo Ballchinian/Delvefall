@@ -1,0 +1,268 @@
+.deck-metric {
+    padding-top: 10px;
+    margin-bottom: 26px;
+}
+
+.deck-standing-extra {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.deck-neighbours {
+    list-style: none;
+    margin: 12px 0 8px;
+    padding: 0;
+}
+
+.deck-neighbour {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+}
+
+.deck-neighbour-place {
+    color: var(--muted);
+    font-size: 14px;
+    min-width: 2.5em;
+    font-variant-numeric: tabular-nums;
+}
+
+.deck-neighbour-name { flex: 1; min-width: 0; }
+
+.deck-neighbour-name a { color: var(--link); }
+
+.deck-neighbour-figure {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
+
+.deck-neighbour.is-you {
+    background: var(--wash);
+    border-left: 3px solid var(--link);
+    font-weight: 600;
+}
+
+.deck-neighbour.is-you .deck-neighbour-figure { color: var(--text); }
+
+.precon-subfigure {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+    cursor: help;
+}
+
+.deck-detail-sub {
+    color: var(--muted);
+    font-size: 16px;
+    margin: 4px 0 16px;
+}
+
+.deck-detail-sub a { color: var(--link); }
+
+.deck-standing {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 8px;
+}
+
+.deck-standing-place {
+    flex: none;
+    text-align: center;
+    line-height: 1.05;
+}
+
+.deck-standing-figure {
+    display: block;
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 400;
+    color: var(--link);
+}
+
+.deck-standing-of {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.deck-standing-text {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.deck-section-note {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 4px 0 12px;
+}
+
+.deck-cards {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+    columns: 2;
+    column-gap: 24px;
+}
+
+.deck-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--line);
+    break-inside: avoid;
+}
+
+.deck-card-name {
+    color: var(--link);
+    min-width: 0;
+}
+
+.deck-card-score {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    color: var(--score);
+}
+
+.deck-detail-foot {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 18px;
+}
+
+.deck-support {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    margin-top: 14px;
+}
+
+.deck-support a { color: var(--link); }
+
+@media (max-width: 560px) {
+    .deck-cards { columns: 1; }
+}
+
+.deck-board-link {
+    margin: 0 0 10px;
+}
+
+.deck-board-link a {
+    color: var(--link);
+}
+
+.deck-card-open {
+    margin: 4px 0 10px;
+}
+
+.deck-card-open summary {
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--link);
+}
+
+.deck-card-open summary::marker { color: var(--muted); }
+
+.deck-card-open[open] > summary { margin-bottom: 12px; }
+
+.deck-card-swapped {
+    margin-left: 2px;
+    font-weight: 700;
+    color: var(--link);
+    cursor: help;
+}
+
+.deck-list-box { margin: 22px 0; }
+
+.deck-list-box h2 { margin-bottom: 4px; }
+
+.deck-cut { margin: 10px 0 0; }
+
+.deck-detail .deck-money .precon-cur { margin: 6px 0 4px; }
+
+.deck-standing-what {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.deck-standing-what summary {
+    cursor: pointer;
+    color: var(--link);
+}
+
+.deck-standing-what summary::marker { color: var(--muted); }
+
+.deck-standing-what p {
+    margin: 8px 0 0;
+    max-width: 62ch;
+    line-height: 1.5;
+}
+
+.deck-standing-what strong { color: var(--score); }
+
+.card-legend {
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.card-legend summary {
+    cursor: pointer;
+    color: var(--link);
+}
+
+.card-legend summary::marker { color: var(--muted); }
+
+.card-legend dl {
+    margin: 10px 0 0;
+    max-width: 62ch;
+    line-height: 1.5;
+}
+
+.card-legend dt {
+    color: var(--score);
+    font-weight: 600;
+}
+
+.card-legend dd { margin: 2px 0 10px; }
+
+.deck-card-more {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.deck-card-more-btn {
+    background: none;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--link);
+    cursor: pointer;
+}
+
+.deck-card-more-btn:hover { background: var(--wash); }
+
+.deck-card-more-left { font-size: 14px; color: var(--muted); }
+
+.deck-card-grid .result.is-over { display: none; }
+
+/* standing.js moves the rows, because css order does nothing in a multi-column list */
+.deck-cards .deck-card.is-over,
+.deck-card-grid .result.is-over { display: none; }

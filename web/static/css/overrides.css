@@ -1,0 +1,13 @@
+/* WCAG 2.4.7 and 1.4.11: a white line inside a dark band shows on every colour here */
+:focus-visible,
+.filter-colors label:has(input:focus-visible),
+.type-toggle:has(input:focus-visible) {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #16161d, 0 0 0 8px #16161d;
+}
+
+main:focus-visible { outline: none; box-shadow: none; }
+
+/* must stay the last rule: it ties with .swap-actions and .deck-card-more, and source order decides */
+[hidden] { display: none; }

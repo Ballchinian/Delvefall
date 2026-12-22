@@ -1,0 +1,375 @@
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px 14px;
+    padding: 14px 0;
+    font-size: 16px;
+}
+
+body.wide .filter-bar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 14px var(--gutter);
+}
+
+.filter-bar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.filter-colors {
+    display: inline-flex;
+    gap: 6px;
+}
+
+/* greyscale and not dimmed: at 0.7 opacity five symbols look like five colours already chosen */
+.filter-colors label {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    filter: grayscale(1);
+    opacity: 0.75;
+}
+
+.filter-colors label img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.filter-colors label:hover { opacity: 1; }
+
+.filter-colors label:has(input:checked) {
+    filter: none;
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text);
+}
+
+.filter-colors input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.filter-prices { display: inline-flex; align-items: center; gap: 6px; }
+
+.filter-bar input[type="number"] {
+    width: 84px;
+    min-height: 36px;
+    padding: 4px 8px;
+    font: inherit;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+}
+
+.filter-bar select {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 4px 30px 4px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel) url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='6'%3E%3Cpath%20d='M1%201l4%204%204-4'%20fill='none'%20stroke='%2316161d'%20stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.filter-bar input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin: 0 4px 0 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.filter-bar input[type="checkbox"]:checked {
+    background: var(--link) url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='8'%3E%3Cpath%20d='M1%204l3%203%205-6'%20fill='none'%20stroke='white'%20stroke-width='2'/%3E%3C/svg%3E") no-repeat center;
+    border-color: var(--link);
+}
+
+/* only Apply: a bare ".filter-bar button" reaches every button in the filters panel */
+.filter-actions button {
+    background: var(--gold);
+    color: var(--on-gold);
+    border: 0;
+    border-radius: var(--radius);
+    min-height: 44px;
+    padding: 0 20px;
+    font: 700 16px var(--sans);
+    cursor: pointer;
+}
+
+.filter-actions button:hover { background: var(--gold-hover); }
+
+.filter-actions button.is-waiting { box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px var(--link); }
+
+.filter-narrow {
+    flex: 1 1 320px;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.filter-query {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    font: 400 16px var(--mono);
+    color: var(--text);
+    background: var(--panel);
+}
+
+/* absolute, because an open details in the row pushes the rest of the bar across */
+.adv-filters { position: relative; }
+
+.adv-filters summary {
+    cursor: pointer;
+    color: var(--link);
+    font-weight: 700;
+    min-height: 44px;
+    width: max-content;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* safari keeps the triangle that display: flex drops elsewhere */
+.adv-filters summary::marker { content: ""; }
+
+.adv-filters summary::-webkit-details-marker { display: none; }
+
+.adv-filters summary::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    background: currentColor;
+    -webkit-mask: var(--funnel) center / contain no-repeat;
+    mask: var(--funnel) center / contain no-repeat;
+}
+
+.filter-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-left: auto;
+}
+
+.filter-bar .sort-by { gap: 10px; }
+
+.adv-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    width: 540px;
+    max-width: calc(100vw - 2 * var(--gutter));
+    padding: 14px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 18px rgba(28, 24, 38, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.adv-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.adv-group {
+    align-self: stretch;
+    margin: 4px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+}
+
+.adv-panel .adv-group:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.filter-count {
+    background: var(--link);
+    color: #fff;
+    font-size: 13px;
+    border-radius: 9px;
+    padding: 1px 7px;
+}
+
+.adv-slot {
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.adv-slot[hidden] { display: none; }
+
+/* one unit, so a narrow screen never leaves the x on a line of its own */
+.slot-head {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 84px;
+    flex-shrink: 0;
+}
+
+.slot-name {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.slot-off {
+    background: none;
+    border: 0;
+    color: #a32a20;
+    font-size: 18px;
+    line-height: 1;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.slot-off:hover { color: #8f2a21; }
+
+.adv-add {
+    margin: 2px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.slot-on {
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--link);
+    background: none;
+    border: 1px dashed var(--line-strong);
+    border-radius: 999px;
+    padding: 3px 12px;
+    cursor: pointer;
+}
+
+.slot-on:hover {
+    border-style: solid;
+    border-color: var(--link);
+    background: var(--wash);
+}
+
+.slot-on[hidden] { display: none; }
+
+.adv-add[hidden] { display: none; }
+
+.adv-panel input[type="number"],
+.adv-panel select {
+    border-radius: 14px;
+    padding-left: 11px;
+}
+
+.adv-panel select { padding-right: 26px; }
+
+.filter-types {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.type-toggle {
+    position: relative;
+    font-size: 14px;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 3px 11px;
+    cursor: pointer;
+}
+
+.type-toggle:hover {
+    border-color: var(--link);
+    color: var(--text);
+}
+
+.type-toggle:has(input:checked) {
+    background: var(--link);
+    border-color: var(--link);
+    color: #fff;
+}
+
+.type-toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.type-note {
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+}
+
+.type-note[hidden] { display: none; }
+
+.adv-help {
+    grid-column: 2;
+    margin: 0;
+    font-size: 16px;
+}
+
+@media (max-width: 700px) {
+    .adv-filters { position: static; flex-basis: 100%; }
+
+    .adv-panel {
+        position: static;
+        width: 100%;
+        max-width: none;
+        margin-top: 10px;
+        box-shadow: none;
+    }
+
+    .slot-head { flex-basis: 100%; min-width: 0; }
+}
+
+@media (max-width: 600px) {
+    .filter-bar input[type="number"] { width: 64px; }
+    .filter-prices { flex-wrap: wrap; }
+    .filter-actions {
+        margin-left: 0;
+        width: 100%;
+    }
+}

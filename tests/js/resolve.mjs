@@ -13,6 +13,7 @@ const MAP = {
     changes: "changes.js",
     place: "place.js",
     sort: "sort.js",
+    swapview: "swapview.js",
 };
 
 //nothing in web/ marks these as modules, so node has to be told
