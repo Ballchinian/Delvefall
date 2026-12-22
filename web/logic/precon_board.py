@@ -1,7 +1,7 @@
 import time
 
 from db import pool
-from logic.cards import SALT_BASIC_SQL, SALT_SKIP_BASICS
+from logic.cards import AGE_YEARS_SQL, SALT_BASIC_SQL, SALT_SKIP_BASICS
 from logic.currency import price_col
 
 PRECON_TOP_FRAC = 0.5
@@ -67,9 +67,9 @@ play_rolled AS (
 ),
 aged AS (
     SELECT deck_slug, name, released_at,
-           extract(epoch FROM (now() - released_at)) / 31557600.0 AS years,
+           """ + AGE_YEARS_SQL + """ AS years,
            row_number() OVER (PARTITION BY deck_slug ORDER BY released_at) AS an
-    FROM base
+    FROM base c
     WHERE released_at IS NOT NULL""" + (" AND notbasic" if SALT_SKIP_BASICS else "") + """
 ),
 age_rolled AS (

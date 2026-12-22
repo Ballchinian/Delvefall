@@ -146,7 +146,7 @@ export function resultCard(c, against, opts) {
             spoken(age, "age ");
             age.appendChild(document.createTextNode(c.age));
             if (against && c.age_vs) {
-                age.title = c.age_vs + " than " + against + at(anchor.age);
+                age.title = c.age_vs + " than " + against + (anchor.age ? " (" + anchor.age + ")" : "");
                 arrow("age-vs", age, c.age_vs === "older");
                 spoken(age, ", " + c.age_vs);
             } else {
