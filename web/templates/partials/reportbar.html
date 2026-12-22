@@ -1,13 +1,4 @@
-{# the report bar, shared by /search and /deck/swap. three shapes:
-     missing    a card that should have been in the results, and is not
-     misplaced  a card that is here and should not be, flagged on the card
-     tag        a community tag sitting on the wrong line
-
-   MISSING IS /search ONLY. the server answers one by checking the card against
-   the page's filters and tier cut before storing ("your price filter hides
-   it", "it is already in the results at 74%"), and the swap tool has neither:
-   its bar is a gate and its exclusions are the deck's colours and curve. it
-   would answer confidently and wrongly #}
+{# no "missing" on the swap page: the answer is worked out from filters it does not have #}
 {% set mode = mode | default('search') %}
 <div id="report-bar" hidden>
     <p id="report-title"></p>
@@ -18,10 +9,7 @@
             <div id="report-suggest"></div>
         </span>
         {% endif %}
-        {# picked, never typed: the state each tag is in right now is what tells
-           the server which way the complaint runs, so it has to be one of these
-           exact slugs. on the swap page the chips change as the queue is
-           walked, so the script refills this from the panel #}
+        {# chosen from a list, because the server needs the exact tag #}
         <select id="report-tag-pick" hidden aria-label="which tag is on the wrong line">
             {% for chip in tag_chips %}
             <option value="{{ chip.tag }}">{{ chip.tag }}{% if chip.state == 'aside' %} (set aside){% elif chip.state == 'kept' %} (put back by you){% elif chip.state == 'off' %} (switched off){% else %} (kept){% endif %}</option>
@@ -34,6 +22,5 @@
     <p class="report-why">Reports become test cases the matcher is graded against before an update ships.
         Delvefall isn't a chatbot guessing, it compares the printed rules text of every card with plain math,
         and examples like yours decide which differences should count.</p>
-    {# what came back from /feedback, which is the only answer the bar gives #}
     <p id="report-msg" role="status" aria-live="polite" hidden></p>
 </div>

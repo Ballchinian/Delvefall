@@ -1,38 +1,4 @@
-#does swapping lines_new in change what a card page shows? two questions per
-#sampled card, both against exact searches of the new table, whose halfvec
-#scores sit within 1e-5 of the old float32 ones:
-#
-#  its lines   each line searched 400 deep, the rows a page is built from,
-#              through the old index and through the new one. scores only, so
-#              no tie can fool it. the new table fails on any line whose best
-#              match the old index finds and it does not, or if it is less right
-#              than the old index over all of them
-#  its page    find_similar itself over each table, whichever is not called
-#              lines laid under that name by a temporary view on a pool of its
-#              own. where both indexes answer every line exactly and none ties at
-#              the cut, the badge at every rank holds within 1 point,
-#              check_custom.py's bar for the same reason
-#
-#a line TIED at the 400 cut, rank 400 scoring the same as 401, leaves its rows an
-#arbitrary pick among equals: the hunt has no tiebreak, so each graph hands back
-#its own 400 of Flying's 2,566. those pages are counted, not judged.
-#
-#the page side runs the site's own query and plan, which the forced walk on the
-#line side does not always reproduce: on lines_old the site's query put Battlefly
-#Swarm 398th for Fear of the Dark where it is 408th exactly, and read as a 2
-#point move against the table that had it right. read a judged page's two lists
-#before counting it against the new table.
-#
-#nothing is written and a view goes with its connection. the line searches get
-#a connection of their own: RESET on a pooled one put ef_search back to the
-#server's 40, and the next page on it was cut to 40 rows
-#
-#    python tools/check_rebuild_pages.py               lines against lines_new, before --swap
-#    python tools/check_rebuild_pages.py --after-swap  lines_old against lines, while --rollback still can
-#    python tools/check_rebuild_pages.py --cards 50    fewer, while iterating
-#    python tools/check_rebuild_pages.py --include "Wind Zendikon"   plus a named card
-#
-#needs DATABASE_URL
+#a line tied at the 400 cut keeps an arbitrary set of rows, so those pages are counted and not judged
 
 import os
 import sys
@@ -45,8 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 BADGE_DELTA = 1
 DEPTH = 400
-#reported, not failed: a line that drops this many of its 400 rows against the
-#old index
+#reported, not failed
 DROP = 20
 
 
@@ -99,7 +64,7 @@ def main():
         print("set DATABASE_URL first")
         sys.exit(1)
 
-    #the visit counter would file a visit per card
+    #the visit counter would count a visit per card
     import visitors
     visitors.register = lambda app: None
     import db
@@ -120,9 +85,7 @@ def main():
             if not rl.exists(plain, t):
                 print("there is no " + t + (". before --swap run it plain, after it with --after-swap"))
                 sys.exit(1)
-        #each side reads its own table and the truth reads the new one, so an
-        #ingest between the copy and this run would mix two tables' rows. tuple
-        #rows: dict rows fold the fingerprint's two coalesce columns into one
+        #an ingest since the copy would mix two tables' rows
         if rl.fingerprint(plain, old) != rl.fingerprint(plain, new):
             print(old + " and " + new + " no longer hold the same rows, an ingest has run since the copy")
             sys.exit(1)
@@ -139,7 +102,7 @@ def main():
     pools = {t: site if t == "lines" else pool_over(t) for t in (old, new)}
 
     def use(chosen):
-        #every module that did `from db import pool` holds its own name for it
+        #every module that imported pool holds its own name for it
         for m in list(sys.modules.values()):
             if getattr(m, "pool", None) in pools.values():
                 m.pool = chosen
@@ -155,7 +118,6 @@ def main():
         WHERE EXISTS (SELECT 1 FROM lines l WHERE l.oracle_id = c.oracle_id AND NOT l.whole)
         ORDER BY random() LIMIT %s""", (args.cards,)).fetchall()
     cards += probe.execute("SELECT oracle_id, name FROM cards WHERE name = ANY(%s)", (args.include,)).fetchall()
-    #both forced searches have to walk the graphs they are named for
     one = probe.execute("SELECT o.oracle_id, o.embedding AS old, n.embedding AS new FROM " + old + " o JOIN " +
                         new + " n ON n.id = o.id WHERE NOT o.whole LIMIT 1").fetchone()
     probe.execute("SET enable_seqscan = off; SET enable_sort = off")

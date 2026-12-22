@@ -1,6 +1,4 @@
-/* dark bars, full width colour panels and a pale ground. dark areas set .on-dark,
-   which swaps the tokens, so a rule never needs a second colour for them */
-
+/* .on-dark swaps the tokens, so no rule needs a second colour for dark areas */
 @font-face {
     font-family: "Young Serif";
     src: url("../fonts/YoungSerif.woff2") format("woff2");
@@ -18,43 +16,37 @@
 }
 
 :root {
-    --bar: #1c1826;         /* the top bar and the home page */
-    --plum: #2b253a;        /* the heading panels */
-    --paper: #f4f5f8;       /* page background */
-    --panel: #ffffff;       /* cards, bars and fields */
-    --line: #c9c5d6;        /* rules between things */
+    --bar: #1c1826;
+    --plum: #2b253a;
+    --paper: #f4f5f8;
+    --panel: #ffffff;
+    --line: #c9c5d6;
     --line-strong: #6a5f85; /* WCAG 1.4.11: 3:1 for the edge of a control */
     --text: #16161d;
     --muted: #565168;
     --link: #4a2a85;
     --link-hover: #6a41b8;
-    --gold: #edbe45;        /* the main button, always under --on-gold */
+    --gold: #edbe45;
     --gold-hover: #f8d673;
     --on-gold: #16161d;
-    --score: #6b5200;       /* a figure, as text */
-    --wash: #e9e7f1;        /* hover and picked backgrounds */
+    --score: #6b5200;
+    --wash: #e9e7f1;
     --radius: 6px;
     --gutter: 32px;
     --serif: "Young Serif", Georgia, serif;
     --sans: "Schibsted Grotesk", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-    /* inline svg, so the rules below can mask them from currentColor and they
-       cost no extra request */
+    /* inline svg, so they cost no request and can be masked from currentColor */
     --funnel: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M1.5%202.5h13L9.5%208.5v5l-3%201.5v-6.5z'/%3E%3C/svg%3E");
     --burger: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M1%203h14M1%208h14M1%2013h14'%20stroke='%23000'%20stroke-width='2'%20stroke-linecap='round'/%3E%3C/svg%3E");
     --external: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20fill='none'%20stroke='%23000'%20stroke-width='1.7'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6.5%202.75H2.75v10.5h10.5V9.5'/%3E%3Cpath%20d='M9.75%202.75h3.5v3.5'/%3E%3Cpath%20d='M13.25%202.75L7%209'/%3E%3C/svg%3E");
-    /* the holes and cap seam are CUT OUT (evenodd), because a masked shape has
-       no second colour to draw them in. chunky on purpose: read at 11px, a
-       finer shaker turns into a grey blob */
+    /* cut out with evenodd, because a masked shape has no second colour */
     --shaker: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20fill-rule='evenodd'%20d='M8%201.6c-2%200-3.6%201.6-3.6%203.6v7.3c0%20.9.7%201.6%201.6%201.6h4c.9%200%201.6-.7%201.6-1.6V5.2c0-2-1.6-3.6-3.6-3.6zM4.6%206.2h6.8v1H4.6zM6.5%203.3a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2zm3%200a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2zM8%202.6a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2z'/%3E%3C/svg%3E");
     
     --tick: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%208'%3E%3Cpath%20d='M1%204l3%203%205-6'%20fill='none'%20stroke='%23000'%20stroke-width='2'/%3E%3C/svg%3E");
-    /* the deck lens */
     --lens: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.5'%20stroke-linecap='round'%3E%3Ccircle%20cx='10.1'%20cy='10.1'%20r='6.9'/%3E%3Cpath%20d='M15%2015l5.8%205.8'/%3E%3C/svg%3E");
-    /* your deck and the field: the left half solid, the right half dotted */
     --split: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.5'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M13%204H6C4.9%204%204%204.9%204%206V18C4%2019.1%204.9%2020%206%2020H13M17%204H18C19.1%204%2020%204.9%2020%206V7M20%2017V18C20%2019.1%2019.1%2020%2018%2020H17M20%2011V13M12%202V22'/%3E%3C/svg%3E");
-    /* two cards trading places, one arrow each way */
     --exchange: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20stroke='%23000'%20stroke-width='1.1'%20stroke-linejoin='round'%3E%3Cpath%20d='M28,6H18V4a2,2,0,0,0-2-2H4A2,2,0,0,0,2,4V24a2,2,0,0,0,2,2H14v2a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V8A2,2,0,0,0,28,6ZM4,15h6.17L7.59,17.59,9,19l5-5L9,9,7.59,10.41,10.17,13H4V4H16V24H4ZM16,28V26a2,2,0,0,0,2-2V8H28v9H21.83l2.58-2.59L23,13l-5,5,5,5,1.41-1.41L21.83,19H28v9Z'/%3E%3C/svg%3E");
 }
 
@@ -77,7 +69,6 @@
 
 * { box-sizing: border-box; }
 
-/* read out, never drawn */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -87,7 +78,6 @@
     white-space: nowrap;
 }
 
-/* off screen until it takes focus, then over everything */
 .skip-link {
     position: absolute;
     left: -9999px;
@@ -102,9 +92,6 @@
 }
 
 .skip-link:focus { left: 0; }
-
-/* the main landmark takes focus from the skip link and must not draw a ring
-   for it: the ring belongs to controls */
 
 body {
     margin: 0;
@@ -134,9 +121,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 ::placeholder { color: var(--muted); opacity: 1; }
 
-/* body > and not a bare tag: a <header> or <footer> inside an article is the
-   right element for that article's own title block, and an unscoped rule here
-   would paint it as the site's dark bar */
+/* body > only: a <header> inside an article is that article's title block */
 body > header {
     background: var(--bar);
     color: #ffffff;
@@ -160,7 +145,7 @@ body > header {
     text-decoration: none;
 }
 
-/* min-width: a flex item will not go under its content's width without it */
+/* a flex item will not go under its content's width without it */
 .search-form {
     flex: 1;
     min-width: 0;
@@ -171,9 +156,7 @@ body > header {
 
 .search-form input {
     flex: 1;
-    /* a flex item's default min-width is auto, which for an <input> is its
-       intrinsic ~20-character width: without this the bar will not shrink past
-       ~300px and pushes a 320px phone sideways */
+    /* an input is about 20 characters wide by default, which pushes a 320px phone sideways */
     min-width: 0;
     min-height: 46px;
     padding: 0 14px;
@@ -212,8 +195,6 @@ body > header {
     white-space: nowrap;
 }
 
-/* the collapsed nav, below the width where the row breathes. a details, like
-   the filters fold, so it needs no script to open */
 .nav-menu { display: none; position: relative; }
 
 .nav-menu summary {
@@ -230,7 +211,6 @@ body > header {
 
 .nav-menu summary::-webkit-details-marker { display: none; }
 
-/* the three-line glyph, masked from currentColor like the funnel */
 .nav-menu summary::before {
     content: "";
     width: 0.9em;
@@ -240,7 +220,6 @@ body > header {
     mask: var(--burger) center / contain no-repeat;
 }
 
-/* hangs from the right edge, so it never leaves the screen */
 .nav-menu-panel {
     position: absolute;
     right: 0;
@@ -267,8 +246,6 @@ body > header {
     background: var(--plum);
 }
 
-/* target=_blank without a mark is the classic surprise-new-tab. masked from
-   currentColor, so it follows the link through its hover state */
 .header-links a[target="_blank"]::after,
 .nav-menu-panel a[target="_blank"]::after {
     content: "";
@@ -282,8 +259,6 @@ body > header {
     mask: var(--external) center / contain no-repeat;
 }
 
-/* the autocomplete dropdown, sits right under the search bar. the report
-   bar's mini version borrows the exact same look */
 #suggestions, #report-suggest, .deck-missing-drop {
     display: none;
     position: absolute;
@@ -307,7 +282,6 @@ body > header {
     cursor: pointer;
 }
 
-/* the arrow keys and the mouse highlight the same way */
 .suggestion:hover, .suggestion.active { background: var(--wash); }
 
 main {
@@ -317,8 +291,7 @@ main {
     min-height: 70vh;
 }
 
-/* the reading pages are columns sized in px, which sit small and lost in the
-   middle of a big window */
+/* columns sized in px sit small and lost in the middle of a big window */
 :root { --column-zoom: 1; }
 
 body:not(.wide) main {
@@ -330,7 +303,6 @@ body:not(.wide) main {
 
 @media (min-width: 2300px) { :root { --column-zoom: 1.3; } }
 
-/* pages built from bands that run edge to edge. each band pads itself */
 body.wide main {
     max-width: none;
     padding: 0;
@@ -338,7 +310,6 @@ body.wide main {
 
 .band { padding: 30px var(--gutter) 40px; }
 
-/* two panels side by side, one over the other when 440px each will not fit */
 .split {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
@@ -349,7 +320,6 @@ body.wide main {
     padding: 40px var(--gutter) 32px;
 }
 
-/* the picture sits second: the name and rules text are the page's subject */
 .searched-card {
     display: flex;
     gap: 28px;
@@ -358,28 +328,22 @@ body.wide main {
 
 .searched-info { flex: 1; min-width: 0; }
 
-/* 300px is the size a card the page is ABOUT is drawn at: the card leaving on
-   the swap page, /unique's dealt card and the guide's sample */
 .searched-side { flex: 0 0 300px; }
 
-/* SCOPED to the frame: the mana symbols in the text are imgs too, and must not
-   inherit the fill-the-column treatment */
+/* scoped to the frame, because mana symbols in the text are imgs too */
 .searched-card .card-frame img {
     width: 100%;
-    height: auto; /* the attrs declare 488x680, this keeps the ratio */
+    height: auto;
     display: block;
     border-radius: 4.75% / 3.5%;
 }
 
-/* the same slot as the h1, for a page that already has one of its own */
 .searched-name {
     font-family: var(--serif);
     font-size: 28px;
     line-height: 1.1;
     margin: 4px 0 2px 0;
 }
-
-/* ---- /search's version: the panel takes the searched card's colour ---- */
 
 .card-hero {
     display: grid;
@@ -407,7 +371,6 @@ body.wide main {
     overflow-wrap: anywhere;
 }
 
-/* a double faced or legendary name runs to four lines at the full size */
 .card-hero h1.is-long { font-size: clamp(34px, 4.4vw, 58px); }
 
 .hero-w { --card-colour: #f0e3b6; }
@@ -418,7 +381,7 @@ body.wide main {
 .hero-m { --card-colour: #c6ab5a; }
 .hero-c { --card-colour: #bbb9b5; }
 
-/* full ink on the colours: --muted and --link drop under 4.5:1 on red */
+/* WCAG 1.4.3: --muted and --link drop under 4.5:1 on the red panel */
 .card-hero .searched-info:not(.on-dark) {
     --muted: #16161d;
     --link: #16161d;
@@ -455,7 +418,6 @@ body.wide main {
 
 .mana { white-space: nowrap; }
 
-/* nudged onto the baseline of the name they ride */
 .mana img {
     vertical-align: -2px;
     margin-left: 1px;
@@ -463,10 +425,8 @@ body.wide main {
 
 .type-line { color: var(--muted); margin: 4px 0 12px 0; }
 
-/* one div per line, so lines can be clicked */
 .oracle { line-height: 1.55; }
 
-/* sized down from their 16x16 attrs to ride the line they sit in */
 .oracle img {
     width: 15px;
     height: 15px;
@@ -504,8 +464,6 @@ body.wide main {
 
 .tag-side .tag-title { font-size: 18px; }
 
-/* a switched-off tag is struck through and emptied rather than removed, so you
-   can see what you turned off and put it back */
 .tag-picker {
     display: flex;
     flex-wrap: wrap;
@@ -529,7 +487,6 @@ body.wide main {
     overflow-wrap: anywhere;
 }
 
-/* the tick. drawn on buttons only: /custom's chips are not switches */
 button.tag-chip::before {
     content: "";
     flex: none;
@@ -542,14 +499,12 @@ button.tag-chip::before {
 
 button.tag-chip:hover { text-decoration: underline; }
 
-/* switched off by hand: struck through, still clearly a thing you did */
 .tag-chip.off {
     background: transparent;
     color: var(--muted);
     text-decoration: line-through;
 }
 
-/* plain rather than struck: nobody chose this, the line selection implied it */
 .tag-chip.aside {
     background: transparent;
     color: var(--muted);
@@ -559,7 +514,6 @@ button.tag-chip:hover { text-decoration: underline; }
 .tag-chip.off::before,
 .tag-chip.aside::before { display: none; }
 
-/* set aside then put back by hand: live, but the dashed border stays */
 .tag-chip.kept { border-style: dashed; }
 
 .filter-bar {
@@ -571,7 +525,6 @@ button.tag-chip:hover { text-decoration: underline; }
     font-size: 16px;
 }
 
-/* the strip that runs edge to edge under a panel */
 body.wide .filter-bar {
     background: var(--panel);
     border-bottom: 1px solid var(--line);
@@ -590,9 +543,7 @@ body.wide .filter-bar {
     gap: 6px;
 }
 
-/* unpicked is drained to GREYSCALE, not dimmed: at 0.7 opacity a symbol still
-   read as mostly itself, so five colourful circles looked like five colours
-   already chosen. the ring backs it up, so colour is not the only channel */
+/* greyscale and not dimmed: at 0.7 opacity five symbols look like five colours already chosen */
 .filter-colors label {
     position: relative;
     width: 26px;
@@ -634,7 +585,6 @@ body.wide .filter-bar {
     background: var(--panel);
 }
 
-/* the os chrome off, an ink chevron drawn in */
 .filter-bar select {
     -webkit-appearance: none;
     appearance: none;
@@ -649,7 +599,6 @@ body.wide .filter-bar {
     cursor: pointer;
 }
 
-/* the mana chips' hidden inputs match this too, but they are invisible */
 .filter-bar input[type="checkbox"] {
     -webkit-appearance: none;
     appearance: none;
@@ -668,9 +617,7 @@ body.wide .filter-bar {
     border-color: var(--link);
 }
 
-/* Apply, and ONLY Apply: a bare `.filter-bar button` reaches every button in the
-   filters panel and paints them solid gold, and the more specific selector keeps
-   winning over anything they try to set themselves */
+/* only Apply: a bare ".filter-bar button" reaches every button in the filters panel */
 .filter-actions button {
     background: var(--gold);
     color: var(--on-gold);
@@ -684,23 +631,18 @@ body.wide .filter-bar {
 
 .filter-actions button:hover { background: var(--gold-hover); }
 
-/* a sort picked and not applied yet */
 .filter-actions button.is-waiting { box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px var(--link); }
 
 h2 { margin: 28px 0 14px; }
 
-/* a FLOOR and not a media query, because these grids sit in containers of
-   different widths: auto-fill measures the container, a media query would
-   measure the window. 140px is what puts two across on a 320px phone */
+/* a floor and not a media query: the containers differ in width. 140px puts two across on a 320px phone */
 .card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 21vw, 270px), 1fr));
     gap: 28px 16px;
 }
 
-/* the grids inside a reading column STEP OUT past it: that column is sized for
-   prose. centred off 100% rather than a fixed number, so one rule serves every
-   column width */
+/* centred off 100%, so one rule serves every column width */
 :root {
     --grid-width: min(1000px, 100vw - 2 * var(--gutter));
 }
@@ -718,19 +660,17 @@ h2 { margin: 28px 0 14px; }
     margin-left: calc((100% - var(--grid-width)) / 2);
 }
 
-/* SCOPED to the frame: rules text under the picture carries mana imgs, and they
-   must not get the fill-the-column treatment */
+/* scoped to the frame, because mana symbols in the text are imgs too */
 .result .card-frame img {
     width: 100%;
-    height: auto; /* the attrs declare 488x680, this keeps the ratio */
+    height: auto;
     display: block;
-    border-radius: 4.75% / 3.5%; /* the magic card corner radius */
+    border-radius: 4.75% / 3.5%; /* a printed card's corner radius */
     transition: transform .1s;
 }
 
 .result .card-frame img:hover { transform: scale(1.03); }
 
-/* the match and the price, the two figures a list is read by */
 .result-head {
     display: flex;
     flex-wrap: wrap;
@@ -740,7 +680,6 @@ h2 { margin: 28px 0 14px; }
     font: 600 17px/1.4 var(--mono);
 }
 
-/* flex, for the deck pages, where the badge rides the name's own row */
 .result-name {
     display: flex;
     align-items: baseline;
@@ -758,9 +697,6 @@ h2 { margin: 28px 0 14px; }
 
 a.card-name { color: var(--link); }
 
-/* always the site's OWN number (match percent on a search, originality on a deck
-   page), never whichever figure the page is sorted on, so the slot means one
-   thing wherever a card is drawn */
 .percent { white-space: nowrap; }
 
 .result-name .percent {
@@ -770,29 +706,17 @@ a.card-name { color: var(--link); }
     color: var(--muted);
 }
 
-/* all four start GREY. ink is not a default here, it is what being sorted on
-   looks like (see the focus rules below), so a grid with no chosen stat prints
-   four equal readings rather than promoting one */
 .result-price {
     color: var(--muted);
     font-size: 16px;
     margin-top: 4px;
-    /* flex-wrap for the ROW-GAP, which inline flow cannot express: as inline
-       spans a wrapped row fell onto a second line with nothing between them.
-       the column gap also replaces a margin-left per figure */
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px 10px;
 }
 
-/* the figure carries the colour, not just the arrow, which was too small to see
-   at this size. colour arrives only for a move worth reacting to (a doubling or
-   halving, and at least a pound or dollar of it), and it is spent on the
-   COMPARISON: green means cheaper than the card you searched, which is a fact,
-   where a green price meant "good value", which is an opinion */
-/* nowrap: as a flex item it can break between the figure and its arrow, and a
-   lone arrow starting the next line names nothing */
+/* nowrap, because a flex item can break between the figure and its arrow */
 .price-figure {
     cursor: help;
     white-space: nowrap;
@@ -802,21 +726,18 @@ a.card-name { color: var(--link); }
 
 .price-figure.much-pricier { color: #a32a20; }
 
-/* its own weight, so the direction is legible at 13px with or without colour */
 .price-vs {
     margin-left: 3px;
     font-weight: 700;
 }
 
-/* NO colour: the rank is a popularity fact, and colouring it would imply popular
-   is better. same weight as the price arrow, no hue */
+/* no colour: more played is not better */
 .rank-vs {
     margin-left: 2px;
     font-weight: 700;
     cursor: help;
 }
 
-/* a dl: the value over its label, so the figures say what they are */
 .anchor-figures {
     display: flex;
     flex-wrap: wrap;
@@ -834,36 +755,23 @@ a.card-name { color: var(--link); }
     cursor: help;
 }
 
-/* printed on every card that HAS one, so a missing mark means nobody voted
-   rather than "below a bar you cannot see". the mark says what kind of number a
-   bare "0.24" is, sitting next to a price and a #rank */
 .result-salt {
     cursor: help;
     white-space: nowrap;
 }
 
-/* no mark: "years" already says what kind of number it is */
 .result-age {
     cursor: help;
     white-space: nowrap;
 }
 
-/* never a colour, like the play rate one: older is not better than newer, so
-   there is a direction here and no verdict */
+/* no colour: older is not better */
 .age-vs {
     margin-left: 2px;
     font-weight: 700;
 }
 
-/* the figure you sorted by takes the ink, the other four stay grey. that is ALL
-   a sort changes.
-   the classes name the SLOT and not the metric, so /search's "released" and the
-   board's "age" reach the same rule.
-   NOT scoped to .card-grid: the swap page wears its axis on the page container
-   and a standing panel wears it on the section, so a list and its pictures agree.
-   the :not()s keep the ink rule off any figure already wearing a verdict colour,
-   which is a fact about the card and is printed in every sort. without them this
-   wins on source order and drains the colour out of half the page */
+/* the :not()s keep the sort colour off a figure already wearing a verdict colour */
 .focus-badge .percent { color: var(--text); }
 
 .focus-price .price-figure:not(.much-cheaper):not(.much-pricier) {
@@ -878,26 +786,15 @@ a.card-name { color: var(--link); }
 
 .focus-age .result-age { color: var(--text); }
 
-/* the SAME two hues as the price: salt has a better and a worse direction, so it
-   spends green and red on them. no gold, which says "look at this" without saying
-   which way.
-   gold still marks salt on the DECK pages, where it separates a salt number from
-   an originality one: a category, not a verdict */
 .result-salt.much-milder { color: #1b6439; }
 
 .result-salt.much-saltier { color: #a32a20; }
 
-/* matches the price and rank arrows: heavier than the number so the direction
-   survives at 13px whether or not any colour applies */
 .salt-vs {
     margin-left: 2px;
     font-weight: 700;
 }
 
-/* the shaker itself, masked from the text colour so it inherits whatever the
-   figure beside it is wearing. an <i> rather than an <img> keeps it out of
-   the accessibility tree entirely: the tooltip and the number carry the
-   meaning, and a screen reader announcing "image" here would add nothing */
 .salt-mark {
     display: inline-block;
     width: 11px;
@@ -909,8 +806,6 @@ a.card-name { color: var(--link); }
     mask: var(--shaker) center / contain no-repeat;
 }
 
-/* in the filter panel it sits against the slot's own label, which is ink
-   rather than gold, and wants a touch more room from the word */
 .slot-name .salt-mark {
     margin-right: 4px;
     vertical-align: -1px;
@@ -922,17 +817,13 @@ a.card-name { color: var(--link); }
     vertical-align: -2px;
 }
 
-/* the lines under a card were all 2px apart, which ran the price, the
-   quoted line and the tag list together into one block. 4-6px lets them
-   read as separate facts */
 .match-line {
     font-size: 16px;
     margin-top: 6px;
     line-height: 1.4;
-    cursor: help; /* it has a hover tooltip, match the concept line's ? cursor */
+    cursor: help;
 }
 
-/* the box with its label beside it and the syntax link under it */
 .filter-narrow {
     flex: 1 1 320px;
     min-width: 0;
@@ -954,13 +845,9 @@ a.card-name { color: var(--link); }
     background: var(--panel);
 }
 
-/* the panel hangs BELOW as an absolute dropdown: inline, the details element
-   would grow to its widest row on opening and shove the rest of the bar across.
-   it comes first in the bar so the panel always has the page's left edge */
+/* absolute, because an open details in the row pushes the rest of the bar across */
 .adv-filters { position: relative; }
 
-/* the funnel is inline svg, so it costs no request and follows the summary's
-   colour */
 .adv-filters summary {
     cursor: pointer;
     color: var(--link);
@@ -972,7 +859,7 @@ a.card-name { color: var(--link); }
     gap: 6px;
 }
 
-/* display: flex drops the triangle in blink, safari needs its own word for it */
+/* safari keeps the triangle that display: flex drops elsewhere */
 .adv-filters summary::marker { content: ""; }
 
 .adv-filters summary::-webkit-details-marker { display: none; }
@@ -996,7 +883,6 @@ a.card-name { color: var(--link); }
 
 .filter-bar .sort-by { gap: 10px; }
 
-/* its own tray, since it floats over the results rather than sitting in flow */
 .adv-panel {
     position: absolute;
     top: calc(100% + 6px);
@@ -1022,7 +908,6 @@ a.card-name { color: var(--link); }
     gap: 6px 14px;
 }
 
-/* a hairline each, so the panel reads as three groups and not one long list */
 .adv-group {
     align-self: stretch;
     margin: 4px 0 0;
@@ -1034,14 +919,12 @@ a.card-name { color: var(--link); }
     color: var(--muted);
 }
 
-/* the first group heading has the panel's own edge above it already */
 .adv-panel .adv-group:first-child {
     margin-top: 0;
     padding-top: 0;
     border-top: 0;
 }
 
-/* rides the summary, so "is anything filtering?" is answered with it shut */
 .filter-count {
     background: var(--link);
     color: #fff;
@@ -1050,7 +933,6 @@ a.card-name { color: var(--link); }
     padding: 1px 7px;
 }
 
-/* the row exists only while the filter applies, so its presence IS the on state */
 .adv-slot {
     align-self: stretch;
     display: flex;
@@ -1061,8 +943,7 @@ a.card-name { color: var(--link); }
 
 .adv-slot[hidden] { display: none; }
 
-/* one unit, so a narrow screen wraps the pair together: separately, the x was
-   left alone on a line with its filter's name on the next */
+/* one unit, so a narrow screen never leaves the x on a line of its own */
 .slot-head {
     display: inline-flex;
     align-items: baseline;
@@ -1076,8 +957,6 @@ a.card-name { color: var(--link); }
     color: var(--muted);
 }
 
-/* LEADS the row: at the right hand end it sat a variable distance away depending
-   on the widget's width, so the four never lined up */
 .slot-off {
     background: none;
     border: 0;
@@ -1093,7 +972,6 @@ a.card-name { color: var(--link); }
 
 .slot-off:hover { color: #8f2a21; }
 
-/* outlined rather than filled: filled reads as already on */
 .adv-add {
     margin: 2px 0 0;
     display: flex;
@@ -1123,12 +1001,8 @@ a.card-name { color: var(--link); }
 
 .slot-on[hidden] { display: none; }
 
-/* nothing left to offer, so the row that offers it goes too */
 .adv-add[hidden] { display: none; }
 
-/* rounder than the site's 2px corners, because these are switches rather than
-   fields. the CHECKBOXES stay square: a circle reads as a radio button, and
-   these are not one-of-a-set choices */
 .adv-panel input[type="number"],
 .adv-panel select {
     border-radius: 14px;
@@ -1137,8 +1011,6 @@ a.card-name { color: var(--link); }
 
 .adv-panel select { padding-right: 26px; }
 
-/* the same on/off language as the colour symbols above: all eight states
-   readable with nothing to open */
 .filter-types {
     display: flex;
     flex-wrap: wrap;
@@ -1188,7 +1060,7 @@ a.card-name { color: var(--link); }
     font-size: 16px;
 }
 
-/* WCAG 2.5.8: targets at least 24 css px high */
+/* WCAG 2.5.8: targets at least 24 by 24 css px */
 .adv-help a,
 .precon-back a,
 .precon-name a,
@@ -1198,8 +1070,6 @@ a.card-name { color: var(--link); }
     display: inline-block;
     line-height: 24px;
 }
-
-/* ---- the /guide page: plain sections plus one annotated demo card ---- */
 
 .guide {
     max-width: 720px;
@@ -1217,8 +1087,6 @@ a.card-name { color: var(--link); }
     font-size: 15px;
 }
 
-/* the WRAP is what keeps phones from scrolling sideways: the legend drops under
-   the card instead of holding the row wider than the screen */
 .guide-demo {
     display: flex;
     flex-wrap: wrap;
@@ -1227,7 +1095,6 @@ a.card-name { color: var(--link); }
     margin: 12px 0;
 }
 
-/* a singular card, so 300px like the others */
 .guide-demo .result {
     width: 300px;
     flex-shrink: 0;
@@ -1238,7 +1105,6 @@ a.card-name { color: var(--link); }
     pointer-events: none;
 }
 
-/* pinned visible here, so the legend has something to point at */
 .guide-demo .card-overlay.guide-static-overlay {
     opacity: 1;
     align-items: center;
@@ -1246,7 +1112,6 @@ a.card-name { color: var(--link); }
 
 .guide-demo .guide-static-overlay button { cursor: default; }
 
-/* outlined at rest, filled on hover, so it reads as a button either way */
 .guide-info {
     display: inline-flex;
     align-items: center;
@@ -1273,7 +1138,6 @@ a.card-name { color: var(--link); }
     color: #fff;
 }
 
-/* the same mark inline in the sentence above. not a button, just the shape */
 .guide-info-demo {
     display: inline-flex;
     align-items: center;
@@ -1289,8 +1153,6 @@ a.card-name { color: var(--link); }
     font-size: 14px;
 }
 
-/* the two over the art, inboard of the controls they explain so neither covers
-   the other */
 .guide-info-flag {
     position: absolute;
     bottom: 4%;
@@ -1305,7 +1167,6 @@ a.card-name { color: var(--link); }
     z-index: 2;
 }
 
-/* ::backdrop dims the page, so the dialog is clearly the thing in front */
 .guide-modal {
     max-width: 460px;
     padding: 20px 24px;
@@ -1339,12 +1200,9 @@ a.card-name { color: var(--link); }
 
 .guide-modal button:hover { background: var(--gold-hover); }
 
-/* no colour or diamond of its own: the tags under the card already say the match
-   came from the concepts side, in words */
 .percent.concept { cursor: help; }
 
-/* 12.5px is the FLOOR for everything under a card. 12 was the technical limit,
-   and reading it on a phone made the case for not sitting on it */
+/* 12.5px is the smallest that reads well on a phone */
 .concept-tags {
     color: var(--link);
     font-size: 14px;
@@ -1353,7 +1211,7 @@ a.card-name { color: var(--link); }
     cursor: help;
 }
 
-/* built by card-frames.js. pre-line keeps the breaks in the "+n more" pair list */
+/* pre-line keeps the line breaks in the "+n more" list */
 .tap-tip {
     background: var(--bar);
     color: #ffffff;
@@ -1366,7 +1224,6 @@ a.card-name { color: var(--link); }
     white-space: pre-line;
 }
 
-/* muted and NOT gold: gold is the match-percent colour */
 .more-lines {
     color: var(--muted);
     font-size: 14px;
@@ -1396,7 +1253,6 @@ a.card-name { color: var(--link); }
 #load-more:hover,
 #swap-options-more:hover { background: var(--gold-hover); }
 
-/* spans the full row, so it reads as a section break */
 .weak-divider {
     grid-column: 1 / -1;
     text-align: center;
@@ -1423,29 +1279,21 @@ body > footer {
 
 body > footer a { color: var(--link); }
 
-/* flex rather than a margin on the anchors, so the gap belongs to the row and
-   neither link carries a stray edge if the other ever goes */
 .footer-links {
     display: flex;
     justify-content: center;
     gap: 20px;
 }
 
-/* ---- the /precons leaderboard. borrows .guide's column width. the board is a
-   plain <ol>, so the rank IS the list marker and it reads with no css ---- */
-
 .precons {
-    /* wider than .guide's 720px, the rows carry three columns of content */
     max-width: 860px;
 }
 
-/* the hub the nav points at, routing into the lens's views */
 .deck-hub-promise {
     color: var(--muted);
     font-size: 16px;
 }
 
-/* no javascript: paste, submit, read, leave */
 .deck-paste label {
     display: block;
     font-size: 15px;
@@ -1494,11 +1342,6 @@ body > footer a { color: var(--link); }
 
 .deck-hub-lede { font-size: 16px; }
 
-/* ---- comparison mode: the deck against the board, one metric at a time ---- */
-
-/* the same pills /precons draws as links, so picking a measurement looks the
-   same on both. a sticky arrow pager was here until 2026-08-02, see
-   web/history.md. submit and plain buttons, drawn identically to the links */
 .deck-sorts button.precon-era,
 .deck-ends button.precon-era {
     font: inherit;
@@ -1506,8 +1349,6 @@ body > footer a { color: var(--link); }
     cursor: pointer;
 }
 
-/* the four control rows read as one block, tighter between themselves than the
-   gap that separates them from the reading below */
 .deck-sorts { margin: 16px 0 0; }
 .deck-ends { margin: 8px 0 0; }
 
@@ -1523,7 +1364,6 @@ body > footer a { color: var(--link); }
     color: var(--muted);
 }
 
-/* the deck's own row is the only one carrying any weight */
 .deck-neighbours {
     list-style: none;
     margin: 12px 0 8px;
@@ -1563,8 +1403,6 @@ body > footer a { color: var(--link); }
 
 .deck-neighbour.is-you .deck-neighbour-figure { color: var(--text); }
 
-/* smaller than the number the board sorts on: it is the memorable version, not
-   the one the ranking is built from */
 .precon-subfigure {
     font-size: 13px;
     color: var(--muted);
@@ -1572,7 +1410,6 @@ body > footer a { color: var(--link); }
     cursor: help;
 }
 
-/* one column on a narrow screen, where "to the right" stops meaning anything */
 .deck-hub-cols {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 210px;
@@ -1609,8 +1446,6 @@ body > footer a { color: var(--link); }
     color: var(--text);
 }
 
-/* the two inputs are EQUALS: this was a ghost next to a solid "Read this deck",
-   which said one of them was the real one */
 .deck-import button {
     font: inherit;
     font-weight: 600;
@@ -1627,7 +1462,6 @@ body > footer a { color: var(--link); }
 
 .deck-import .deck-hub-note { display: block; margin-top: 6px; }
 
-/* alternatives and not a sequence, or they read as step one and step two */
 .deck-or {
     display: flex;
     align-items: center;
@@ -1649,7 +1483,6 @@ body > footer a { color: var(--link); }
     color: var(--muted);
 }
 
-/* a shortcut for someone coming back, not the point of the page */
 .deck-recent {
     border-left: 1px solid var(--line);
     padding-left: 18px;
@@ -1675,8 +1508,6 @@ body > footer a { color: var(--link); }
     padding: 0;
 }
 
-/* a grid rather than nested flex, so the tools pin to the right of the whole row
-   while the two lines on the left stay stacked */
 .deck-recent-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1693,7 +1524,6 @@ body > footer a { color: var(--link); }
 
 .deck-recent-row .deck-recent-tools { grid-column: 2; grid-row: 1 / span 2; }
 
-/* a box the size of the name, saving on every letter, so it needs no button */
 .deck-recent-name {
     width: 100%;
     min-width: 0;
@@ -1707,11 +1537,8 @@ body > footer a { color: var(--link); }
     color: var(--text);
 }
 
-/* folded: ten decks listing thirty swaps each bury what the panel is for */
 .deck-recent-changes { min-width: 0; }
 
-/* the triangle is left EXACTLY as the browser draws it: it is the only thing on
-   the row saying there is more underneath */
 .deck-recent-changes > summary { cursor: pointer; }
 
 .deck-recent-swaps {
@@ -1721,8 +1548,6 @@ body > footer a { color: var(--link); }
     border-left: 1px solid var(--line);
 }
 
-/* one size smaller than /deck/view's: this is a list of thirty, that is a list
-   of the ones you just made */
 .deck-recent-swap {
     display: flex;
     align-items: baseline;
@@ -1759,37 +1584,24 @@ body > footer a { color: var(--link); }
     text-decoration: underline;
 }
 
-/* STACKED ROWS separated by rules, not a grid of bordered cards: three cards side
-   by side squeezed every description into a 260px column */
 .deck-modes-pick {
     margin: 4px 0 8px;
     border-top: 1px solid var(--line);
 }
 
-/* the same rows at the FOOT of a page: they follow a full reading, so without a
-   gap they read as one more row of whatever was there */
 .deck-modes-after { margin-top: 30px; }
 
-/* the ROW is the form, not the button inside it: with the button as the form,
-   the swap axis picker can only sit outside it. a select cannot go inside a
-   submit button either, opening it would submit */
 .deck-mode {
     display: flex;
     flex-direction: column;
     border-bottom: 1px solid var(--line);
-    /* bleeds past the reading column, so a hovered row is a band across the page
-       rather than a box that just appeared */
     padding: 15px 12px;
     margin: 0 -12px;
 }
 
 .deck-mode:hover { background: var(--wash); }
 
-/* the mark gets a COLUMN rather than sitting inside the title, so the title and
-   the sentence under it start at the same place.
-   a FIXED width and not auto, so it is held open on the one row with no mark
-   (the precon page's way into the lens): auto collapses it there and leaves that
-   row's title starting 38px left of the one under it */
+/* a fixed width, because auto collapses on the row that has no mark */
 .deck-mode button {
     display: grid;
     grid-template-columns: 24px 1fr auto;
@@ -1829,10 +1641,6 @@ body > footer a { color: var(--link); }
 
 .deck-mode:hover .deck-mode-go { text-decoration: underline; }
 
-/* spans both rows rather than riding row one, so it is centred on the whole row
-   and reads as the row's mark and not a bullet on the title.
-   an <i> and not an <img>, like the shaker: the title already says View it, so a
-   screen reader announcing "image" adds nothing */
 .mode-mark {
     grid-column: 1;
     grid-row: 1 / span 2;
@@ -1846,21 +1654,17 @@ body > footer a { color: var(--link); }
 
 .deck-mode:hover .mode-mark { color: var(--link); }
 
-/* which drawing, off the destination */
 .mode-view { --mark: var(--lens); }
 
 .mode-compare { --mark: var(--split); }
 
 .mode-change { --mark: var(--exchange); }
 
-/* under a phone width the go line has nowhere to sit beside the text */
 @media (max-width: 560px) {
     .deck-mode button {
         grid-template-columns: 24px 1fr;
     }
 
-    /* the mark keeps its own column at every width, so the row never loses its
-       left edge */
     .deck-mode-go {
         grid-column: 2;
         grid-row: auto;
@@ -1878,8 +1682,6 @@ body > footer a { color: var(--link); }
     font-size: 16px;
 }
 
-/* information and NOT an error: a decklist carrying a token or a sticker is
-   normal, and the reading is still good */
 .deck-missing {
     background: var(--wash);
     border: 1px solid var(--line);
@@ -1891,8 +1693,6 @@ body > footer a { color: var(--link); }
     word-break: break-word;
 }
 
-/* ink until hovered: 178 purple headings turn the board into a wall of link colour
-   and bury the scores */
 .precon-name a {
     color: inherit;
     text-decoration: none;
@@ -1903,8 +1703,6 @@ body > footer a { color: var(--link); }
     text-decoration: underline;
 }
 
-/* ---- one deck through the lens. same page a pasted list will get ---- */
-
 .deck-detail-sub {
     color: var(--muted);
     font-size: 16px;
@@ -1913,7 +1711,6 @@ body > footer a { color: var(--link); }
 
 .deck-detail-sub a { color: var(--link); }
 
-/* the rank is the headline and the score the receipt */
 .deck-standing {
     display: flex;
     align-items: center;
@@ -1962,8 +1759,6 @@ body > footer a { color: var(--link); }
     list-style: none;
     margin: 0 0 8px;
     padding: 0;
-    /* two columns where there is room: twelve names in one is a lot of scroll
-       for what is meant to be a glance */
     columns: 2;
     column-gap: 24px;
 }
@@ -1995,8 +1790,6 @@ body > footer a { color: var(--link); }
     margin-top: 18px;
 }
 
-/* a rule above it, being the one thing down here not about the deck. no
-   background, no box, no button: the ask stays a sentence */
 .deck-support {
     border-top: 1px solid var(--line);
     padding-top: 12px;
@@ -2009,7 +1802,6 @@ body > footer a { color: var(--link); }
     .deck-cards { columns: 1; }
 }
 
-/* outlined rather than filled: a big solid button reads as a checkout */
 .support-cta { margin: 14px 0 18px; }
 
 .support-link {
@@ -2027,8 +1819,6 @@ body > footer a { color: var(--link); }
     color: var(--panel);
 }
 
-/* ---- the swap tool. mostly empty on purpose: one decision at a time ---- */
-
 .swap-out {
     display: flex;
     align-items: baseline;
@@ -2037,23 +1827,14 @@ body > footer a { color: var(--link); }
     margin: 18px 0 6px;
 }
 
-/* 300px, the singular-card size, same as /search's searched card and /unique's
-   dealt one. it was 200, under the width the four figures need, so this was the
-   one card on the page whose row wrapped while the twelve below it did not */
-/* the CAP is on the bare card and NOT the box: the box holds the full
-   searched-card panel, and capping it at 300 squashed that column into a ribbon.
-   the bare card stands in until the first answer lands with the panel */
 .swap-out-card {
     margin-bottom: 6px;
 }
 
 .swap-out-card > .result { max-width: 300px; }
 
-/* the panel's own top padding is for a page that opens with it. here the "OUT"
-   label has already done that spacing */
 .swap-out-card .searched-card { padding-top: 0; }
 
-/* "Out" carries the whole frame for the page */
 .swap-label {
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -2063,13 +1844,8 @@ body > footer a { color: var(--link); }
 
 .swap-grid { margin-bottom: 14px; }
 
-/* quiet: a footnote to the session rather than a failure report */
 .swap-nothing { margin-top: 22px; }
 
-/* a separate control rather than the whole card, whose picture is already a link:
-   two targets in one place is how a click goes wrong.
-   the LOUDEST button on the page, being the only one that changes the deck. it
-   was a ghost under a filled "Keep it, next card" */
 .swap-take {
     display: block;
     width: 100%;
@@ -2094,7 +1870,6 @@ body > footer a { color: var(--link); }
     margin: 14px 0 4px;
 }
 
-/* keeping the card is a real answer, so it is a plain button */
 .swap-actions button {
     padding: 7px 14px;
     border: 1px solid var(--line-strong);
@@ -2110,8 +1885,6 @@ body > footer a { color: var(--link); }
 
 .swap-again { color: var(--link); font-size: 16px; }
 
-/* not in the partial /deck/view shares: this only makes sense at the end of a
-   session */
 .swap-again-line { margin: 14px 0 0; }
 
 .swap-made {
@@ -2129,7 +1902,6 @@ body > footer a { color: var(--link); }
     font-size: 16px;
 }
 
-/* the one leaving stays struck through and quiet */
 .swap-made-out, .swap-made-in { text-decoration: none; }
 
 .swap-made-out {
@@ -2145,9 +1917,7 @@ body > footer a { color: var(--link); }
 
 .swap-made-arrow { color: var(--muted); }
 
-/* CAPPED: these grow to their content, and a hundred card list made a textarea
-   taller than the screen. 10 rows of 1.5 line height plus the padding and border,
-   which border-box counts inside the height */
+/* 10 rows at 1.5, plus the padding and border that border-box counts inside */
 .swap-output {
     width: 100%;
     font-family: var(--mono);
@@ -2170,10 +1940,8 @@ body > footer a { color: var(--link); }
     color: var(--link);
 }
 
-/* the box-and-arrow, like every other target=_blank */
 .precon-source { white-space: nowrap; }
 
-/* collapsed: open by default it pushed the board below the fold on a laptop */
 .precon-method {
     background: var(--wash);
     border: 1px solid var(--line);
@@ -2194,8 +1962,6 @@ body > footer a { color: var(--link); }
 .precon-eras {
     display: flex;
     flex-wrap: wrap;
-    /* without this the text label stretches to the row's full height, next to
-       pill buttons that have their own padding, and sits at the top of it */
     align-items: center;
     gap: 8px;
     margin: 18px 0 10px;
@@ -2295,8 +2061,6 @@ body > footer a { color: var(--link); }
     font-weight: 600;
 }
 
-/* fills relative to the decks CURRENTLY listed, not the whole board, so an era
-   cut still reads as a ranking instead of four bars the same length */
 .precon-bar {
     height: 5px;
     background: var(--line);
@@ -2312,15 +2076,11 @@ body > footer a { color: var(--link); }
     border-radius: 999px;
 }
 
-/* a colour per MEASURE and not per page, so a glance at the bars says which of
-   the five rankings is on screen. salt runs gold, as it does on the deck pages */
 .precon-bar-salt span { background: var(--score); }
 .precon-bar-price span { background: #4b7f5c; }
 .precon-bar-played span { background: #7a6ba8; }
 .precon-bar-age span { background: #a8724b; }
 
-/* on a phone the score column stops being a column and sits under the name,
-   because 120px of bar plus three card names in 360px is unreadable */
 @media (max-width: 560px) {
     .precon-row {
         flex-wrap: wrap;
@@ -2338,11 +2098,8 @@ body > footer a { color: var(--link); }
     .precon-bar { max-width: 200px; }
 }
 
-/* ---- the home page ---- */
-
 body.home { background: var(--bar); }
 
-/* the first screen, less the top bar and a strip that shows there is more below */
 .home-top { min-height: calc(100svh - 120px); }
 
 @media (min-width: 960px) {
@@ -2373,7 +2130,6 @@ body.home { background: var(--bar); }
     padding-top: 12px;
 }
 
-/* the suggestions hang off the field and not the row, which wraps on a phone */
 .home-field {
     flex: 1 1 240px;
     min-width: 0;
@@ -2408,7 +2164,6 @@ body.home { background: var(--bar); }
     background: var(--bar);
 }
 
-/* the bars run off the right edge of the page */
 .split > .home-start { padding: 32px 0 32px var(--gutter); }
 
 .home-start h2 {
@@ -2430,8 +2185,6 @@ body.home { background: var(--bar); }
 
 .home-bars li { flex: 1 0 auto; display: flex; }
 
-/* the link stays put and only its face slides, so the strip left behind still
-   counts as the link. the clip stops the slide widening the page */
 .home-bars a {
     flex: 1;
     min-width: 0;
@@ -2443,7 +2196,6 @@ body.home { background: var(--bar); }
     background: var(--bar-muted);
 }
 
-/* the right padding covers the slide, so a long name wraps and is never cut off */
 .bar-face {
     flex: 1;
     min-width: 0;
@@ -2477,7 +2229,6 @@ body.home { background: var(--bar); }
 
 .home-bars img { flex: none; }
 
-/* the page's second half: the most unique cards, drawn big */
 .home-unique { padding: 72px var(--gutter) 80px; }
 
 .home-unique-head {
@@ -2541,9 +2292,6 @@ body.home { background: var(--bar); }
     font: 600 17px/1.4 var(--mono);
 }
 
-/* ---- the /unique page ---- */
-
-/* the first screen, less the top bar and the filters under it */
 .unique-top { min-height: calc(100svh - 160px); }
 
 .unique-intro {
@@ -2561,7 +2309,6 @@ body.home { background: var(--bar); }
 
 .unique-intro p { margin: 0; max-width: 36em; font-size: clamp(18px, .95vw, 26px); }
 
-/* the one dealt card, beside the button that deals it */
 .unique-table {
     display: flex;
     align-items: center;
@@ -2576,8 +2323,6 @@ body.home { background: var(--bar); }
     margin: 0 auto;
 }
 
-/* as tall as the panel allows, up to the 672px the picture is drawn at. the
-   words go beside it, since under it they would take the height it needs */
 @media (min-width: 960px) {
     .unique-top { grid-template-columns: 2fr 3fr; }
 
@@ -2604,8 +2349,6 @@ body.home { background: var(--bar); }
     font-size: 16px;
 }
 
-/* a line of its own: "more original than 99.6% of Magic cards" does not fit
-   beside a name at 300px */
 .unique-standing {
     margin-top: 2px;
     font-size: 16px;
@@ -2613,7 +2356,6 @@ body.home { background: var(--bar); }
     cursor: help;
 }
 
-/* beside or above the card, so it never moves when a new one loads */
 .unique-controls {
     display: flex;
     gap: 10px;
@@ -2634,7 +2376,6 @@ body.home { background: var(--bar); }
 
 #unique-again:hover { background: var(--gold-hover); }
 
-/* the trail arrows */
 #unique-back, #unique-fwd {
     background: var(--panel);
     color: var(--muted);
@@ -2649,8 +2390,7 @@ body.home { background: var(--bar); }
 
 #unique-back:disabled, #unique-fwd:disabled { opacity: 0.45; cursor: default; }
 
-/* the wrapper flips to landscape and the image rotates into it: the width is the
-   card's own 488/680 ratio, so after the 90 degree turn it fills the box exactly */
+/* the card's own 488/680, so the image fills the box once it is turned */
 .card-frame.sideways {
     aspect-ratio: 680 / 488;
     overflow: hidden;
@@ -2662,18 +2402,14 @@ body.home { background: var(--bar); }
     transform-origin: top left;
 }
 
-/* kamigawa flip cards read upside down in their bottom half, so this is a 180 */
 .card-frame.flipped img { transform: rotate(180deg); }
 
-/* the grid's zoom-on-hover is a transform too, and would overwrite the rotation */
+/* the zoom on hover is a transform too, and would undo the rotation */
 .card-frame.sideways img:hover { transform: rotate(90deg) translateY(-100%); }
 
 .card-frame.flipped img:hover { transform: rotate(180deg); }
 
-/* absolutely positioned, so no layout has to know whether a card has buttons.
-   the ASPECT RATIO (scryfall's 488x680) gives the frame its height before a
-   single image byte arrives, so the grid does not jump while pictures load. the
-   sideways class swaps in the landscape ratio and wins on specificity */
+/* scryfall's 488x680, so the grid does not jump while pictures load */
 .card-frame {
     position: relative;
     aspect-ratio: 488 / 680;
@@ -2689,8 +2425,7 @@ body.home { background: var(--bar); }
     gap: 6px;
     opacity: 0;
     transition: opacity 0.15s;
-    /* NEVER clickable itself: invisible it would steal clicks from the card link,
-       and visible the strip spans the frame and covers the report ? */
+    /* an invisible overlay would take clicks meant for the card link */
     pointer-events: none;
 }
 
@@ -2701,7 +2436,6 @@ body.home { background: var(--bar); }
 .card-frame:hover .card-overlay button,
 .card-overlay:focus-within button { pointer-events: auto; }
 
-/* no hover on touch screens */
 @media (hover: none) {
     .card-overlay { opacity: 1; }
     .card-overlay button { pointer-events: auto; }
@@ -2720,7 +2454,6 @@ body.home { background: var(--bar); }
 
 .card-overlay button:hover { background: #1c1826; }
 
-/* well below the repeat button, so a misclick cannot nuke the seen list */
 .unique-reset-wrap {
     text-align: center;
     margin-top: 40px;
@@ -2738,9 +2471,6 @@ body.home { background: var(--bar); }
 
 #unique-reset:hover { border-color: var(--text); color: var(--text); }
 
-/* ---- the feedback loop: report flags, the report bar, /admin ---- */
-
-/* the results heading, with the "expected a card that isn't here?" link */
 .results-head {
     display: flex;
     flex-wrap: wrap;
@@ -2757,9 +2487,7 @@ body.home { background: var(--bar); }
     color: var(--link);
 }
 
-/* invisible until hover, so the grid does not read as a wall of complaints.
-   pointer-events flips WITH the opacity, or the invisible button steals clicks
-   from the card link */
+/* pointer-events follow the opacity, or an invisible button takes clicks meant for the card link */
 .report-flag {
     position: absolute;
     bottom: 4%;
@@ -2786,7 +2514,6 @@ body.home { background: var(--bar); }
 
 .report-flag:hover { background: #c23c2e; }
 
-/* no hover on touch screens, so the flag stays faintly visible there */
 @media (hover: none) {
     .report-flag {
         opacity: 1;
@@ -2794,7 +2521,6 @@ body.home { background: var(--bar); }
     }
 }
 
-/* the card a misplaced report is about */
 .result.flagged {
     outline: 2px solid #c23c2e;
     outline-offset: 4px;
@@ -2826,9 +2552,7 @@ body.home { background: var(--bar); }
     min-width: 220px;
 }
 
-/* display: flex above overrides the hidden attribute's display: none (author
-   rules beat the browser's [hidden]), so misplaced reports still showed the
-   card-name box. this puts hidden back in charge */
+/* display: flex above beats the browser's own [hidden] rule */
 .report-pick[hidden] { display: none; }
 
 .report-pick input {
@@ -2892,7 +2616,6 @@ body.home { background: var(--bar); }
 
 #report-msg.bad { background: #fbf1ec; border: 1px solid #e0c3b4; }
 
-/* the /admin review page */
 .fb-row {
     background: var(--panel);
     border: 1px solid var(--line);
@@ -2908,7 +2631,6 @@ body.home { background: var(--bar); }
     font-size: 14px;
 }
 
-/* the usage table at the top of /admin: daily visitors, nothing fancy */
 .fb-usage {
     border-collapse: collapse;
     font-size: 16px;
@@ -2934,18 +2656,14 @@ body.home { background: var(--bar); }
     letter-spacing: 0.04em;
 }
 
-/* every cell but the date, so six columns of counts line up under each other */
 .fb-usage td + td {
     font-variant-numeric: tabular-nums;
 }
 
-/* .fb-quiet is the report dialog's cancel BUTTON, background and border and
-   all, so a table cell cannot borrow it for muted text */
 .fb-usage .fb-none {
     color: var(--muted);
 }
 
-/* what each column of the table above counts */
 .fb-legend {
     color: var(--muted);
     font-size: 15px;
@@ -3028,21 +2746,16 @@ body.home { background: var(--bar); }
     line-height: 1.5;
 }
 
-/* the link row collapses into the Menu rather than wrapping. the search bar
-   stays on the top row, since logo, name and Menu leave it real room */
 @media (max-width: 1020px) {
     .header-links { display: none; }
     .nav-menu { display: block; margin-left: auto; }
 }
 
-/* only when the top row truly runs out does the search take its own full
-   width row under the name and the menu */
 @media (max-width: 560px) {
     .header-inner { flex-wrap: wrap; gap: 6px 20px; }
     .header-inner .search-form { order: 3; flex-basis: 100%; }
 }
 
-/* no room to hang a dropdown, so the panel goes back into flow at full width */
 @media (max-width: 700px) {
     .adv-filters { position: static; flex-basis: 100%; }
 
@@ -3054,8 +2767,6 @@ body.home { background: var(--bar); }
         box-shadow: none;
     }
 
-    /* the head takes the line and the widget wraps under, but the x and the name
-       stay together, which is why they share a wrapper */
     .slot-head { flex-basis: 100%; min-width: 0; }
 }
 
@@ -3063,12 +2774,10 @@ body.home { background: var(--bar); }
     .searched-card { flex-direction: column; }
     .searched-side { flex-basis: auto; }
 
-    /* two 72px boxes plus their labels overflow a 320px screen */
     .filter-bar input[type="number"] { width: 64px; }
 
     .filter-prices { flex-wrap: wrap; }
 
-    /* the desktop auto margin crowds the edge on a phone */
     .filter-actions {
         margin-left: 0;
         width: 100%;
@@ -3078,11 +2787,6 @@ body.home { background: var(--bar); }
     .match-line { font-size: 16px; }
 }
 
-/* ---- the standing list under the unique dealer ----
-   not reusing .deck-card: those rows are a two column glance at twelve names,
-   this is a hundred names each carrying the line that earned it the place */
-
-/* the same fold as the precon board's method note */
 .unique-board-fold {
     max-width: 1720px;
     margin: 40px auto 0;
@@ -3124,8 +2828,6 @@ body.home { background: var(--bar); }
     border-bottom: 1px solid var(--line);
 }
 
-/* tabular figures and a fixed width, so the names all start at the same place
-   from 1 to 100 */
 .unique-rank {
     flex: none;
     width: 2.2em;
@@ -3135,7 +2837,6 @@ body.home { background: var(--bar); }
     color: var(--muted);
 }
 
-/* centred rather than on the row's baseline, which an image has none of */
 .unique-thumb {
     flex: none;
     width: 42px;
@@ -3167,10 +2868,6 @@ body.home { background: var(--bar); }
     .unique-board-fold { margin-top: 28px; }
 }
 
-/* ---- the standings, shared by a precon's page and a pasted deck's ---- */
-
-/* hidden in the markup and unhidden by its script, so a page with no javascript
-   keeps all five stacked and readable */
 .deck-board-link {
     margin: 0 0 10px;
 }
@@ -3179,8 +2876,6 @@ body.home { background: var(--bar); }
     color: var(--link);
 }
 
-/* a summary rather than a button: it works with no script, and the browser does
-   not download the pictures while it is shut */
 .deck-card-open {
     margin: 4px 0 10px;
 }
@@ -3193,26 +2888,14 @@ body.home { background: var(--bar); }
 
 .deck-card-open summary::marker { color: var(--muted); }
 
-/* on the SUMMARY and not on the thing inside: on .deck-card-grid, a fold holding
-   anything else opened with its contents jammed against the summary. here every
-   fold gets the gap by construction.
-   [open] because a shut fold is just the summary, and the gap would be between
-   two unrelated things */
 .deck-card-open[open] > summary { margin-bottom: 12px; }
 
-/* one character: the pairs are listed in full under "what changed" */
 .deck-card-swapped {
     margin-left: 2px;
     font-weight: 700;
     color: var(--link);
     cursor: help;
 }
-
-/* breaks OUT of the 860px reading column via the same --grid-width up with
-   .card-grid. its own copy of the arithmetic left it pinned at 968 while a
-   search went to 1220 and drew a fourth card the deck pages could not */
-
-/* ---- the missing lines, and fixing one where it stands ---- */
 
 .deck-missing-list {
     list-style: none;
@@ -3228,7 +2911,6 @@ body.home { background: var(--bar); }
     padding: 4px 0;
 }
 
-/* the line EXACTLY as the export wrote it, so it can be found in the paste */
 .deck-missing-raw {
     font-family: var(--mono);
     color: var(--text);
@@ -3252,7 +2934,6 @@ body.home { background: var(--bar); }
 
 .deck-missing-try:hover { background: var(--panel); }
 
-/* borrows the search bar's dropdown, so it has to be what that positions against */
 .deck-missing-fix {
     position: relative;
     display: inline-block;
@@ -3288,10 +2969,6 @@ body.home { background: var(--bar); }
 
 .deck-missing-again button:hover { background: var(--gold-hover); }
 
-/* ---- who leads the deck ---- */
-
-/* asked AFTER the list: until it is read there is nothing to offer as an answer.
-   a rule above it and not a box around it, which read as a warning */
 .deck-lead {
     margin: 22px 0 0;
     padding: 18px 0 4px;
@@ -3306,7 +2983,6 @@ body.home { background: var(--bar); }
     margin-bottom: 6px;
 }
 
-/* position: relative is what the hits anchor to */
 .deck-lead-search {
     display: flex;
     gap: 8px;
@@ -3326,7 +3002,6 @@ body.home { background: var(--bar); }
     color: var(--text);
 }
 
-/* the rows carry the same .suggestion class, so one set of rules spaces both */
 .deck-lead-hits {
     display: none;
     position: absolute;
@@ -3345,7 +3020,6 @@ body.home { background: var(--bar); }
     z-index: 10;
 }
 
-/* the optional name, under the commander and clearly second */
 .deck-lead-second {
     margin-top: 12px;
     font-size: 15px;
@@ -3368,9 +3042,6 @@ body.home { background: var(--bar); }
 
 .deck-lead .deck-hub-note { display: block; margin-top: 8px; }
 
-/* ---- going back without losing the deck ---- */
-
-/* a form and not a link, because the list and its name travel with the click */
 .deck-back {
     display: flex;
     align-items: baseline;
@@ -3388,8 +3059,6 @@ body.home { background: var(--bar); }
 }
 
 .deck-back button:hover { text-decoration: underline; }
-
-/* ---- the other nine rankings, spelled out under the board ---- */
 
 .precon-also {
     margin-top: 34px;
@@ -3417,22 +3086,18 @@ body.home { background: var(--bar); }
     font-size: 16px;
 }
 
-/* ten readings will not hold one line */
 .precon-sorts { row-gap: 6px; }
 
 @media (max-width: 560px) {
     .precon-also ul { columns: 1; }
 }
 
-/* shorter box: a handful of lines rather than a hundred */
 .swap-output-short { min-height: 0; max-height: calc(9em + 22px); }
 
-/* open rather than folded, so the spacing the summary gave comes from here */
 .deck-list-box { margin: 22px 0; }
 
 .deck-list-box h2 { margin-bottom: 4px; }
 
-/* quiet: it qualifies a placing rather than shouting about the deck */
 .precon-new {
     display: inline-block;
     margin-left: 6px;
@@ -3451,13 +3116,8 @@ body.home { background: var(--bar); }
 
 .precon-count-new .precon-new { cursor: default; margin-right: 4px; }
 
-/* drawn like the sort and era rows, being the same kind of control */
 .precon-cur { margin-bottom: 10px; }
 
-/* submit buttons, because a pasted list has no url to flip. drawn identically to
-   the link version, or one control looks like two things on two pages.
-   .deck-cut is the era row on /deck/read, which is submit buttons for the same
-   reason */
 .precon-cur button.precon-era,
 .deck-cut button.precon-era {
     font: inherit;
@@ -3465,13 +3125,10 @@ body.home { background: var(--bar); }
     cursor: pointer;
 }
 
-/* the page level controls sit together under the pager, so the gap between them
-   is smaller than the one that separates them from the reading below */
 .deck-cut { margin: 10px 0 0; }
 
 .deck-detail .deck-money .precon-cur { margin: 6px 0 4px; }
 
-/* folded: the same three sentences every time a panel comes round */
 .deck-standing-what {
     margin-top: 8px;
     font-size: 14px;
@@ -3493,7 +3150,6 @@ body.home { background: var(--bar); }
 
 .deck-standing-what strong { color: var(--score); }
 
-/* the four sentences that used to ride every card tile as a title attribute */
 .card-legend {
     margin-top: 18px;
     font-size: 14px;
@@ -3520,7 +3176,6 @@ body.home { background: var(--bar); }
 
 .card-legend dd { margin: 2px 0 10px; }
 
-/* the count says what is left, so the button is never a mystery box */
 .deck-card-more {
     display: flex;
     align-items: center;
@@ -3543,14 +3198,10 @@ body.home { background: var(--bar); }
 
 .deck-card-more-left { font-size: 14px; color: var(--muted); }
 
-/* display:none rather than the hidden attribute, so a grid cell really leaves
-   the layout */
 .deck-card-grid .result.is-over { display: none; }
 
-/* above the suggestions: walking the queue means pressing it repeatedly */
 .swap-actions-top { margin: 0 0 10px; }
 
-/* offered at the end of a batch rather than the session simply stopping */
 .swap-more {
     flex-direction: column;
     align-items: flex-start;
@@ -3558,9 +3209,7 @@ body.home { background: var(--bar); }
     margin-bottom: 20px;
 }
 
-/* QUALIFIED to beat ".swap-actions button", which is class+element and outranks a
-   bare class whichever is written later. it set a near-white background under
-   this button's white text, so the label only appeared on hover */
+/* .swap-actions is here to outrank ".swap-actions button", which would hide the white label */
 .swap-actions .swap-keep-going {
     background: var(--gold);
     border: none;
@@ -3574,19 +3223,15 @@ body.home { background: var(--bar); }
 
 .swap-actions .swap-keep-going:hover { background: var(--gold-hover); }
 
-/* the row labels on the board's four rows of controls */
 .precon-sorts .precon-depth-label { margin-right: 2px; }
 
-/* the reorder is done in the DOM and not with css order, because the names list
-   is a multi-column layout and order does nothing inside one. see standing.js */
+/* standing.js moves the rows, because css order does nothing in a multi-column list */
 .deck-cards .deck-card.is-over,
 .deck-card-grid .result.is-over { display: none; }
 
-/* the swap review folds the same way and off the same count, see changes.js */
 .swap-made .swap-made-row.is-over,
 .swap-pairs .swap-pair.is-over { display: none; }
 
-/* quiet until the row is hovered: the row's job is to open the deck */
 .deck-recent-tools {
     display: flex;
     gap: 2px;
@@ -3597,7 +3242,6 @@ body.home { background: var(--bar); }
 .deck-recent-row:hover .deck-recent-tools,
 .deck-recent-tools:focus-within { opacity: 1; }
 
-/* never hidden on touch, where there is no hover to reveal them with */
 @media (hover: none) {
     .deck-recent-tools { opacity: 1; }
 }
@@ -3618,9 +3262,6 @@ body.home { background: var(--bar); }
 
 .deck-recent-drop:hover { color: #a32a20; }
 
-/* ---- a swap, drawn as the pair it is ---- */
-
-/* it wraps to a stack on a narrow screen, which is why each side has a label */
 .swap-pairs {
     display: flex;
     flex-direction: column;
@@ -3635,30 +3276,16 @@ body.home { background: var(--bar); }
     gap: 14px;
     padding-bottom: 18px;
     border-bottom: 1px solid var(--line);
-    /* held once, because the label has to be the same width to sit over it */
     --pair-card: 240px;
 }
 
 .swap-pair-side { min-width: 0; }
 
-/* a card in a pair is the SAME SIZE as one in the results grid: unconstrained,
-   each side took half the fold's width and printed a card twice the size of
-   every other card on the site.
-   240px rather than the 227px a results column comes out at, and the extra
-   thirteen are for the NAME, not the figures: it shares its line with the badge,
-   so a long one meets it well before the row runs out of room. Kongming,
-   "Sleeping Dragon" is 27 characters and found the edge */
 .swap-pair-side .result { max-width: var(--pair-card); }
 
-/* against the arrow, so the two cards stay next to each other as they shrink */
 .swap-pair-in .result { margin-right: auto; }
 .swap-pair-out .result { margin-left: auto; }
 
-/* the rule above pushes the outgoing card right, and the label is a block, so it
-   stayed at the far left of the column with its card a column-width away. giving
-   it the card's width and the same auto margin puts both on one left edge.
-   wide screens only: stacked on a phone there is no spare column to be stranded
-   in, which is why this looked fine there */
 .swap-pair-out .swap-pair-label {
     width: var(--pair-card);
     max-width: 100%;
@@ -3679,7 +3306,6 @@ body.home { background: var(--bar); }
 
 .swap-pair-in .swap-pair-label { color: #1b6439; }
 
-/* faded, so which way the row reads lands before the words do */
 .swap-pair-out .card-frame img { opacity: .55; }
 
 .swap-pair-out:hover .card-frame img { opacity: 1; }
@@ -3690,8 +3316,6 @@ body.home { background: var(--bar); }
     font-size: 20px;
 }
 
-/* under the Change it button and not inside it: a select inside a submit button
-   cannot be opened without submitting */
 .deck-mode-axis {
     display: block;
     margin-top: 10px;
@@ -3699,10 +3323,6 @@ body.home { background: var(--bar); }
     color: var(--muted);
 }
 
-/* --panel, NOT --bg: there is no --bg in the palette. an undefined custom
-   property with no fallback is invalid at computed-value time rather than
-   ignored, and background-color does not inherit, so the box fell back to
-   transparent and changed colour under the pointer with the row's hover */
 .deck-mode-axis select {
     margin-left: 6px;
     font: inherit;
@@ -3713,7 +3333,6 @@ body.home { background: var(--bar); }
     padding: 2px 4px;
 }
 
-/* holds the page still while the walk works out where it left off */
 .swap-loading {
     display: flex;
     justify-content: center;
@@ -3731,14 +3350,10 @@ body.home { background: var(--bar); }
 
 @keyframes swap-spin { to { transform: rotate(360deg); } }
 
-/* a spinner is decoration to anyone who cannot see it move, and the note below
-   the card says the same thing in words */
 @media (prefers-reduced-motion: reduce) {
     .swap-loading-mark { animation-duration: 2.4s; }
 }
 
-/* the swap page's own copy of the picker: same control, but a metric change
-   here is a RESTART rather than a way in, so it sits under the counter */
 .deck-swap-axis {
     display: flex;
     align-items: center;
@@ -3769,7 +3384,6 @@ body.home { background: var(--bar); }
 
 .deck-swap-axis button:hover { background: var(--wash); }
 
-/* quiet: it throws away a walk, so it must not read as the next step */
 .swap-restart {
     font: inherit;
     font-size: 15px;
@@ -3786,7 +3400,6 @@ body.home { background: var(--bar); }
 
 #swap-resumed { color: var(--text); }
 
-/* spans both cards, being about the pair */
 .swap-pair .swap-undo { grid-column: 1 / -1; justify-self: start; }
 
 .swap-undo {
@@ -3802,20 +3415,14 @@ body.home { background: var(--bar); }
 
 .swap-undo:hover { background: var(--wash); }
 
-/* in the names list it stays out of the way until the row is reached */
 .swap-made-row .swap-undo { margin-left: auto; }
 
 @media (max-width: 560px) {
-    /* stacked into ONE column, so both cards go hard left and the arrow gets the
-       card's own width to centre in, landing between the pictures rather than
-       beside them */
     .swap-pair { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
     .swap-pair-out .result,
     .swap-pair-in .result { margin-left: 0; margin-right: auto; }
 
-    /* font-size 0 drops the rightward arrow the markup carries, ::after supplies
-       a real down one */
     .swap-pair-arrow {
         justify-self: start;
         width: min(100%, 240px);
@@ -3833,18 +3440,11 @@ body.home { background: var(--bar); }
     }
 }
 
-/* ---- /custom: a card somebody invented, against the cards already printed ----
-
-   the blank card on the right is drawn HERE and nowhere else: no image asset and
-   no second request. static/js/custom.js fills it in from the form as you type,
-   and the tag chips sit under the form */
-
 .custom {
     max-width: 860px;
     margin: 0 auto;
 }
 
-/* the prose measure. the form under it takes the whole column, being controls */
 .custom-lede { max-width: 640px; }
 
 .custom-cols {
@@ -3855,12 +3455,9 @@ body.home { background: var(--bar); }
     margin-top: 18px;
 }
 
-/* one column where "on the right" stops meaning anything, and the card goes
-   under the form rather than beside it */
 @media (max-width: 760px) {
     .custom-cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    /* max-width here and not only on the card: centred, this sizes to the
-       card's 300px, which the card's own percentage cannot shrink */
+    /* centred, this takes the card's 300px, which the card's own percentage cannot shrink */
     .custom-preview { justify-self: center; max-width: 100%; }
 }
 
@@ -3871,8 +3468,6 @@ body.home { background: var(--bar); }
     margin: 0 0 6px;
 }
 
-/* the optional fields say so IN the label: a required-field glyph has to be
-   explained somewhere, and there is exactly one required field here */
 .custom-optional {
     font-style: italic;
     cursor: help;
@@ -3892,8 +3487,6 @@ body.home { background: var(--bar); }
 
 .custom-fields input[type="text"] { margin-bottom: 14px; }
 
-/* monospace, like the deck paste box: one ability per line is easier to see
-   kept when the lines are not being ragged at you */
 .custom-fields textarea {
     font-family: var(--mono);
     font-size: 15px;
@@ -3922,7 +3515,6 @@ body.home { background: var(--bar); }
 
 .custom-go button:hover { background: var(--gold-hover); }
 
-/* one submit at a time, so the button is off until the page answers */
 .custom-go button:disabled,
 .custom-go button:disabled:hover {
     background: var(--gold);
@@ -3934,10 +3526,6 @@ body.home { background: var(--bar); }
 
 .custom-message { margin: 0 0 12px; }
 
-/* 300px is the size every SINGULAR card on the site is drawn at, and 488x680 is
-   scryfall's shape, so this sits at exactly the size a printed card would in its
-   place. box-sizing is border-box sitewide, so the ratio holds the padding in.
-   narrower on a phone, where 300px and the 16px gutters overflow a 320px screen */
 .ink-card {
     width: 300px;
     max-width: 100%;
@@ -3948,7 +3536,7 @@ body.home { background: var(--bar); }
     padding: 5%;
     background: var(--wash);
     border: 1px solid var(--line-strong);
-    border-radius: 4.75% / 3.5%; /* the magic card corner radius */
+    border-radius: 4.75% / 3.5%; /* a printed card's corner radius */
 }
 
 .ink-card-bar {
@@ -3968,8 +3556,6 @@ body.home { background: var(--bar); }
     overflow-wrap: anywhere;
 }
 
-/* with no name the bar carries a RULE rather than nothing, so it reads as a
-   title waiting to be written instead of a box that failed to draw */
 .ink-card-name:empty::before {
     content: "";
     display: block;
@@ -3978,10 +3564,8 @@ body.home { background: var(--bar); }
     border-top: 1px solid var(--line-strong);
 }
 
-/* hatched and not flat grey, for the same reason: a plain panel reads as a
-   picture that did not load */
 .ink-card-art {
-    aspect-ratio: 626 / 457; /* the art window on a real card */
+    aspect-ratio: 626 / 457; /* a printed card's art window */
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: repeating-linear-gradient(45deg, var(--panel) 0 5px, var(--wash) 5px 10px);
@@ -4006,14 +3590,12 @@ body.home { background: var(--bar); }
 
 .ink-card-rules p:last-child { margin-bottom: 0; }
 
-/* .oracle img's 15px is for 1.55 lines of the page's own text, and this is 12px */
 .ink-card-rules img {
     width: 12px;
     height: 12px;
     vertical-align: -2px;
 }
 
-/* the answer to the question the h1 asks, so it is set like one */
 .custom-standing {
     font-family: var(--serif);
     font-size: 20px;
@@ -4027,9 +3609,6 @@ body.home { background: var(--bar); }
     margin: 0;
 }
 
-/* the chips under the form: a LIST of what the text looks like it is about.
-   they are spans and not buttons, nothing here being switchable, so .tag-chip's
-   pointer cursor is turned back off */
 .custom-chips {
     margin-top: 16px;
 }
@@ -4044,10 +3623,6 @@ body.home { background: var(--bar); }
     cursor: default;
 }
 
-/* the preview card's lines once there is something to rank on: /search's own
-   control, so the class is the same and .oracle-line's hover, picked and focus
-   styles arrive with it. the margin matches the <p> it replaces so switching
-   between them does not move the card */
 .ink-card-rules .oracle-line,
 .ink-card-rules .oracle-plain {
     margin: 0 0 4px;
@@ -4059,18 +3634,12 @@ body.home { background: var(--bar); }
     margin-bottom: 0;
 }
 
-/* under the card, sized to the card's own text rather than the page's */
 .custom-preview .line-hint {
     font-size: 14px;
     margin-top: 8px;
 }
 
-/* ---- the keyboard's focus ring ----
-
-   WCAG 2.4.7 and 1.4.11: a white line inside a dark band, so one ring shows on
-   every colour here. :focus-visible and never :focus, or clicking a control
-   leaves a ring sitting behind the pointer. a rule above that sets an outline on
-   a control beats this one on specificity, so none does */
+/* WCAG 2.4.7 and 1.4.11: a white line inside a dark band shows on every colour here */
 :focus-visible,
 .filter-colors label:has(input:focus-visible),
 .type-toggle:has(input:focus-visible) {
@@ -4081,19 +3650,5 @@ body.home { background: var(--bar); }
 
 main:focus-visible { outline: none; box-shadow: none; }
 
-/* ---- hidden means hidden ----
-
-   [hidden] lives in the USER AGENT stylesheet, and any author display beats it.
-   so an element given a display of its own stopped honouring the attribute, and
-   `.hidden = true` in a script did nothing: the precons "show more cards" and the
-   swap tool's "check more cards" both sat on screen, clickable, with nothing to do.
-
-   an attribute selector scores the same as a class, so this is (0,1,0) and TIES
-   with .swap-actions and .deck-card-more rather than beating them. the tie breaks
-   on source order, which is why this is the LAST rule in the file and has to stay
-   there. no !important needed.
-
-   a display set by a two-class or id selector would beat it. nothing does today.
-   if that changes, guard that selector with [hidden] rather than reaching for
-   !important */
+/* must stay the last rule: it ties with .swap-actions and .deck-card-more, and source order decides */
 [hidden] { display: none; }

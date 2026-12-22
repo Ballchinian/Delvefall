@@ -1,10 +1,3 @@
-//the report bar, wired once for both pages that carry one. the markup is
-//partials/reportbar.html, the sentences are here.
-//
-//ONE function differs between the pages: `query`, which says what the report is
-//about. /search reads its own url, the swap tool builds one. /feedback reads
-//that query string exactly as it always did.
-
 export function wireReports(opts) {
     var bar = document.getElementById("report-bar");
     if (!bar) return null;
@@ -16,8 +9,8 @@ export function wireReports(opts) {
     var suggest = document.getElementById("report-suggest");
     var tagPick = document.getElementById("report-tag-pick");
     var kind = "";
-    var opener = null;   //what opened the bar, which takes the focus back
-    var flagged = null;  //{id, name, el} of the card a misplaced report is about
+    var opener = null;
+    var flagged = null;
 
     function open(want, flag) {
         if (flagged) flagged.el.classList.remove("flagged");
@@ -35,8 +28,6 @@ export function wireReports(opts) {
             title.textContent = "Which card should be here? It gets checked against your filters first, and only real gaps reach the log.";
             reason.placeholder = "(optional) anything else worth knowing?";
         }
-        //missing names a card, misplaced only explains, tag picks from the card's
-        //own tags
         if (pick) pick.hidden = (kind !== "missing");
         if (tagPick) tagPick.hidden = (kind !== "tag");
         bar.hidden = false;
@@ -58,8 +49,7 @@ export function wireReports(opts) {
         if (opener) opener.focus({preventScroll: true});
     }
 
-    //captured, so an open suggestion list is still open here and takes the first
-    //escape for itself
+    //captured, so an open suggestion list still gets the first escape
     bar.addEventListener("keydown", function (e) {
         if (e.key !== "Escape" || (suggest && suggest.style.display === "block")) return;
         close();
@@ -71,8 +61,7 @@ export function wireReports(opts) {
         msg.hidden = false;
     }
 
-    /* refilled from the chips actually on screen, so the options can never name
-       a tag the panel is not showing. on the swap tool that is every card */
+    //from the chips on screen, so no tag can be named that is not showing
     function fillTags(root) {
         if (!tagPick) return;
         tagPick.innerHTML = "";
@@ -89,10 +78,7 @@ export function wireReports(opts) {
 
     document.getElementById("report-cancel").onclick = close;
 
-    /* one report per press. this one WRITES, so a double click is two identical
-       rows in the review queue rather than a wasted request. the flag goes up
-       only after the checks below pass, so a press rejected for having no reason
-       typed can be pressed again straight away */
+    //one at a time, because this writes a row. set after the checks, so a rejected press can be retried
     var sending = false;
 
     document.getElementById("report-send").onclick = function () {
@@ -104,8 +90,6 @@ export function wireReports(opts) {
             if (!body.reason) return say("Say a few words about why it's a bad match first.", false);
             body.got_id = flagged.id;
         } else if (kind === "tag") {
-            //no reason required: which way the complaint runs is read off the
-            //attribution rather than typed
             body.tag = tagPick ? tagPick.value : "";
             if (!body.tag) return say("Pick which tag looks wrong first.", false);
         } else {
@@ -121,11 +105,10 @@ export function wireReports(opts) {
             .then(function (r) { return r.json(); })
             .then(function (d) { say(d.msg, d.ok); })
             .catch(function () { say("Something went wrong sending that, sorry.", false); })
-            /* released either way, or a failed send can never be retried */
             .finally(function () { sending = false; });
     };
 
-    /* delegated, so it covers flags drawn later by load more or the next card */
+    //on the grid, so cards added later are covered
     if (opts.grid) {
         opts.grid.addEventListener("click", function (e) {
             var btn = e.target.closest(".report-flag");

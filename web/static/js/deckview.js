@@ -1,13 +1,4 @@
-//the change blocks on /deck/view.
-//
-//a swap session never reaches the server, so the only record of it is the shelf
-//in this browser: that is why these blocks arrive empty and why a deck opened in
-//a browser that never swapped it correctly shows nothing.
-//
-//the drawing is js/changes.js, shared with the end of /deck/swap. this file is
-//the two things this page owns: finding the shelf entry, and putting a card back.
-//offered here as well as on the swap page, or undoing a swap would mean still
-//standing in the session that made it.
+//swaps never reach the server, so this browser's shelf is the only record of them
 
 import { paintChanges, rebuild, addedList, carryList } from "changes";
 import { find, patch } from "decks";
@@ -18,18 +9,9 @@ import { el, pairCard } from "dom";
     if (!dataEl) return;
     var D = JSON.parse(dataEl.textContent);
 
-    /* a deck arriving without one (a precon handed straight to the lens) has no
-       history, and the blocks below stay empty */
     var entry = find(D.did);
 
-    /*
-        a star and a tooltip, deliberately: the swaps have their own section
-        directly above with the pairs in it, so this is a footnote.
-
-        matched on the id where the shelf has one and on the NAME where it does
-        not, because entries written before the id was stored are still on
-        people's shelves. names in a deck grid are unique, it draws distinct cards
-    */
+    //by name for swaps saved without a card id
     function markSwapped(swaps) {
         var grid = document.querySelector(".deck-card-fold .deck-card-grid");
         if (!grid) return;
@@ -41,8 +23,6 @@ import { el, pairCard } from "dom";
         Array.prototype.forEach.call(grid.children, function (tile) {
             var name = tile.querySelector(".card-name");
             if (!name) return;
-            /* redrawn every paint: a revert takes a mark off as surely as a swap
-               puts one on */
             var had = tile.querySelector(".deck-card-swapped");
             if (had) had.remove();
             var was = byOid[tile.dataset.oid] || byName[name.textContent];
@@ -52,9 +32,7 @@ import { el, pairCard } from "dom";
         });
     }
 
-    /* the grid is SERVER rendered from the list this page was posted, so the tile
-       for a reverted card shows the card no longer in the deck. the shelf keeps
-       both sides of a swap whole, which is enough to draw the one coming back */
+    //the server drew the list as posted, so the card coming back is drawn from the shelf's copy
     function restoreTile(s) {
         var grid = document.querySelector(".deck-card-fold .deck-card-grid");
         if (!grid) return;
@@ -69,7 +47,7 @@ import { el, pairCard } from "dom";
         var fresh = pairCard(s.out);
         fresh.dataset.oid = s.out.oracle_id || "";
         fresh.setAttribute("role", "listitem");
-        /* is-over is a fact about POSITION, which has not changed */
+        //is-over belongs to the position, not the card
         if (tile.classList.contains("is-over")) fresh.classList.add("is-over");
         tile.replaceWith(fresh);
         enhanceCardFrames(grid);
@@ -79,12 +57,10 @@ import { el, pairCard } from "dom";
         if (!entry) return;
         restoreTile(entry.swaps[i]);
         entry.swaps.splice(i, 1);
-        /* from entry.text, the deck as IMPORTED: patching the list on screen
-           would leave the card coming back missing from it */
+        //from the deck as imported, or the returning card would be missing
         entry.newList = rebuild(entry.text, entry.swaps);
         entry.added = addedList(entry.swaps);
-        /* only the three fields a revert changes, so a rename made in another tab
-           is not written back over */
+        //only these fields, or a rename made in another tab is undone
         patch(D.did, {swaps: entry.swaps, newList: entry.newList,
                       added: entry.added});
         draw();
@@ -100,8 +76,6 @@ import { el, pairCard } from "dom";
             goal: entry ? entry.goal : ""
         }, {
             onRevert: entry ? revert : null,
-            /* somebody arriving here may not have made these swaps five minutes
-               ago, so this is news rather than a recap */
             note: swaps.length
                 ? swaps.length + " card" + (swaps.length === 1 ? " has" : "s have")
                   + " been changed since this deck was imported"
@@ -109,8 +83,7 @@ import { el, pairCard } from "dom";
                 : ""
         });
         markSwapped(swaps);
-        /* the mode rows were rendered with the list this page was POSTED, so
-           without this "Change it" offers a card no longer in the deck */
+        //the mode rows hold the list as posted
         carryList(entry && entry.newList);
     }
 

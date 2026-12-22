@@ -1,5 +1,4 @@
-#web/db.py is stubbed for the other tests, so the real one runs in a process of
-#its own, opening every connection the way the pool does
+#a process of its own, because the other tests stub web/db.py
 
 import json
 import os

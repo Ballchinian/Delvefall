@@ -1,15 +1,4 @@
-#a linear probe per tag over the 768 dimension line vectors, the half of the
-#autotags rule that reads a typed line directly rather than through its
-#neighbours. labels are line_tags, so it learns what ingest/attribute.py says
-#each line is about. over the copy freeze_tagdata.py writes:
-#    python training/make_tagprobe.py --crossfit   the exam's predictions
-#    python training/make_tagprobe.py              trained on every line
-#
-#--crossfit trains on one md5 half of the cards and predicts the other, so
-#exam_autotags.py never scores a card the probe was taught on.
-#
-#weight decay 1e-5 underfits: list overlap 0.50 against 0.70 with none. tags on
-#fewer than MIN_LINES training lines are left out, 1,699 tags at 2
+#--crossfit predicts each half with the other, so no card is scored by a probe that saw it
 
 import os
 import sys
@@ -29,9 +18,8 @@ MIN_LINES = 2
 EPOCHS = 120
 BATCH = 2048
 LR = 1e-3
-#unit vectors spread 1 over 768 dims, so each input is scaled back to about 1
+#a unit vector's parts are about 1 / sqrt(768)
 SCALE = 768 ** 0.5
-#kept per line in the crossfit file, far past the 10 chips a card can show
 KEEP = 60
 
 
@@ -83,8 +71,7 @@ def main():
     labels = [d.line_tags.get(i, ()) for i in range(len(d.line_ids))]
 
     if not args.crossfit:
-        #the weights that made the frozen vectors ride along: tools/load_tag_probe.py
-        #refuses a probe trained against any others
+        #load_tag_probe.py refuses a probe trained on other weights
         with open(os.path.join(ea.DATA, "meta.json"), encoding="utf-8") as f:
             frozen = json.load(f)
         if not frozen.get("embed_sha256"):

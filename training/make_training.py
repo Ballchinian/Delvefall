@@ -1,21 +1,11 @@
-#builds the training set for the model the site uses: a card line paired with the
-#tags a human typed on it.
-#
-#anything in bakeoff_lines.py's triplets or exams/exam_pairs.md is EXCLUDED: the
-#model must never train on its own exam.
-#
-#    python training/make_training.py
-#reads DATABASE_URL or the repo .env. tagger's labels are only in the database.
-#writes train_tag_pairs.jsonl, train_tag_triplets.jsonl, tag_testset.jsonl and
-#tag_learnability.json into traindata/
+#the exams are left out, so the model never trains on its own test
 
 import os
 import sys
 import json
 import random
 
-#oracle text is full of characters the windows console cant print ({T}, the
-#real minus sign in loyalty costs, bullets in modal spells)
+#the windows console cannot print every character in rules text
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -39,24 +29,11 @@ def find_db_url():
     return None
 
 
-#---- line <-> tag: the supervision tagger already did ----
-
-#a card whose whole text is one line, paired with the tags a human typed on it,
-#is unambiguous supervision. 11,680 such cards carry 52,708 links.
-#
-#not every tag is learnable from text though. color-break is about the mana cost,
-#vanity-card about the artist, wth-storyline-in-cards is set flavour, and no
-#model reads "Destroy target permanent." and concludes "meme". this asks whether
-#a tag is separable at all: held out, are its cards nearer the tag's centroid
-#than cards without it? the ones that fail are the flavour and cost tags
+#not every tag can be read from the text: color-break is about the cost
 LEARNABLE_AUC = 0.75
-TAG_TEST_FRACTION = 0.15   #single-line cards held back to measure attribution
+TAG_TEST_FRACTION = 0.15   #held back to measure attribution
 
-#one draw of that test is not a measurement: holding back a third of a tag's
-#cards and sampling 800 negatives swings the answer by +/-0.066 between seeds at
-#10 to 19 cards and +/-0.050 at 20 to 49, while 114 of the 706 tags sit within
-#0.05 of the bar. on a sixth of the pool a single draw decides the verdict by
-#seed rather than by tag, and averaging costs seconds
+#one draw moves a score by 0.066, and a sixth of the tags sit closer than that to the bar
 AUC_SEEDS = 15
 
 
@@ -71,13 +48,7 @@ def _auc(pos, neg):
 
 
 def learnable_tags(conn):
-    #scored on the vectors already in the database. the current model is the
-    #RULER here, not the product: it only picks which labels are worth training
-    #on, and a hand verdict overrides it. exams/make_tagreview.md ranks
-    #every tag and explains each call.
-    #
-    #typed applications only, so a tag is judged on the population it is trained
-    #on. counting inherited rows would score it over its whole subtree
+    #typed tags only, because those are what it trains on
     import numpy as np
     rows = conn.execute("""
         WITH one AS (SELECT oracle_id FROM lines WHERE NOT whole GROUP BY oracle_id HAVING count(*) = 1)
@@ -97,13 +68,10 @@ def learnable_tags(conn):
     keep, scores = set(), {}
     for tag, members in sorted(bytag.items()):
         if len(members) < 10:
-            continue   #too few to judge, and too few to teach
+            continue   #too few to judge or to teach
         draws = []
         for s in range(AUC_SEEDS):
-            #a fresh generator per draw, so a tag's score does not depend on how
-            #many tags were scored before it. seeded off the draw NUMBER: python
-            #randomizes string hashing per process, so hash(tag) would not
-            #reproduce between runs
+            #seeded per draw, so a score does not depend on the tags before it. hash(tag) changes every run
             rng = np.random.default_rng(1000 + s)
             m = np.array(sorted(members))
             rng.shuffle(m)
@@ -122,11 +90,7 @@ def learnable_tags(conn):
 
 
 def mine_tag_pairs(conn, exam):
-    #(line, tag) positives from cards whose whole text is one line, so the tag
-    #belongs to that line with no inference.
-    #
-    #seeded here, so the held out split does not depend on random calls made
-    #anywhere else
+    #seeded here, so the split does not move with other random calls
     random.seed(1113)
 
     from make_tagreview import trainable_tags
@@ -154,10 +118,7 @@ def mine_tag_pairs(conn, exam):
             continue
         bycard.setdefault((oid, lt), set()).add(tag)
 
-    #split by LINE TEXT, not by card. 305 of the held out lines print text
-    #another single-line card also prints (functional reprints, the odd rename),
-    #so splitting by card puts the same sentence on both sides and the model
-    #trains on 18% of its own exam
+    #by text, because a reprint would put the same line on both sides
     bytext = {}
     for (oid, lt), tags in bycard.items():
         bytext.setdefault(lt, []).append((str(oid), tags))
@@ -168,14 +129,9 @@ def mine_tag_pairs(conn, exam):
 
     pos = []
     for lt, cards in train:
-        #one positive per (line, tag) however many cards print that line, the
-        #lesson being about the sentence
         for t in sorted(set().union(*(tags for _, tags in cards))):
             pos.append((lt, tag_text(t), "line/tag"))
-    #the test side stays one row per CARD, tags unmerged: two cards printing the
-    #same line can carry different tags, and merging them would invent
-    #supervision no human typed. the oracle_id is what keeps a row traceable back
-    #to its line_tags rows, the text being ambiguous here by definition
+    #one row per card, because two cards with the same line can carry different tags
     held = [{"oracle_id": oid, "line": lt, "tags": sorted(tags)}
             for lt, cards in test for oid, tags in cards]
     print("  " + str(len(groups)) + " distinct single-line texts over "
@@ -185,33 +141,15 @@ def mine_tag_pairs(conn, exam):
     return pos, held, scores, trips
 
 
-#how many triplets one line may contribute. a line carrying five tags with five
-#siblings each would otherwise donate 25 rows and drown out lines with one
+#or a line with five tags drowns out a line with one
 SIBS_PER_LINE = 4
 
-#a sibling pair is only a real either/or if the two rarely share a card. above
-#this the family is overlapping facets rather than a partition (removal-bounce
-#sits with spot-removal on 87% of its cards, draw-engine with
-#repeatable-pure-draw on 96%), so a card typed with one and not the other is
-#decent odds of being an untyped gap and "this line is not spot-removal" would be
-#false as often as not. 15.2% of unfiltered triplets come from pairs above 10%
+#above this the two tags overlap, so a missing one may only be untyped
 SIB_COOCCUR = 0.10
 
 
 def mine_sibling_negatives(conn, train, keep, tag_text):
-    #(line, its tag, a sibling tag it does not have). siblings share a parent in
-    #tagger's tree, so they are the near misses most in need of separating, and a
-    #tagger choosing between children of one parent picks the right child: the
-    #absence of a sibling is a DECISION rather than a gap.
-    #
-    #two exceptions, both filtered below:
-    #  - the tree can contradict the negative. a card typed with a grandchild
-    #    inherits the sibling (mill-any carries mill-opponent), 2.7% of triplets,
-    #    so the exclusion set is every tag carried, typed or inherited
-    #  - hub families overlap instead of partitioning, see SIB_COOCCUR
-    #
-    #only TRAINABLE siblings count: teaching "this line is not X" for an X the
-    #model never learns to recognise spends capacity on nothing
+    #siblings are the near misses. only trainable ones, and never a tag the card inherits
     kids = {}
     for tag, parents in conn.execute("SELECT tag, parents FROM tags"):
         for p in (parents or ()):
@@ -222,9 +160,7 @@ def mine_sibling_negatives(conn, train, keep, tag_text):
             if c in keep:
                 sibs.setdefault(c, set()).update((children - {c}) & keep)
 
-    #inheritance included, and checked against instead of the typed trainable
-    #view the positives use: a tag does not have to be trainable, or typed by a
-    #human, to make "is not" a lie
+    #inherited tags too, because they make "is not" false
     all_of = {}
     for lt, tag in conn.execute("""
         WITH one AS (SELECT oracle_id, min(line_text) AS lt FROM lines
@@ -233,7 +169,6 @@ def mine_sibling_negatives(conn, train, keep, tag_text):
     """):
         all_of.setdefault(lt, set()).add(tag)
 
-    #over every typed card in the corpus, not just the single-line ones
     tagged = {}
     for oid, tag in conn.execute("SELECT oracle_id, tag FROM card_tags WHERE NOT inherited"):
         tagged.setdefault(oid, set()).add(tag)
@@ -268,7 +203,6 @@ def mine_sibling_negatives(conn, train, keep, tag_text):
 
 
 def pairs_exam(db_url):
-    #the anchor's line is quoted in the file, the other card only named
     from exam_pairs import parse_reports, PAIRS_MD
     entries = parse_reports(PAIRS_MD)
     held = set()
@@ -298,7 +232,6 @@ def main():
         print("needs DATABASE_URL, tagger's labels are only in the database")
         sys.exit(1)
 
-    #the exam stays out of the textbook
     exam = set()
     for num, name, anchor, pos, neg in TRIPLETS:
         exam.add(clean_line(anchor[1], anchor[0]))
@@ -331,9 +264,7 @@ def main():
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     print("wrote " + str(len(tag_held)) + " held out cards -> " + path)
 
-    #written down rather than recomputed by whoever needs it next: exam_tags
-    #reads it to know which tags a model is even being asked to predict, and
-    #two callers agreeing beats two AUC passes quietly disagreeing
+    #saved, so exam_tags.py asks for the same tags
     path = os.path.join(DATA_DIR, "tag_learnability.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"threshold": LEARNABLE_AUC,

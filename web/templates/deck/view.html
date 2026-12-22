@@ -3,7 +3,6 @@
 
 {% block title %}{{ deck_name or 'Your deck' }}, card by card - Delvefall{% endblock %}
 
-{# a pasted list is nobody's business, same as the other two modes #}
 {% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
@@ -20,19 +19,15 @@
 
     <h1>{{ deck_name or 'Your deck' }}</h1>
 
-    {# the same three blocks the end of /deck/swap draws, from one partial, so
-       the two pages cannot disagree about them again #}
     {% with list_text = pasted %}{% include "partials/deckchanges.html" %}{% endwith %}
 
     {% include "partials/deckcards.html" %}
 
-    {# the other two modes, so reaching them costs no trip back a page #}
     <div class="deck-modes-pick deck-modes-after">
         {{ ways.way("/deck/read", "Compare it", "See the reading", pasted,
                     body="How original it is, how salty, what it costs, how played its
                           cards are and how old, against every Commander precon.",
                     name=deck_name, commander=commander, did=did) }}
-        {# the go line and the axis picker come off the macro, see deckways #}
         {{ ways.way("/deck/swap", "Change it", "", pasted,
                     body="Walk the deck a card at a time, worst first, and swap what you
                           want to.",
@@ -40,8 +35,6 @@
     </div>
 </div>
 
-{# which saved deck to look up, so the script can find every change this deck
-   has ever had. the cards above are the server's, the changes are the browser's #}
 <script id="deck-view-data" type="application/json">{{ {
     'did': did,
     'text': pasted
@@ -50,7 +43,6 @@
 
 {% block scripts %}
 <script>
-/* the token -> svg map manaFill needs, same as every other page with cards */
 window.MANA_URLS = {{ mana_urls() | tojson }};
 </script>
 <script type="module" src="{{ static_url('js/deckview.js') }}"></script>

@@ -1,8 +1,3 @@
-#the uniqueness number /unique ranks and deals by.
-#
-#the blend is spelled once, as sql, and every query that ranks the table reads it
-#from there. the first class holds it to that
-
 import ast
 import glob
 import os
@@ -18,7 +13,6 @@ from conftest import ROOT, needs_db
 
 
 def owners_of(needle):
-    #the top level name each string constant mentioning needle sits under
     owners = []
     for path in sorted(glob.glob(os.path.join(ROOT, "web", "**", "*.py"), recursive=True)):
         with open(path, encoding="utf-8") as f:
@@ -34,15 +28,12 @@ def owners_of(needle):
 
 
 class TestTheBlendIsWrittenOnce:
-
     def test_no_query_spells_the_formula_out_for_itself(self):
-        #the concept column is only ever read through the blend and the pool, so
-        #any other string naming it is a second copy of one of them
+        #any other string naming it is a second copy of the blend
         assert owners_of("concept_uniqueness") == ["UNIQUE_BLEND_SQL", "UNIQUE_POOL_SQL"]
 
 
 def blended(uniqueness, concept_uniqueness):
-    #UNIQUE_BLEND_SQL over one row, the stored float4s as the columns hold them
     import db
     with db.pool.connection() as conn:
         return conn.execute("SELECT " + UNIQUE_BLEND_SQL + " AS b FROM (SELECT %s::real AS uniqueness, "
@@ -51,35 +42,22 @@ def blended(uniqueness, concept_uniqueness):
 
 @needs_db
 class TestAnUntaggedCardSitsOutTheConceptAxis:
-    #schema.sql stores concept_uniqueness NULL for a card with no tags: unknown,
-    #not unique. read as zero it halved the card's score: Ogre Enforcer ranked
-    #17,164th where its rules text alone puts it 4,822nd.
-    #
-    #UNIQUE_POOL_SQL keeps such a card off /unique, so this is the guard for a
-    #query that forgets the pool: a NULL blend sorts FIRST in a descending order
-
     def test_its_score_is_its_rules_text_alone(self):
-        #Ogre Enforcer: rules text 0.271, no tags
+        #Ogre Enforcer
         assert blended(0.271, None) == pytest.approx(0.271, abs=1e-6)
 
     def test_a_concept_score_of_zero_is_not_a_missing_one(self):
-        #a card whose exact tags another card shares has a real zero on that
-        #axis, and it pulls the blend down
         assert blended(0.271, 0.0) == pytest.approx(0.1355, abs=1e-6)
 
 
 @needs_db
 class TestTheBlendIsEven:
-
     def test_a_tagged_card_is_half_of_each(self):
-        #The Watcher in the Water: rules text 0.3076, concept 0.7235. BLEND is 0.5,
-        #an even split, so 0.51555
+        #The Watcher in the Water
         assert blended(0.3076, 0.7235) == pytest.approx(0.51555, abs=1e-6)
 
 
 def strength(words):
-    #orders the phrases the way a reader does: the superlative, then a named
-    #rank, then a percentile, then the tie at the bottom
     if "the most unique" in words:
         return (3, 0)
     named = re.search(r"#(\d+)", words)
@@ -92,8 +70,7 @@ def strength(words):
 
 
 class TestTheStandingInWords:
-    #31,295 is the live count of commander-legal cards with a score
-
+    #the live count of commander legal cards
     def test_the_top_card_gets_the_superlative(self):
         assert "the most unique" in unique_words(1, 31294, 31295)
 
@@ -103,14 +80,11 @@ class TestTheStandingInWords:
         assert "#2" in words
 
     def test_named_ranks_stop_where_the_list_does(self):
-        #the list under the dealer names the top UNIQUE_TOP, so a card dealt from
-        #inside it gets the same number the list gives it
         last = UNIQUE_TOP
         assert "#%d" % last in unique_words(last, 31295 - last, 31295)
         assert "%" in unique_words(last + 1, 31295 - last - 1, 31295)
 
     def test_the_tie_at_the_bottom_gets_no_rank_on_hover_either(self):
-        #the words say no number for it, and the tooltip said "#24,043 of 31,295"
         card = {"oracle_id": "0000", "name": "Groundbreaker", "mana_cost": "", "type_line": "",
                 "image": "", "image_back": "", "layout": "normal", "scryfall_uri": "",
                 "price_usd": None, "price_eur": None, "edhrec_rank": None, "salt": None,
@@ -119,13 +93,11 @@ class TestTheStandingInWords:
         assert card_json(card, "usd", (24042, 1, 31295))["unique_rank"] == "#24,042 of 31,295 cards"
 
     def test_the_tie_at_the_bottom_gets_no_number(self):
-        #4,392 legal cards tie there, and "more original than 0%" or a rank
-        #shared by thousands says nothing
         words = unique_words(26904, 0, 31295)
         assert "%" not in words and "#" not in words
 
     def test_a_percentile_never_claims_more_than_the_count(self):
-        #101st of 31,295 beats 99.677% of cards, which rounds up to 99.7
+        #99.677% would round up to 99.7
         total = 31295
         for rank in range(UNIQUE_TOP + 1, total):
             below = total - rank
@@ -133,7 +105,6 @@ class TestTheStandingInWords:
             assert printed <= 100 * below / total, rank
 
     def test_a_better_standing_never_reads_worse(self):
-        #1,000 cards, the bottom 140 tied the way the float noise ties them
         total, tied = 1000, 140
         standings = [(rank, total - rank) for rank in range(1, total - tied + 1)]
         standings += [(total - tied + 1, 0)] * tied
@@ -143,11 +114,7 @@ class TestTheStandingInWords:
 
 @needs_db
 class TestTheStandingIsCountedFromTheTable:
-    #a temp table named cards shadows the real one inside this transaction, so
-    #the population is exactly these rows. real values, measured.
-    #
-    #Ogre Enforcer has no tags, so it is in no pool: its rules text alone would
-    #put it second among legal cards and in every total
+    #a temp table hides the real one. Ogre Enforcer has no tags, so it is in no pool
     CARDS = [
         ("Oddric, Lunar Marquis", 0.3474, 0.7277, False),
         ("The Watcher in the Water", 0.3076, 0.7235, True),
@@ -172,7 +139,6 @@ class TestTheStandingIsCountedFromTheTable:
             c.rollback()
 
     def standing(self, conn, name, illegal=False):
-        #the blend as the dealer reads it back, a float8 off the wire
         row = conn.execute("SELECT " + UNIQUE_BLEND_SQL + " AS b, legal_commander FROM cards c WHERE name = %s",
                            (name,)).fetchone()
         return unique_standing(conn, row["b"], illegal, row["legal_commander"])
@@ -184,8 +150,7 @@ class TestTheStandingIsCountedFromTheTable:
         assert self.standing(conn, "The Watcher in the Water", illegal=True) == (2, 5, 7)
 
     def test_an_illegal_card_is_counted_among_everything(self, conn):
-        #left in a trail after the illegal box is unticked. counted against legal
-        #cards alone it read "the most unique card in Magic" beside Watcher
+        #still in a trail after the illegal box is unticked
         assert self.standing(conn, "Oddric, Lunar Marquis") == (1, 6, 7)
 
     def test_float_noise_around_zero_is_one_tie(self, conn):
@@ -193,16 +158,13 @@ class TestTheStandingIsCountedFromTheTable:
             assert self.standing(conn, name) == (3, 0, 6), name
 
     def test_the_first_real_near_copy_clears_the_tie(self, conn):
-        #Watcher above, the four noise cards below, and never itself
         assert self.standing(conn, "Disorient") == (2, 4, 6)
 
 
 @needs_db
 class TestAHistoryArrowOnUnique:
-
     def test_a_card_with_no_score_is_a_dead_entry_not_a_500(self, seeded):
-        #the deal only hands out scored cards, but an entry in the browser's trail
-        #can outlive its score. unique_standing cannot rank None
+        #a card in a trail can outlive its score
         import db
         import seed
         with db.pool.connection() as conn:
@@ -216,19 +178,13 @@ class TestAHistoryArrowOnUnique:
                 conn.commit()
         assert r.status_code == 200
         assert r.get_json() == {"card": None}
-        #and a scored card still comes back
         got = app.app.test_client().get("/unique/card?id=" + seed.STRANGER).get_json()
         assert got["card"]["name"] == "Fixture Stranger"
 
 
 @needs_db
 class TestAnUntaggedCardIsLeftOutOfUnique:
-    #no tags leaves half its blend unknown rather than low, so /unique neither
-    #deals, lists nor counts it, and it rejoins once it is tagged. the seed's
-    #filler has no tags, and here one of them gets a rules score no tagged card
-    #comes near: read as its rules text alone, it is the first card dealt and
-    #the first listed
-
+    #a filler card with no tags gets the top rules score
     @pytest.fixture
     def untagged(self, seeded, monkeypatch):
         import db
@@ -239,7 +195,7 @@ class TestAnUntaggedCardIsLeftOutOfUnique:
             conn.execute("UPDATE cards SET unique_line = oracle_text WHERE oracle_id = ANY(%s)",
                          ([oid, seed.STRANGER],))
             conn.commit()
-        #the list under the dealer is held an hour
+        #the list is held an hour
         monkeypatch.setitem(_unique_top, "rows", [])
         monkeypatch.setitem(_unique_top, "at", 0.0)
         yield oid

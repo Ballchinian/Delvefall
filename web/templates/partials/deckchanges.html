@@ -1,44 +1,26 @@
-{# what a swap session did, for /deck/view and the end of /deck/swap.
-
-   the blocks arrive EMPTY and are filled by js/changes.js, because none of this
-   ever reached the server: a swap session lives in this browser's own shelf and
-   a page can only ask for it once it is running. the whole list is the one
-   exception, rendered server side, so a deck with no script running still hands
-   its list back #}
-
-{# hidden until there are swaps, so an unchanged deck shows no empty heading #}
+{# filled by js/changes.js, because swaps are only stored in the browser #}
 <div id="deck-changes" hidden>
     <h2>Your swaps</h2>
-    {# only /deck/view fills this: on the swap page it would be counting back
-       what the session just did #}
     <p class="deck-section-note" id="deck-changes-note"></p>
     <ul class="swap-made" id="deck-changes-list"></ul>
 
-    {# the same swaps as pictures, folded. the count below governs BOTH, so the
-       pictures never disagree with the names about which twelve these are #}
     <details class="deck-card-open swap-pairs-box" id="deck-changes-pics">
         <summary>View the swapped card images</summary>
         <div class="swap-pairs" id="deck-changes-pairs"></div>
     </details>
 
-    {# under the pictures, or a deck with thirty swaps pushes the fold off the
-       screen with a button that looks like it belongs to the list above it #}
     <div class="deck-card-more" id="deck-changes-more" hidden>
         <button type="button" class="deck-card-more-btn" id="deck-changes-more-btn"></button>
         <span class="deck-card-more-left" id="deck-changes-left"></span>
     </div>
 </div>
 
-{# the cards that came IN, on their own: replacing a list wholesale loses the
-   categories and groupings the builder holds #}
 <div class="deck-list-box" id="deck-added-box" hidden>
     <h2>Just the new cards</h2>
-    {# the span is the half that differs by page: /deck/swap fills it with this
-       session's, /deck/view leaves the whole deck's standing #}
     <p class="deck-section-note"><span id="deck-added-note">The cards this deck has
     gained, on their own.</span> Paste these in if you would rather not reimport the whole
     deck and lose the categories you have set up.</p>
-    {# the h2 above is not a label as far as a form control is concerned #}
+    {# a form control does not take its name from the h2 above #}
     <textarea class="swap-output swap-output-short" id="deck-added" rows="6" readonly
               aria-label="the cards this deck has gained, one per line"></textarea>
     <div class="swap-actions">
@@ -46,12 +28,7 @@
     </div>
 </div>
 
-{# open and not folded: the box is a fixed ten rows either way, so it costs the
-   same height whether the deck is 40 lines or 400.
-
-   whole_list=false hides it for /deck/swap, whose job is this visit. still
-   RENDERED, because swap.js reveals it when the deck never reached the shelf
-   and /deck/view would therefore have nothing to show #}
+{# still drawn when hidden, because swap.js shows it for a deck that is not on the shelf #}
 <div class="deck-list-box" id="deck-list-box"{% if whole_list is defined and not whole_list %} hidden{% endif %}>
     <h2>The whole list</h2>
     <p class="deck-section-note" id="deck-list-note">Every line this deck was read from,

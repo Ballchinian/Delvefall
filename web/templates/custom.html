@@ -1,16 +1,10 @@
 {% extends "base.html" %}
 
-{# 47 characters against the ~60 google prints. "custom card" is the phrase
-   that gets typed and it leads; "originality checker" is what the page does,
-   and there is no shorter true name for it #}
 {% block title %}MTG custom card originality checker - Delvefall{% endblock %}
 
-{# 133 against the ~155 google prints #}
 {% block metadesc %}Type the rules text of a Magic card you designed and see every printed card that already does something like it, ranked by how close.{% endblock %}
 
-{# a POST result has no url of its own, so there is nothing here to index and
-   something to get wrong: what somebody typed is not a page of this site. the
-   empty form IS a page and stays open #}
+{# a result holds what somebody typed, so only the empty form is indexed #}
 {% block head_extra %}{% if noindex %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 
 {% block content %}
@@ -21,8 +15,7 @@
     rules text reads against the rest of the game. It is a list of evidence, never a
     verdict.</p>
 
-    {# ONE form. the filter bar, the sort and load more all have to send the
-       text again, and a form cannot sit inside another form #}
+    {# one form, because the filters and load more send the text again and forms cannot nest #}
     <form class="custom-form" action="/custom" method="post">
         <div class="custom-cols">
             <div class="custom-fields">
@@ -45,7 +38,6 @@
                 <div class="custom-go">
                     <button type="submit">Find the closest cards</button>
                 </div>
-                {# the inferred tag chips: display only, they feed neither the list nor the sentence #}
                 {% if chips %}
                 <div class="custom-chips">
                     <div class="custom-chip-row">
@@ -58,22 +50,15 @@
 
             </div>
 
-            {# drawn in css and holding no image: it fills in as you type, and
-               with javascript off it is whatever was posted #}
             <div class="custom-preview">
                 <div class="ink-card">
                     <div class="ink-card-bar"><span class="ink-card-name" id="preview-name">{{ name }}</span></div>
                     <div class="ink-card-art" aria-hidden="true"></div>
-                    {# controls whenever the text passed the limits, so the page a
-                       sleeping matcher answers keeps its picks #}
                     <div class="ink-card-rules" id="preview-rules">
                         {%- if typed %}
                         {%- for line in typed %}
                         {%- if line.cleaned %}
-                        {# a div and not a button, the way /search's anchor card does it: a
-                           button's own font and line-height fight the rules text around it,
-                           and base.js turns Enter and Space into the click. the title is how
-                           common the line is, which is why you would rank without it #}
+                        {# not a button, whose own font fights the rules text. base.js turns enter and space into a click #}
                         <div class="oracle-line{% if line.picked %} picked{% endif %}"
                              data-idx="{{ line.idx }}" role="button" tabindex="0"
                              aria-pressed="{{ 'true' if line.picked else 'false' }}"
@@ -82,8 +67,7 @@
                              {%- elif line.count %} title="on {{ "{:,}".format(line.count) }} printed cards, so it pulls the list less"
                              {%- else %} title="no printed card says this"{% endif %}>{{ line.text | mana }}</div>
                         {%- else %}
-                        {# nothing to rank on, so not a control: a click posted a pick of
-                           a line the model never reads and came back with no list #}
+                        {# the model never reads this line, so it cannot be ranked on #}
                         <div class="oracle-plain" title="nothing left once reminder text and the card's own name come out">{{ line.text | mana }}</div>
                         {%- endif %}
                         {%- endfor %}
@@ -94,33 +78,25 @@
                 </div>
                 {%- if typed %}
                 {% set on = typed | selectattr("picked") | list %}
-                {# reports rather than instructs once something is picked, the way
-                   the anchor card's own hint does #}
                 {% if on %}
                 <p class="line-hint">ranking on {{ 'this line' if on | length == 1 else 'these lines' }}
                     only. click to toggle</p>
                 {% else %}
                 <p class="line-hint">Click a line to rank on it alone</p>
                 {% endif %}
-                {# the picks ride in hidden inputs: the card is drawn text, not form
-                   controls, and /custom/more posts this same form #}
+                {# the card is drawn text, so the picks travel in hidden inputs #}
                 {% for line in typed %}{% if line.picked %}
                 <input type="hidden" name="lines" value="{{ line.idx }}">{% endif %}{% endfor %}
                 {%- endif %}
             </div>
         </div>
 
-        {# on every answer to a post, not only a full one, or a retry after a
-           cold wake starts from the default filters #}
+        {# on every answer, or a retry after a cold start loses its filters #}
         {% if sort_fields %}
-        {# a DIV and not a form, and it has to be: Apply resends the typed text
-           along with the filters, so it is inside the form above #}
+        {# a div, because it is inside the form above #}
         <div class="filter-bar">
             {% include "partials/filters.html" %}
-            {# the same cluster /search carries, in the same order and for the
-               same reason: the direction sits before the field so picking a
-               sortable field does not shove the field out from under the
-               cursor that just used it #}
+            {# the direction comes first, or picking a field moves it out from under the cursor #}
             <span class="filter-actions">
                 {% set spec = sort_fields[sort_field] %}
                 <select name="dir" aria-label="which end first" class="sort-dir"
@@ -140,11 +116,7 @@
     </form>
 
     {% if answered %}
-    {# RULES TEXT ALONE, which is why it is worded "its rules text" where
-       /unique says "this card". a printed card typed in here reads a different
-       percent from its own /unique page, because that one blends the concept
-       axis in and this one cannot: inferring the concept side from typed text
-       measured at rank correlation 0.43 against the stored value #}
+    {# "its rules text" and not "this card", because the tag half is not measured here #}
     <p class="custom-standing">{{ words }}</p>
     <p class="custom-standing-note">Counted on your rules text alone, against every
     commander-legal card: whatever printed line comes closest to your most unusual one is
@@ -159,9 +131,7 @@
     {% if not results %}
     <p class="message">Nothing matched with these filters.</p>
     {% endif %}
-    {# report=false drops the "?" on each card: it files a bad match against the
-       SEARCHED card, and a card somebody typed is not in the database to be
-       reported against #}
+    {# a typed card is not in the database to report against #}
     {% set report = false %}
     {% include "partials/results.html" %}
     {% endif %}
@@ -170,13 +140,8 @@
 
 {% block scripts %}
 <script>
-    //the token -> url map manaFill in card-frames.js renders rules text with, for the
-    //cards load more adds. the server-rendered ones above went through app.py's
-    //mana filter instead
     window.MANA_URLS = {{ mana_urls() | tojson }};
     {%- if sort_fields %}
-    //the direction options belong to whichever field is picked, so changing the
-    //field has to rewrite them and reset it to that field's own end
     window.SORT_DIRS = {{ sort_fields | tojson }};
     {%- endif %}
 </script>

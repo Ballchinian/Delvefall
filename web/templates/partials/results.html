@@ -1,31 +1,14 @@
-{% set report = report | default(true) %}{# every card carries all five readings in all five sorts. the focus
-           class is the only thing that changes, and the css moves the ink to
-           the figure being sorted on.
-           results-grid names the ONE grid that is the page rather than a panel
-           inside one, which is what lets the css widen it past the reading
-           column. the swap and deck grids sit inside a reading and stay in it
-
-           shared by /search and /custom. report=false drops the "?" on
-           each card, which files a bad-match report against the SEARCHED
-           card, and a typed card is not in the database to report against.
-
-           the {%- tags below are load bearing. this renders byte for byte
-           what search.html held inline, and a tag on a line of its own
-           would add that line's whitespace to every page
-        #}
+{% set report = report | default(true) %}
         <div class="card-grid results-grid {{ focus }}" role="list">
             {% for r in results %}
             <div class="result" role="listitem">
-                {# the ? is the misplaced-card report, it fades in with the
-                   rest of the hover overlay #}
                 <div class="card-frame" data-sideways="{{ '1' if r.sideways else '' }}" data-flip="{{ '1' if r.flip else '' }}" data-back="{{ r.image_back }}">
-                    {# the name under it is the same link, so the picture is not a second stop #}
+                    {# the name below is the same link #}
                     <a href="/search?q={{ r.name | urlencode }}" data-card="{{ r.name }}" data-scryfall="{{ r.scryfall_uri }}" title="search {{ r.name }} here. ctrl-click to open it on scryfall" tabindex="-1" aria-hidden="true">
                         <img src="{{ r.image }}" alt="" width="488" height="680" loading="lazy">
                     </a>
                     {%- if report %}
-                    {# a grid of buttons all named "?" without the label. the
-                       script-built copies in dom.js carry the same one #}
+                    {# a grid of buttons all named "?" otherwise #}
                     <button type="button" class="report-flag" data-id="{{ r.oracle_id }}" data-name="{{ r.name }}"
                             title="shouldn't be here? report this as a bad match"
                             aria-label="report {{ r.name }} as a bad match">?</button>
@@ -42,16 +25,12 @@
                 <p>{{ r.more_text }}</p></details>
                 {% endif %}
                 {% if r.concept_tags %}
-                {# no percentage alongside: the card already prints its match
-                   on the badge above #}
                 <div class="concept-tags" title="community tags shared with your card">{{ r.concept_tags }}</div>
                 {% endif %}
             </div>
             {% endfor %}
         </div>
 
-        {# pages the current tier, or steps down to the next band and says in
-           words how much worse it gets #}
         {% if has_more or next_band %}
         <div class="load-more-wrap">
             <button id="load-more"{% if next_band %} data-next="{{ next_band.lo }}" data-words="{{ next_band.words }}"{% endif %}>

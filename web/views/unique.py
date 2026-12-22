@@ -14,19 +14,9 @@ from logic.uniqueness import (UNIQUE_BLEND_SQL, UNIQUE_POOL_SQL, UNIQUE_TOP, uni
 
 bp = Blueprint("unique", __name__)
 
-#the /unique page deals this many cards per request. one at a time, its the
-#counterpart to scryfall's random card button
 UNIQUE_PAGE = 1
 
-#the window is RELATIVE: the draw happens among cards within UNIQUE_BAND of
-#whatever the best available one scores. a fixed "top 100 unseen" works only
-#while the pool is deep, and with filters on the hundredth card sits miles below
-#the first, so a 25% follows a 3%.
-#
-#the two bounds pull against each other. MIN_POOL widens a thin band, so the page
-#is not one running order every visitor walks. MAX_DROP caps that widening: the
-#top of the concepts axis is one card at 100, then 83, 81, then a crowd at 67, and
-#an unbounded "top 25" there deals a 67 and a 100 in the same breath
+#relative to the best card left, because a fixed count reaches far down the list once filters are on
 UNIQUE_BAND = 0.05
 
 UNIQUE_MIN_POOL = 25
@@ -43,7 +33,6 @@ def unique():
 
 
 def card_json(c, currency, standing):
-    #layout and image_back are what let the page offer rotate and turn-over
     price = price_label(c, currency)
     rank, below, total = standing
     return {
@@ -61,8 +50,7 @@ def card_json(c, currency, standing):
         "salt": salt_label(c["salt"]),
         "age": age_label(c["released_at"]),
         "unique_words": unique_words(rank, below, total),
-        #empty in the tie at the bottom, which unique_words gives no number: its
-        #rank is only where the tie starts, 7,253 cards wide
+        #no rank in the tie at the bottom, which is 7,253 cards wide
         "unique_rank": "#{:,} of {:,} cards".format(rank, total) if below else "",
         "unique_line": c["unique_line"] or "",
     }
@@ -70,26 +58,19 @@ def card_json(c, currency, standing):
 
 @bp.route("/unique/cards", methods=["POST"])
 def unique_cards():
-    #a RANDOM draw from everything that qualifies, never the top of a ranking.
-    #the seen list arrives as a json BODY because after enough dealing it
-    #outgrows what a url can carry
+    #a body and not a url, which the list of seen cards outgrows
     filters = read_filters()
     body = json_body()
     seen = []
-    #the browser caps its list at 2000, the [-4000:] is the server not
-    #taking its word for it: newest entries win, a hand-rolled megalist
-    #can't make the query chew through millions of uuids
+    #the newest 4000, because a hand made list could be any size
     for s in body.get("seen", [])[-4000:]:
-        #only real uuids get through to the query, anything else in
-        #localStorage was not put there by us
+        #localStorage can hold anything
         try:
             seen.append(str(uuid.UUID(str(s))))
         except ValueError:
             pass
 
     where, fparams = filter_sql(filters)
-    #no uniqueness bar: the dealer works from whatever is left rather than from
-    #a number anyone has to learn
     cond = """
         FROM cards c
         WHERE """ + UNIQUE_POOL_SQL + """
@@ -97,9 +78,6 @@ def unique_cards():
     params = [seen] + fparams
     with pool.connection() as conn:
         remaining = conn.execute("SELECT count(*) AS n" + cond, params).fetchone()["n"]
-        #the shortlist first, ids and scores only. picking from it here rather
-        #than in sql keeps the band rule (see UNIQUE_BAND) in one readable
-        #place, and costs a second round trip for one card's worth of columns
         shortlist = conn.execute("SELECT c.oracle_id, " + UNIQUE_BLEND_SQL + " AS u" + cond +
                                  " ORDER BY u DESC LIMIT %s",
                                  params + [UNIQUE_WINDOW]).fetchall()
@@ -108,10 +86,6 @@ def unique_cards():
             best = shortlist[0]["u"]
             near = [r for r in shortlist if r["u"] >= best - UNIQUE_BAND]
             if len(near) < UNIQUE_MIN_POOL:
-                #reach further down the list for company, but not past the
-                #point where the extra cards stop being "the most unique
-                #ones left". the best card always clears this itself, so the
-                #pool can never come back empty
                 near = [r for r in shortlist[:UNIQUE_MIN_POOL] if r["u"] >= best - UNIQUE_MAX_DROP]
             picked = random.sample(near, min(UNIQUE_PAGE, len(near)))
         rows = []
@@ -124,20 +98,12 @@ def unique_cards():
 
     cur = read_currency()
     cards = [card_json(c, cur, s) for c, s in zip(rows, standings)]
-    #remaining counts whats left AFTER this deal, so the frontend knows when
-    #the well is dry without another request
     return {"cards": cards, "remaining": remaining - len(cards)}
 
 
 @bp.route("/unique/card")
 def unique_card():
-    #one card the browser has already been dealt, looked up by id for the
-    #back/forward history arrows on /unique. same shape as a fresh deal so
-    #the frontend renders both identically. cards can vanish from the
-    #database between visits (scryfall drops them, filters tighten), so
-    #null just means "this history entry died". a card with no score or no
-    #tags is one the deal would never hand out, and unique_standing cannot
-    #rank None
+    #null means the card has left the database or no longer qualifies
     try:
         oid = str(uuid.UUID(request.args.get("id", "")))
     except ValueError:
@@ -148,7 +114,6 @@ def unique_card():
                          (oid,)).fetchone()
         if c is None:
             return {"card": None}
-        #counted against the pool the page's illegal box names, as a fresh deal is
         standing = unique_standing(conn, c["blended_u"], request.args.get("illegal") == "1",
                                    c["legal_commander"])
     return {"card": card_json(c, read_currency(), standing)}

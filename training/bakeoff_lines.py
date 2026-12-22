@@ -1,8 +1,3 @@
-#scores candidate embedding models against the hand built triplet list in
-#bakeoff_lines.md. a triplet passes when the anchor line lands closer to the
-#should-match card than to the should-not card, each candidate card's BEST
-#matching line counting, same as the real engine.
-
 import os
 import sys
 import csv
@@ -11,31 +6,24 @@ import gc
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from common.cards import clean_line
 
-#(label, huggingface id, prompt prepended to every line or None)
-#embeddinggemma and qwen3 are trained to expect a task prompt, the others not
+#embeddinggemma and qwen3 expect a prompt, the others do not
 MODELS = [
     ("all-MiniLM-L6-v2 (current)", "sentence-transformers/all-MiniLM-L6-v2", None),
     ("bge-small-en-v1.5", "BAAI/bge-small-en-v1.5", None),
     ("gte-modernbert-base", "Alibaba-NLP/gte-modernbert-base", None),
     ("EmbeddingGemma-300m", "google/embeddinggemma-300m", "task: sentence similarity | query: "),
     ("Qwen3-Embedding-0.6B", "Qwen/Qwen3-Embedding-0.6B", "Instruct: Retrieve semantically similar text.\nQuery: "),
-    #trained by training/train.py. it learned with the sentence similarity
-    #prompt, so it must always be used with the same one
+    #trained with this prompt, so always used with it
     ("mtg-tuned EmbeddingGemma", os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "mtg-tuned-embeddinggemma-300m"),
      "task: sentence similarity | query: "),
 ]
 
-#both invocation styles work: -m puts the repo root on the path, a direct path
-#puts only training/ there, and examfile has to be importable either way
+#works with -m or by path, and each puts a different folder on the path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import examfile
 
 
-#the exam itself lives in exams/bakeoff_lines.md, so the file people edit
-#is the file that scores. a candidate card carries every line the engine would
-#see for it and its best matching one counts, which is why the file joins those
-#lines with + rather than quoting only the interesting one
 def _load():
     out = []
     for i, e in enumerate(examfile.read("bakeoff_lines")["Triplets"], 1):
@@ -66,7 +54,6 @@ def run_model(label, model_id, prompt):
     model = SentenceTransformer(model_id, device="cpu",
                                 model_kwargs={"torch_dtype": torch.float32})
 
-    #every unique cleaned line embeds once
     texts = []
     for num, name, anchor, pos, neg in TRIPLETS:
         texts.append(cleaned(anchor[0], anchor[1]))

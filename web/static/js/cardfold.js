@@ -1,14 +1,4 @@
-//the batching behind partials/deckcards.html. every card is already in the page,
-//so this REVEALS rather than fetches: a pasted deck is a POST result with no url
-//to ask at.
-//
-//wires ANY .deck-card-fold, so including the partial twice gets two independent
-//folds.
-//
-//standing.js has its own version of this against the panel machinery. not worth
-//merging: that one keeps two lists in step through a reordering, this one moves
-//a class on one grid
-
+//every card is already in the page: a pasted deck has no url to fetch more from
 (function () {
     var folds = document.querySelectorAll(".deck-card-fold");
     if (!folds.length) return;
@@ -23,10 +13,7 @@
         var left = more.querySelector(".deck-card-more-left");
         var shown = step;
 
-        /* read every time, NEVER captured at load: both pages that include this
-           fold replace tiles in the grid, so a captured list is nodes no longer
-           on the page and every class lands on a detached div. the symptom was a
-           swapped card past the first batch that "load more" could never reveal */
+        //read every time, because both pages replace tiles in the grid
         function tiles() {
             return Array.prototype.slice.call(grid.children);
         }
@@ -46,17 +33,11 @@
         }
 
         btn.addEventListener("click", function () {
-            /* clamped, or the label counts down through zero: it once offered to
-               "load the last -44" */
             shown = Math.min(shown + step, grid.children.length);
             paint();
-            /* enhanceCardFrames marks what it has done, so calling it again over
-               the whole grid is free */
             enhanceCardFrames(grid);
         });
 
-        /* closing resets to the first batch, so reopening does not land on all
-           hundred and the button counts from a known place */
         fold.addEventListener("toggle", function () {
             if (fold.open) {
                 enhanceCardFrames(grid);

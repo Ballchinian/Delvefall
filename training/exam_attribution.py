@@ -1,15 +1,4 @@
-#the exam for ingest/attribute.py: hand judged answers that outlive whatever the
-#scorer does today. after an attribute run, prints precision and recall per card:
-#    python -m training.exam_attribution.
-#
-#the rule for adding labels: list only the tags a line is GENUINELY about. a tag
-#the card carries for reasons outside its rules text (unique-mana-cost is about
-#the mana cost, invitational-card about where the card came from).
-#
-#known and accepted: "modal" lands on the mode lines rather than the "choose two"
-#header declaring the modality, because those lines neighbour other cards' mode
-#lines and the statistics genuinely say so. consistent, so the header is excluded
-#from scoring below rather than counted as a miss
+#"modal" lands on the mode lines and not on the header, so the header is not scored
 
 import os
 import sys
@@ -17,16 +6,14 @@ import sys
 import psycopg
 from psycopg.rows import dict_row
 
-#both invocation styles work: -m puts the repo root on the path, a direct path
-#puts only training/ there, and examfile has to be importable either way
+#works with -m or by path, and each puts a different folder on the path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import examfile
 
 
 def load_labels():
-    #card -> {line index: tags it is about}. "(none)" is an empty set, scored and
-    #expecting nothing; a line index absent from the file is not scored at all
+    #an empty set is scored as expecting nothing. a line left out is not scored
     labels = {}
     for e in examfile.read("exam_attribution")["Labels"]:
         per = {}

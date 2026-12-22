@@ -1,8 +1,3 @@
-{# the lines the parser could not read, each with a lookup to fix it in place.
-
-   the pair a fix produces (what the export wrote against what it meant) is
-   worth as much as the fix itself: a line a person could resolve and the parser
-   could not is a diagnosed parser bug, and it lands in the review queue #}
 <div class="deck-missing" id="deck-missing">
     <strong>{{ missing|length }} line{{ '' if missing|length == 1 else 's' }} didn't match a card:</strong>
     <ul class="deck-missing-list">
@@ -22,14 +17,10 @@
     <span class="deck-missing-why">Anything the site doesn't hold (a token, a sticker, a
     typo) is simply left out. If one of these is a real card, find it and it goes back into
     the list.</span>
-    {# its own copy of the list, and the fix writes into that field, so pressing
-       this reads the deck as corrected rather than as pasted #}
+    {# its own copy of the list, which the fix writes into #}
     <form class="deck-missing-again" method="post" action="{{ reread or '/deck/read' }}" hidden>
         <input type="hidden" name="list" value="{{ pasted or '' }}">
-        {# so a fix is a CORRECTION to the deck you are holding, not a second
-           copy on the shelf. the class matters as much as the value: on
-           /deck/open the entry may not exist yet when jinja draws this, and the
-           script fills it in the moment it does #}
+        {# so a fix corrects the saved deck instead of adding a second one #}
         <input type="hidden" name="did" class="deck-did-field" value="{{ did or '' }}">
         <input type="hidden" name="name" value="{{ deck_name or '' }}">
         <input type="hidden" name="commander" value="{{ commander or '' }}">

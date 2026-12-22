@@ -3,14 +3,11 @@
 
 {% block title %}Improving {{ deck_name or 'your deck' }} - Delvefall{% endblock %}
 
-{# a pasted list is nobody's business, and there is no url to come back to #}
 {% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
-{# the axis rides the whole page, not each grid: every card here is weighed on
-   the same one. the class /search and the standing panels use for the job #}
 <div class="guide precons deck-detail deck-swap {{ focus }}">
-    {# the list rides the link, so going back keeps the deck AND its name #}
+    {# a link would lose the deck and its name #}
     <form class="precon-back deck-back" method="post" action="/deck/open">
         <input type="hidden" name="list" value="{{ pasted }}">
         <input type="hidden" name="did" value="{{ did }}">
@@ -22,21 +19,14 @@
     </form>
 
     <h1>Making {{ deck_name or 'this deck' }} {{ goal }}</h1>
-    {# the total is what this session offers, not the whole queue. cards with
-       nowhere to go are stepped over silently and named at the end, so the
-       position can jump by more than one #}
+    {# cards with no replacement are skipped, so the position can jump #}
     <p class="deck-detail-sub">
         Card <span id="swap-at">1</span> of <span id="swap-checked">{{ batch }}</span>,
         worst first.
-        {# revealed by swap.js, which is the half that knows whether there is a
-           place to lose #}
         <button type="button" class="swap-restart" id="swap-restart" hidden>Start again from
         the worst card</button></p>
 
-    {# the second reset: a new metric is a new walk, so this posts the deck back
-       to /deck/swap rather than trying to reorder the queue in place. the list
-       is rewritten by swap.js on every decision, or this would hand back the
-       deck as it was before the session #}
+    {# a new metric is a new walk, so this posts again #}
     <form class="deck-swap-axis" method="post" action="/deck/swap">
         <input type="hidden" name="list" value="{{ pasted }}">
         <input type="hidden" name="did" value="{{ did }}">
@@ -53,8 +43,6 @@
         <button type="submit" id="swap-axis-go">Walk it again</button>
     </form>
 
-    {# up here with the count it is about, so finishing a batch does not mean
-       scrolling back past everything decided so far #}
     <div class="swap-actions swap-more" id="swap-more" hidden>
         <button type="button" class="swap-keep-going" id="swap-keep-going">Check
         <span id="swap-more-left"></span> more cards</button>
@@ -66,93 +54,51 @@
     match on.</p>
     {% else %}
 
-    {# the page opens on this and swap.js clears it. finding your place is the
-       first thing that happens here, and a page resolving a card at a time in
-       front of you looks like it is malfunctioning rather than deciding #}
     <p class="swap-loading" id="swap-loading" role="status" aria-label="finding your place">
         <span class="swap-loading-mark" aria-hidden="true"></span></p>
 
-    {# one card at a time, the queue is walked and not dumped. hidden until the
-       script knows which card that is #}
     <div id="swap-live" hidden>
-        {# no label repeating the figure that queued this card: the card below
-           prints all four already, so it would read "salt 1.32" above a card
-           saying salt 1.32 #}
         <div class="swap-out">
             <span class="swap-label">Out</span>
         </div>
         <div class="swap-out-card" id="swap-out-card"></div>
 
-        {# skip is pressed over and over, so it stays up next to the card
-           rather than under the grid. back is second and hidden until there is
-           somewhere to go, or the constant control shifts under the cursor the
-           first time a decision gets made #}
         <div class="swap-actions swap-actions-top">
             <button type="button" class="swap-skip" id="swap-skip">Keep it, next card</button>
             <button type="button" class="swap-back" id="swap-back" hidden>&larr; Back a card</button>
         </div>
 
-        {# the only thing on screen that says an answer arrived, a card was
-           stepped over, or the pickers narrowed it to nothing #}
         <p class="deck-section-note" id="swap-note" role="status" aria-live="polite">Looking for
         replacements&hellip;</p>
 
-        {# proposing a card for somebody's deck is a stronger claim than
-           listing similar ones. "missing" is not offered here, the partial
-           says why #}
         {% with mode = 'swap' %}{% include "partials/reportbar.html" %}{% endwith %}
 
-        {# every figure carries its verdict against the card leaving #}
         <div class="card-grid swap-grid" id="swap-options" role="list"></div>
-        {# already in the page: the server sends the whole list and the browser
-           reveals a batch, so this costs no round trip #}
         <div class="load-more-wrap">
             <button type="button" id="swap-options-more" hidden></button>
         </div>
     </div>
 
-    {# named rather than silently dropped: a card that vanishes reads as the
-       tool missing it, and "nothing does this job" is a real finding #}
+    {# named, because "nothing does this job" is a finding #}
     <div class="swap-nothing" id="swap-nothing" hidden>
         <h2>Nothing close enough</h2>
         <p class="deck-section-note">No card does what these do and moves the deck
-        {{ goal }}, so they were passed over rather than swapped for something worse.{#
-           filled by the script, because the mana value band can make "no card
-           does what these do" false: right effect, wrong cost #}
+        {{ goal }}, so they were passed over rather than swapped for something worse.
         <span id="swap-nothing-cost"></span></p>
         <ul class="swap-made" id="swap-nothing-list"></ul>
-        {# "nothing does this job" is easier to argue with in front of the card #}
         <details class="deck-card-open" id="swap-nothing-box">
             <summary>View these card images</summary>
             <div class="card-grid swap-grid" id="swap-nothing-cards"></div>
         </details>
     </div>
 
-    {# the deliverable: without a list to paste back, the session evaporates #}
     <div id="swap-done" tabindex="-1" hidden>
-        {# was a second copy here with its own ids, which is how this page and
-           /deck/view came to disagree about the heading and about whether a
-           card could be put back.
-
-           whole_list off: this page is THIS VISIT, /deck/view is the deck. the
-           partial still renders the box, and swap.js reveals it for a deck the
-           shelf could not take, which has nowhere else for the list to live #}
+        {# this visit only: /deck/view shows the whole deck #}
         {% with whole_list = false %}{% include "partials/deckchanges.html" %}{% endwith %}
 
-        {# no whole-deck fold here either, for the same reason as the list: the
-           deck is what /deck/view is for, and 96 card images under a review of
-           two swaps buries the two swaps #}
-
-        {# not in the partial: /deck/view has mode rows here, this page has
-           finishing #}
         <p class="swap-again-line"><a class="swap-again" href="/deck">Read another deck</a></p>
 
-        {# carries the SWAPPED list. the fields render with the original,
-           because that is all jinja knows at build time, and the script
-           overwrites them as the session goes.
-
-           view first: the whole list and everything this deck has ever had
-           lives there now, so it is where the finished session hands off to #}
+        {# swap.js rewrites these fields with the swapped list #}
         <div class="deck-modes-pick deck-modes-after">
             {{ ways.way("/deck/view", "View it", "See the cards", pasted,
                         body="The deck as it now stands, as cards, with the whole list to
@@ -168,8 +114,7 @@
     {% endif %}
 </div>
 
-{# no session on the server: every request states its own deck, so nothing is
-   stored, expired or cleaned up, and closing the tab ends it #}
+{# nothing is kept on the server, so each request states its own deck #}
 <script id="swap-data" type="application/json">{{ {
     'queue': queue,
     'deck': deck_ids,
@@ -186,7 +131,6 @@
 
 {% block scripts %}
 <script>
-/* the token -> svg map manaFill needs, same as the results and unique pages */
 window.MANA_URLS = {{ mana_urls() | tojson }};
 </script>
 <script type="module" src="{{ static_url('js/swap.js') }}"></script>

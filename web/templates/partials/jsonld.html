@@ -1,14 +1,4 @@
-{# the structured data every page shapes the same way. one definition, because
-   five pages emitting this json by hand is five chances for one of them to
-   drift, and google validates each page on its own so drift is silent #}
-
-{# the trail google prints under a result in place of the raw url. search
-   console already reports 780 of these valid, so this is the shape that works,
-   handed to the pages that had none.
-
-   the LAST crumb carries NO item: it is the page itself, the canonical above it
-   already says where that is, and naming it twice is how the two come to
-   disagree. `trail` is (name, url) pairs, url None on that last one #}
+{# the last crumb has no url, because the canonical already says where the page is #}
 {% macro crumbs(trail) -%}
 <script type="application/ld+json">
 {
@@ -23,13 +13,7 @@
 </script>
 {%- endmacro %}
 
-{# a page whose CONTENT is a ranking, in the summary form: positions and urls,
-   no names, so a hundred rows cost about 7kb rather than restating the page.
-   only for a list already rendered in the html, never one fetched on open.
-
-   NO itemListOrder. it names which way the VALUES run, /precons reads its
-   metrics from either end, and a claim nothing checks is a claim that goes
-   wrong quietly. the positions carry the order by themselves #}
+{# only for a list that is in the html. no itemListOrder, because /precons reads both ways #}
 {% macro ranked(name, urls) -%}
 <script type="application/ld+json">
 {

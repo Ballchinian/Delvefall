@@ -1,36 +1,16 @@
-#does web/autotags.py still do what training/exam_autotags.py does?
-#
-#the chip rule was PORTED, and the numbers behind it (98% marked precision at 5
-#chips, list overlap 0.71) belong to the exam's copy. a constant nudged on one
-#side, or a roll-up that takes a sum where the other takes a best, and the site
-#quietly stops being the thing that was measured.
-#
-#    python tools/check_autotags.py --cards 50
-#with DATABASE_URL set. READ ONLY.
-#
-#BOTH SIDES GET THE SAME INPUTS. each card's line vectors, its ten nearest
-#neighbours and their tags, and its probe scores are fetched ONCE out of the
-#live database, then handed to the exam's own functions and to the site's. so a
-#difference here is a difference in the two rules and nothing else.
-#
-#that is deliberately not how the exam runs on its own: it reads a frozen copy
-#of the tables and scores each card with probe_crossfit.npz, the half-probe that
-#never saw it, which is what makes ITS published numbers honest. neither of
-#those belongs in a question about whether two pieces of code agree.
+#both rules get the same live rows, so any difference is between the rules
 
 import os
 import sys
 import argparse
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-#web/ first, its modules importing each other by bare name
+#web/ first, because its modules import each other by bare name
 sys.path.insert(0, os.path.join(ROOT, "web"))
 sys.path.insert(0, os.path.join(ROOT, "training"))
 sys.path.insert(0, ROOT)
 
-#the exam is numbered in ints: lines and tags are indexes into its frozen
-#arrays. the site is named in text. this stands in for its Data object and hands
-#its functions live rows under the numbers they expect
+#the exam numbers its lines and tags, so this dresses live rows as its data
 class Standin:
     def __init__(self, tags):
         self.tags = list(tags)
@@ -45,7 +25,6 @@ class Standin:
 
 
 def both_sides(conn, card, known):
-    #one fetch, two rules. returns (site chips, exam chips) as {tag: score}
     import numpy as np
 
     import autotags
@@ -53,8 +32,7 @@ def both_sides(conn, card, known):
     from mirror import EMBED_COL
     from views.custom import line_neighbours, probe_rows
 
-    #the column line_neighbours searches, or a trial column's neighbours are
-    #found for the other model's vectors
+    #must be the column line_neighbours searches
     lines = conn.execute("""
         SELECT id, """ + EMBED_COL + """ AS embedding FROM lines
         WHERE oracle_id = %s AND NOT whole ORDER BY id
@@ -62,8 +40,7 @@ def both_sides(conn, card, known):
     if not lines:
         return None, None
     vectors = [r["embedding"].to_numpy() for r in lines]
-    #the card is kept out of its own neighbours, the way the exam scores one:
-    #otherwise its own lines are the nearest ten and the vote is its own tags
+    #kept out of its own neighbours, or the vote is its own tags
     around = line_neighbours(conn, vectors, card)
 
     ids = [r["id"] for rows in around for r in rows]
@@ -75,24 +52,19 @@ def both_sides(conn, card, known):
 
     banned = {t for t, is_banned in known if is_banned}
 
-    #---- the site's rule ----
     share_in = [[(r["sim"], carried.get(r["id"], ())) for r in rows] for rows in around]
     mine = autotags.chips(autotags.blend(autotags.probe_scores(probe),
                                          autotags.share_scores(share_in)), banned=banned)
 
-    #---- the exam's own rule, over the same rows ----
     every = sorted({t for t, _ in known} | {t for ts in carried.values() for t in ts})
     d = Standin(every)
     d.card_lines[0] = list(range(len(vectors)))
-    #the exam reads its neighbours out of one big array per line index, so the
-    #live rows are filed under this card's line positions
     for q, rows in enumerate(around):
         d._near[q] = (np.array([r["id"] for r in rows], dtype=np.int64),
                       np.array([r["sim"] for r in rows], dtype=np.float64))
     for line_id, tags in carried.items():
         d.line_tags[line_id] = {d.tag_of[t] for t in tags if t in d.tag_of}
-    #probe_scores and banned read a module level cache rather than taking
-    #arguments, so they are seeded instead of called with anything
+    #these read a module cache, so it is filled by hand
     ea._probe["idx"] = {q: [d.tag_of[t] for t in scores] for q, scores in enumerate(probe)}
     ea._probe["p"] = {q: list(scores.values()) for q, scores in enumerate(probe)}
     ea._probe["ban"] = {d.tag_of[t] for t in banned if t in d.tag_of}
@@ -133,10 +105,7 @@ def main():
             mine, theirs = both_sides(conn, card["oracle_id"], known)
             if mine is None:
                 continue
-            #the SCORES too, not just which tags came out: a blend that drifts
-            #without changing this card's picks is still a rule that has moved,
-            #and it would change somebody else's picks. both sides do the same
-            #arithmetic on the same floats, so exactly equal is the right bar
+            #the scores too, because a changed blend can leave this card's picks alone
             if set(mine) == set(theirs):
                 if all(abs(mine[t] - theirs[t]) < 1e-12 for t in mine):
                     same += 1
@@ -146,9 +115,7 @@ def main():
                                    [], []))
             elif sorted(round(s, 12) for s in mine.values()) == \
                     sorted(round(s, 12) for s in theirs.values()):
-                #the same scores, a different pick among tags tied at the cut:
-                #the exam breaks that tie on its own tag numbers and the site on
-                #the tag's name. not a disagreement about the rule
+                #a tie at the cut is broken by number in the exam and by name on the site
                 tied.append((card["name"], sorted(set(mine) ^ set(theirs))))
             else:
                 differ.append((card["name"], sorted(set(theirs) - set(mine)),

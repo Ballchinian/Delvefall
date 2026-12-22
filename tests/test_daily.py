@@ -1,7 +1,3 @@
-#the scheduled job's promises: the steps run in order, a step that fails stops
-#the ones that read what it writes, and a step that hangs is ended, because
-#railway skips every later run while one is still going
-
 import os
 import subprocess
 
@@ -13,7 +9,6 @@ from ingest import daily
 
 @pytest.fixture
 def step(tmp_path, monkeypatch):
-    #real modules in real processes, each noting that it ran
     ran = tmp_path / "ran.txt"
     ran.write_text("")
     monkeypatch.setenv("PYTHONPATH", str(tmp_path))

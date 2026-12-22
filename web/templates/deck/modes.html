@@ -3,7 +3,6 @@
 
 {% block title %}{{ deck_name or 'What next' }} - Delvefall{% endblock %}
 
-{# a pasted list is nobody's business, and there is no url to index anyway #}
 {% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
@@ -12,28 +11,18 @@
 
     <h1 id="deck-title">{{ deck_name or 'Your deck' }}</h1>
 
-    {# proof the list arrived whole. an import that quietly read 40 of your 100
-       cards is the failure nobody notices until the numbers look wrong #}
+    {# an import that read 40 of 100 cards shows up here first #}
     <p class="deck-detail-sub">{{ matched }} card{{ '' if matched == 1 else 's' }} read in{% if missing %},
     {{ missing|length }} not found{% endif %}.</p>
 
-    {# /deck refuses a full shelf at the paste box, which covers every ordinary
-       way in. this is for the ways that do not pass through it, a precon handed
-       straight to the lens above all. a note and not a block: everything on the
-       page works, the deck just will not be here tomorrow #}
+    {# a precon handed straight here skips /deck, which refuses a full shelf #}
     <p class="deck-error" id="deck-save-full" hidden>This deck is not saved:
     your saved decks are full. Forget one on <a href="/deck">the deck page</a> and read this
     deck again to keep it.</p>
 
     {% if missing %}{% with reread = '/deck/read' %}{% include "partials/missing.html" %}{% endwith %}{% endif %}
 
-    {# the parser is blind to which board a card was in, on purpose, and an
-       import only sometimes says, so the page asks. the answers are the deck's
-       own legends, filtered in the browser rather than on the server.
-
-       two boxes and not one: a single "who's the commander?" whose answer
-       silently became the name as well meant a deck could not be called
-       anything else #}
+    {# asked, because an import only sometimes says which card leads #}
     <div class="deck-lead" id="deck-lead">
         <label for="deck-lead-input">Who's the commander?</label>
         <div class="deck-lead-search">
@@ -43,9 +32,6 @@
             <button type="button" class="deck-lead-clear" id="deck-lead-clear">Clear</button>
             <div class="deck-lead-hits" id="deck-lead-hits"></div>
         </div>
-        {# revealed by modes.js only when the card above can HAVE one, and filled
-           on its own when the deck holds exactly one card it may sit beside.
-           its options are that card's mates, worked out server side #}
         <div class="deck-lead-pair" id="deck-lead-pair" hidden>
             <label for="deck-lead-two">And their partner?</label>
             <div class="deck-lead-search">
@@ -56,7 +42,6 @@
             </div>
         </div>
 
-        {# the escape hatch for the person running three Krenko decks #}
         <label for="deck-name-input" class="deck-lead-second">Deck Name</label>
         <div class="deck-lead-search">
             <input id="deck-name-input" type="text" spellcheck="false" autocomplete="off"
@@ -65,26 +50,19 @@
         </div>
     </div>
 
-    {# seen is deliberately EMPTY here: the unmatched lines are settled on THIS
-       page and none of the three below draws them. it matters on rows pointing
-       back at /deck/open, which do draw them, and those take the default '1' #}
+    {# seen is empty, because the missed lines are settled on this page #}
     <div class="deck-modes-pick">
-        {# first because it answers "did all of it arrive" directly #}
         {{ ways.way("/deck/view", "View it", "See the cards", pasted,
                     body="Every card in the deck, as cards, with the list to copy and
                           whatever has been changed since it was imported.",
                     name=deck_name, commander=commander, did=did, seen='') }}
 
-        {# "compare", not "read": next to "view it" they were two words for
-           looking at something, and only the sentence underneath told them
-           apart #}
         {{ ways.way("/deck/read", "Compare it", "See the reading", pasted,
                     body="How original it is, how salty, what it costs, how played its
                           cards are and how old, each one placed against every Commander
                           precon.",
                     name=deck_name, commander=commander, did=did, seen='') }}
 
-        {# the axis picker comes with the row, see partials/deckways.html #}
         {{ ways.way("/deck/swap", "Change it", "Walk it card by card", pasted,
                     body="Walk the deck a card at a time, worst first, and swap what you
                           want to. What you change is kept in this browser.",
@@ -92,8 +70,6 @@
     </div>
 </div>
 
-{# the whole candidate list up front rather than a lookup per keystroke: the
-   answer is one of about two cards we already hold #}
 <script id="deck-lead-data" type="application/json">{{ picker | tojson }}</script>
 <script id="deck-remember" type="application/json">{{ {
     'text': pasted,

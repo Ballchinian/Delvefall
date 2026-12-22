@@ -1,7 +1,4 @@
-#a frozen local copy of everything tag inference reads, so exam_autotags.py runs
-#offline and never touches production. read-only connection.
-#    python training/freeze_tagdata.py
-#with DATABASE_URL set, or in .env. writes training/tagdata/, about 250mb
+#read only, because DATABASE_URL is the live site's
 
 import os
 import sys
@@ -37,7 +34,6 @@ def dump(name, obj):
 
 
 def columns(conn, sql, names):
-    #column-oriented, so a 300k row table loads as a handful of lists
     out = {n: [] for n in names}
     for row in conn.execute(sql):
         for n, v in zip(names, row):
@@ -52,7 +48,7 @@ def main():
     counts = {}
     t0 = time.time()
 
-    #::vector so the copy reads the same before and after the halfvec swap
+    #::vector, so either column type reads the same
     print("lines, one binary copy...")
     ids, owners, texts, faces, nn = [], [], [], [], []
     emb = np.zeros((70000, DIM), dtype=np.float32)

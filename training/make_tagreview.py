@@ -1,18 +1,4 @@
-#builds training/exams/make_tagreview.md, the hand judged answer to "is this
-#tag about what the rules text says?"
-#
-#learnable_tags() in make_training.py keeps a tag if the CURRENT model puts its
-#cards in one tight blob, which is a different question and in the 0.5 to 0.75
-#band mostly a wrong one: ramp (0.638), rummage (0.541), scry-like (0.525),
-#converge (0.538) and triggered-ability (0.727) are all printed in plain words
-#and all excluded. using a model to decide what its successor may learn is
-#circular, and it costs exactly the mechanics a retrain is meant to fix.
-#
-#so the AUC answers "already well represented" and this file answers "learnable
-#in principle".
-#    python training/make_tagreview.py
-#with DATABASE_URL set. it MERGES: verdicts already in make_tagreview.md win and
-#anything new arrives as ?, so rerunning after a tagger update loses no decision
+#the AUC says what the current model already knows, so a person decides what the next one may learn
 
 import os
 import re
@@ -23,32 +9,14 @@ import psycopg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "traindata")
-#with the other hand-marked files, not beside the script: nothing can rebuild the
-#verdicts in it, and it is an INPUT on every run after the first
+#written by hand, so nothing can rebuild it
 REVIEW = os.path.join(HERE, "exams", "make_tagreview.md")
 
-#the four verdicts and what each means downstream:
-#  text  the rules text says this. train on it, attribute it to lines normally
-#  card  true of the card but not of any one line (mana cost, type line, colour
-#        identity). never a training pair, and the step 2 card_level candidate:
-#        it should survive picking a line, not vanish
-#  junk  not about gameplay at all (provenance, art, a rules curiosity). never
-#        train, never attribute
-#  ?     not yet judged
+#text: train on it. card: true of the card, not of a line. junk: not about play. ?: not judged
 VERDICTS = ("text", "card", "junk", "?")
 
-#seeds, and only for tags make_tagreview.md has never listed. a verdict already in
-#the file wins, so revising one means editing the file rather than this dict.
-#
-#the typal-* and synergy-* families are settled by counting: of the 42 typal tags
-#with 20+ cards, 89% of their cards print the thing the tag names in their own
-#rules text, and the named creature types are at 100% (typal-vampire 82 of 82,
-#typal-zombie 120 of 120). synergy-* is 80% the same way. the handful reading 0%
-#are slug WORDING rather than absent concepts, a card tagged synergy-blocker
-#saying "blocks" and typal-coupling never naming itself at all. the tag goes on
-#the card that cares about the type, not on every card that is that type
+#only for tags the file has never listed, because a verdict there wins
 PROPOSED = {
-    #plainly printed on the card
     "triggered-ability": "text", "symmetrical": "text", "burn-you": "text",
     "hate-green": "text", "gains-vigilance": "text", "toughness-matters": "text",
     "hate-artifact": "text", "untracked-indefinite-effect": "text",
@@ -87,11 +55,9 @@ PROPOSED = {
     "multiplayer": "text", "scry-like": "text", "prevent-cast": "text",
     "lockdown-creature": "text", "tuck-self": "text", "hate-token": "text",
 
-    #true of the card, not of any line on it
     "color-break": "card", "unique-mana-cost": "card", "phyrexian-mana-cost": "card",
     "utility-land": "card", "class-type-only": "card", "multiple-species-types": "card",
 
-    #nothing to do with how the card plays
     "meme": "junk", "dnd-monster": "junk", "rules-nightmare": "junk",
     "potentially-black-border": "junk", "fun-ruling": "junk", "day-zero-errata": "junk",
     "tmp-storyline-in-cards": "junk", "wth-storyline-in-cards": "junk",
@@ -99,8 +65,6 @@ PROPOSED = {
     "40k-model": "junk", "commander-set-booster-cards": "junk", "vanity-card": "junk",
     "deprecated-p-t-counter": "junk",
 
-    #tags the seed-averaged AUC excludes where a single draw did not. cantrip
-    #among them shows how much a lone draw moves the middle of the range
     "cantrip": "text", "hate-red": "text", "repeatable-mulch": "text",
     "power-matters-total": "text", "leaves-battlefield-trigger": "text",
     "synergy-party": "text", "synergy-enchantment": "text", "auto-buyback": "text",
@@ -118,46 +82,29 @@ PROPOSED = {
     "dnd-character": "junk", "staple-with-set-s-mechanic": "junk",
     "notorious-templating": "junk", "unprinted-token": "junk",
     "out-of-color-token": "card", "manaless-land": "card",
-    #the examples settle these: Traumatize mills half a library and Wanted
-    #Scoundrels hands an opponent Treasure, which is the text saying exactly the
-    #thing the tag is named for
     "division": "text", "donate-mana": "text",
 
-    #tags whose definition reaches for something off the line. the model is
-    #shown one line of rules text and nothing else, so a tag depending on the
-    #mana cost, the power and toughness or the card's colours cannot be learned
-    #from what it sees, however true it is. tagger's own descriptions convict
-    #these, each naming something the line does not carry:
+    #the definition needs something the line does not show
     "cheaper-than-mv": "card",      #"lower than the card's mana value"
     "hatebear": "card",             #"low-cost (2 MV or less) and low power/toughness"
     "doom-blade": "card",           #'2 MV "Destroy target creature, unless it is X"'
     "offcolor-ability": "card",     #"a mana cost outside the card's colors"
     "full-refund": "card",          #"mana equal to or greater than the amount spent"
     "manaless-value": "card",       #"value without untapped lands", ie weigh every cost
-    #and the same test applied to history and wording rather than to the card:
     "unique-cr-reference": "junk",  #"an entire rule in the CR just to cover this card"
     "references-keyword": "junk",   #"call back to a keyword from an older set"
-    #the phrasing IS the rules text: an ability worded so its own self-trigger is
-    #easy to miss is visible in the line and nowhere else
+    #the wording itself is the rules text
     "sneaky-self-trigger": "text",
 
-    #tags the AUC keeps, found by scanning the kept list for the shapes judged
-    #junk or card on the excluded side. the set-mechanic family scores 0.86 to
-    #0.999 because "enters tapped" templating really is distinctive text, which
-    #is the point: a high AUC says a tag is EASY TO SPOT, never that it is worth
-    #learning
+    #a high AUC says a tag is easy to spot, not worth learning
     "token-errata": "junk", "discard-with-set-s-mechanic": "junk",
     "burn-with-set-s-mechanic": "junk", "ramp-with-set-s-mechanic": "junk",
     "threaten-with-set-s-mechanic": "junk", "tapland-with-set-s-mechanic": "junk",
-    #judged text: "as long as you control a Vivien planeswalker" names a
-    #planeswalker in the text, which is a pattern a model can read. where the
-    #card came from is trivia, but what it says about a planeswalker is not
+    #a planeswalker named in the text is something a model can read
     "pwdeck-sidekick": "text",
 }
 
-#the kept side needs examining too, or a tag the AUC waves through gets trained
-#on with nobody having asked. reviewing all 547 is not an evening well spent, so
-#it is filtered to the shapes that turned out junk or card on the excluded side
+#reviewing all 547 is too much, so only the shapes that were junk elsewhere
 SUSPECT_KEPT = (
     r"storyline|booster|-model$|^40k|^dnd-|errata|black-border|vanity|invitational"
     r"|set-s?-mechanic|^staple|^bear-with|^meme|fun-ruling|notorious|rules-nightmare"
@@ -167,16 +114,7 @@ SUSPECT_KEPT = (
 
 
 def inherit_verdicts(parents, proposed):
-    #a slug pattern is the wrong tool for finding a family: SUSPECT_KEPT looks for
-    #"set-s-mechanic" and sails past counterspell-with-set-mechanic,
-    #giant-growth-with-set-mechanic and naturalize-with-set-mechanic, spelled
-    #without the s, all three in the training set at AUC 0.96 to 0.99.
-    #
-    #so this asks tagger's TREE instead of the spelling.
-    #staple-with-set-s-mechanic is a root with sixteen children, each naming a
-    #design slot ("bear" is a 2/2 for 2), so a tag under a junk root is junk until
-    #someone says otherwise. same principle as BLOCKED_ROOTS in ingest/tags.py.
-    #a verdict in the file still wins, so an inherited proposal is never a decision
+    #asked of the tree, because spelling misses counterspell-with-set-mechanic
     out = {}
     for tag in parents:
         seen, frontier = set(), list(parents.get(tag, ()))
@@ -193,8 +131,6 @@ def inherit_verdicts(parents, proposed):
 
 
 def read_verdicts():
-    #make_training.py imports this rather than keeping its own copy of the regex,
-    #so the two can never drift about what the file says
     if not os.path.exists(REVIEW):
         return {}
     out = {}
@@ -206,13 +142,7 @@ def read_verdicts():
 
 
 def trainable_tags(scores, bar):
-    #THE one place deciding which tags the pipeline may train on: make_training.py
-    #builds the pairs from this and exam_tags.py scores against it, so a model is
-    #never judged on a tag set it was not taught.
-    #
-    #a hand verdict outranks the AUC both ways, and exams/make_tagreview.md
-    #says why per tag. an unreviewed tag falls through to the AUC, and one left at
-    #? counts as unlearnable: not judged is not approved
+    #a hand verdict beats the AUC, and one left at ? is not trained on
     verdicts = read_verdicts()
     auc_keep = {t for t, a in scores.items() if a >= bar}
     if not verdicts:
@@ -256,12 +186,9 @@ def main():
     desc = {t: (d or "").strip() for t, d in conn.execute("SELECT tag, description FROM tags")}
     parents = {t: list(p or ()) for t, p in conn.execute("SELECT tag, parents FROM tags")}
     existing = read_verdicts()
-    #ancestry consults the file's verdicts as well as the proposals, or a root
-    #judged in the file rather than the dict would never reach its children
+    #the file's verdicts too, or a root judged there never reaches its children
     inherited = inherit_verdicts(parents, {**PROPOSED, **existing})
 
-    #short ones: a whole paragraph of oracle text does not help anyone judge a
-    #tag at a glance
     print("pulling examples...")
     examples = {}
     for tag, name, text in conn.execute("""
@@ -282,10 +209,6 @@ def main():
     conn.close()
 
     excluded = sorted((t for t, a in auc.items() if a < bar), key=lambda t: -auc[t])
-    #three ways a kept tag reaches the review: its slug looks like something
-    #already judged junk, the TREE puts it under something judged junk (catching
-    #families not spelled alike, which the slug missed), or a verdict already
-    #exists for it, in which case it belongs where it can be argued with
     flagged = sorted((t for t, a in auc.items()
                       if a >= bar and (re.search(SUSPECT_KEPT, t) or t in inherited
                                        or t in PROPOSED or t in existing)),
@@ -299,15 +222,12 @@ def main():
             return PROPOSED[tag]
         if tag in inherited:
             return inherited[tag]
-        #a rule rather than fifty dictionary lines, so a new typal tag next set
-        #arrives already judged
+        #a rule, so a new typal tag arrives judged
         if tag.startswith("typal-") or tag.startswith("synergy-"):
             return "text"
         return "?"
 
-    #a judged tag that fell out of the AUC population (renamed by tagger, or its
-    #single-line cards dropped under 10) is still listed, or regenerating would
-    #silently forget a human's decision. it keeps its verdict, minus a score
+    #still listed, or a regenerated file would forget the verdict
     unmeasured = sorted(t for t in existing if t not in auc)
 
     groups = {"?": [], "text": [], "card": [], "junk": []}
@@ -383,8 +303,7 @@ coming back.
                 continue
             f.write("\n## " + title + " (" + str(len(groups[kind])) + ")\n\n" + blurb + "\n\n")
             for tag in groups[kind]:
-                #judging a KEPT tag junk removes training data rather than adding
-                #it, so each one says which side of the bar it came from
+                #judging these junk removes training data, so they are marked
                 side = " **(the AUC keeps this one)**" if tag in kept_side else ""
                 score = ("auc %.3f" % auc[tag]) if tag in auc else "not measured this round"
                 f.write("- [" + verdict(tag) + "] `" + tag + "` "

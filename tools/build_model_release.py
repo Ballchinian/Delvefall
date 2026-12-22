@@ -1,24 +1,4 @@
-#packs the embedding weights into the tar that becomes a github release asset,
-#and writes embed/model_release.json so embed/fetch_model.py can find it.
-#
-#    python tools/build_model_release.py --source <a snapshot folder> [--out <dir>]
-#
-#source is a sentence-transformers folder, normally the hugging face cache
-#snapshot: ~/.cache/huggingface/hub/models--BallchinianMan--mtg-tagtuned-embeddinggemma-300m/snapshots/<revision>
-#NOT training/models/, which holds v1, the wrong model.
-#
-#run tools/check_embed_parity.py against the same folder FIRST. this script
-#checks that the files are there and the tar unpacks; it cannot tell one set of
-#weights from another, and the whole point of the release is that both images
-#get the ones the table was embedded with.
-#
-#the tar is UNCOMPRESSED: safetensors is already dense float data and gzip
-#spends minutes to save about a percent, on every docker build.
-#
-#it is also REPRODUCIBLE. names sorted, timestamps and ownership flattened, so
-#building it twice from the same folder gives the same sha256 and the hash in
-#model_release.json is something anyone can check rather than something only
-#this machine ever saw.
+#--source is the hugging face snapshot. training/models/ holds an older model
 
 import os
 import sys
@@ -35,9 +15,7 @@ RELEASE = os.path.join(ROOT, "embed", "model_release.json")
 REPO = "Ballchinian/Delvefall"
 NAME = "mtg-tagtuned-embeddinggemma-300m"
 
-#a sentence-transformers folder that is missing any of these loads as something
-#else, quietly: no modules.json and it falls back to mean pooling over raw
-#hidden states, which is not what embedded the table
+#without modules.json it loads with the wrong pooling and no error
 REQUIRED = ("config.json", "config_sentence_transformers.json", "modules.json",
             "model.safetensors", "tokenizer.json", "tokenizer_config.json")
 
@@ -51,8 +29,7 @@ def files_in(source):
         for name in sorted(filenames):
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, source).replace(os.sep, "/")
-            #the cache keeps its bookkeeping beside the weights on some
-            #platforms, and a lock file in the image is just confusing
+            #the cache keeps lock files beside the weights
             if rel.startswith(".") or rel.endswith(".lock"):
                 continue
             out.append((rel, full))
@@ -75,8 +52,7 @@ def build(source, out_dir, revision):
         for rel, full in members + [("NOTICE", NOTICE)]:
             info = tarfile.TarInfo(rel)
             info.size = os.path.getsize(full)
-            #flattened, so the hash depends on the bytes and not on when this
-            #ran or who ran it
+            #so the hash depends only on the bytes
             info.mtime = 0
             info.mode = 0o644
             info.uid = info.gid = 0
@@ -121,8 +97,7 @@ def build(source, out_dir, revision):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", required=True, help="the sentence-transformers folder to pack")
-    #no default, and outside the repo: 1.25gb sitting in the working tree is one
-    #stray `git add .` away from a push that github refuses halfway through
+    #no default: 1.25gb inside the repo is one git add away from a refused push
     ap.add_argument("--out", required=True, help="a folder OUTSIDE the repo to write the tar into")
     ap.add_argument("--revision", help="the hugging face revision. default: the source folder's name")
     args = ap.parse_args()

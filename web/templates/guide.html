@@ -1,18 +1,10 @@
 {% extends "base.html" %}
 {% import "partials/jsonld.html" as jsonld %}
 
-{# "How it works" alone names no subject, so it only ever matched a query that
-   already had the brand in it. it now names scryfall too: a quarter of search
-   console's impressions are scryfall-shaped queries, and the handful of those
-   that this page can honestly answer are the ones about its SYNTAX. 58
-   characters, inside the ~60 google prints #}
 {% block title %}Find similar MTG cards without Scryfall syntax - Delvefall{% endblock %}
 
-{# 153, google prints about 155 #}
 {% block metadesc %}How Delvefall works: type a Magic card name and get the cards that do the same thing. No Scryfall syntax needed, and what every number on a result means.{% endblock %}
 
-{# the crumb names the page the way the NAV does, not the way the title does:
-   the title sells the page into a query, the trail says where you are #}
 {% block head_extra %}{{ jsonld.crumbs([("Delvefall", request.url_root), ("How it works", None)]) }}{% endblock %}
 
 {% block content %}
@@ -25,16 +17,13 @@
 
     {% if demo %}
     <h2>Reading a result</h2>
-    {# the explanations wait in a dialog: as a numbered list beside the card
-       they are six paragraphs on screen and a row too wide for a phone #}
     <p>Every <span class="guide-info-demo">i</span> below opens an explanation of that part.</p>
-    {# focus-badge so the mock shows the state somebody actually lands on.
-       without it this card demonstrates a rule the real page never uses #}
+    {# focus-badge, so this matches the page somebody lands on #}
     <div class="guide-demo focus-badge">
         <div class="result">
             <div class="card-frame">
                 <img src="{{ demo.image }}" alt="{{ demo.name }}" width="488" height="680">
-                {# a picture of the control, not the control: nothing wires it #}
+                {# a picture of the control, so nothing wires it #}
                 <button type="button" class="report-flag guide-static" tabindex="-1" aria-hidden="true">?</button>
                 <button class="guide-info guide-info-flag" aria-label="what the flag does"
                     data-title="The report flag"
@@ -53,8 +42,6 @@
                 <span class="price-figure much-cheaper">$0.25<span class="price-vs" aria-hidden="true">&darr;</span><span class="sr-only">, much cheaper</span></span></div>
             <div class="result-name"><span class="card-name">{{ demo.name }}</span></div>
             <div class="result-price"><span class="result-rank"><span class="sr-only">play rank </span>#412<span class="rank-vs" aria-hidden="true">&uarr;</span><span class="sr-only">, more played</span></span><span class="result-salt much-saltier"><i class="salt-mark" aria-hidden="true"></i><span class="sr-only">salt </span>1.32<span class="salt-vs" aria-hidden="true">&uarr;</span><span class="sr-only">, much saltier</span></span><span class="result-age"><span class="sr-only">age </span>13.6 years<span class="age-vs" aria-hidden="true">&uarr;</span><span class="sr-only">, older</span></span>
-                {# one mark for both questions: two a centimetre apart on one
-                   line of figures read as clutter #}
                 <button class="guide-info" aria-label="where the four numbers come from"
                     data-title="The four numbers"
                     data-body="Price is the cheapest paper printing, from Scryfall. The # is play rate: EDHREC's rank for how often Commander decks run a card, where #1 is the most played in the format. The shaker is salt, EDHREC's survey of the cards players least enjoy facing, 0 to about 3. Age counts from a card's first printing, so a reprint doesn't make an old card new. The arrow compares this card to the one you searched.">i</button></div>
@@ -71,8 +58,6 @@
     <p>A result opens that card's own page here. <strong>Ctrl-click</strong> (cmd on mac)
     opens it on Scryfall instead.</p>
 
-    {# one dialog, refilled by whichever mark was clicked. <dialog> brings its
-       own backdrop, focus trap and escape key, so none of that is hand rolled #}
     <dialog class="guide-modal" id="guide-modal">
         <h3 id="guide-modal-title"></h3>
         <p id="guide-modal-body"></p>
@@ -95,11 +80,6 @@
     where everything at once would just hand you the cheapest card in the game with a faint
     resemblance.</p>
 
-    {# the scryfall queries that land here are people who already know that tool
-       and are stuck on writing a query, so this answers them in their own words
-       instead of claiming the two sites do the same job. it sits above Filters
-       on purpose: "no syntax needed" reads better right before the small
-       vocabulary there IS #}
     <h2 id="scryfall">If you came here from Scryfall</h2>
     <p>Scryfall is a search engine: you describe the cards you want in its syntax and it
     finds them. For "every blue instant under two mana" that is the right tool, and this
@@ -157,14 +137,11 @@
     <p>It deals at random from the cards scoring closest to the best one left, so it is a
     draw rather than a running order and no two people walk the same sequence.</p>
 
-    {# the one thing about the lens nobody can work out by using it #}
     <h2 id="decks">The deck lens</h2>
     <p><a href="/deck">The lens</a> reads the most original half of a deck. The other half
     is lands and the staples every deck brings, which tell no two decks apart. Salt and age
     drop basic lands, play rate drops every land.</p>
 
-    {# the rules that decide what NEVER reaches the screen. every one of them
-       has been mistaken for a bug #}
     <h2 id="hidden">Rules you can't see</h2>
     <p>Three things that look like bugs and aren't.</p>
     <ul>
@@ -188,13 +165,6 @@
 {% block scripts %}
 {% if demo %}
 <script>
-/*
-    the info marks on the demo card. one dialog gets refilled by whichever
-    mark was clicked, rather than six of them sitting in the markup, and
-    <dialog> handles the backdrop, the focus trap and the escape key itself.
-    clicking the dark area outside the box closes it too, which is what
-    everyone expects from a modal and is not free with dialog
-*/
 var modal = document.getElementById("guide-modal");
 var modalTitle = document.getElementById("guide-modal-title");
 var modalBody = document.getElementById("guide-modal-body");
@@ -208,8 +178,7 @@ document.querySelectorAll(".guide-info").forEach(function(mark) {
 });
 
 modal.addEventListener("click", function(e) {
-    //the dialog element itself IS the backdrop area, so a click that landed
-    //on it rather than on the content inside means outside the box
+    //the dialog element is also its backdrop
     if (e.target == modal) {
         modal.close();
     }

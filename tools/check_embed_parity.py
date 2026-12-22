@@ -1,22 +1,4 @@
-#does this copy of the weights still produce the vectors already in the table?
-#
-#the gate in front of two things: publishing the release asset (M2), and
-#pointing the ingest at it instead of hugging face (M6). both replace where the
-#weights come from, and a model that disagrees with the stored vectors does not
-#fail loudly. it just makes every percent on the site slightly wrong, against a
-#table embedded by something else.
-#
-#read only. it opens production, takes a sample of lines with their stored
-#vectors, embeds the same text, and compares.
-#
-#    python tools/check_embed_parity.py --model /path/to/extracted/release
-#    python tools/check_embed_parity.py            (whatever EMBED_MODEL names)
-#
-#the bar is a cosine of 0.999999 on EVERY sampled line, and it is UNIQUE_NOISE
-#that sets it: web/app.py ties every card under 1e-6 at "other cards already do
-#everything it does", so an error smaller than that cannot lift a card off the
-#tie or move a percent. the halfvec rounding already in the column spends
-#1.8e-7 of it and passes.
+#0.999999 on every line, because /unique ties cards at 1e-6
 
 import os
 import sys
@@ -32,8 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from common.vectors import unit_rows
 from ingest.update import EMBED_MODEL, EMBED_PROMPT
 
-#the same number web/app.py ties under. spelled here rather than imported,
-#web/ not being importable from tools/ without its own sys.path games
+#must match web/'s, which cannot be imported here
 UNIQUE_NOISE = 1e-6
 BAR = 1 - UNIQUE_NOISE
 
@@ -54,8 +35,7 @@ def main():
     register_vector(conn)
     if args.seed is not None:
         conn.execute("SELECT setseed(%s)", (args.seed / 2**31,))
-    #whole rows included: they are text the model embedded too, and they are the
-    #longest, which is where a tokenizer difference shows up first
+    #whole card rows too, because long text shows a tokenizer change first
     rows = conn.execute("SELECT line_text, embedding FROM lines ORDER BY random() LIMIT %s",
                         (args.lines,)).fetchall()
     conn.close()
@@ -69,7 +49,7 @@ def main():
     print("loading " + (args.model or EMBED_MODEL) + "...")
     started = time.time()
     from sentence_transformers import SentenceTransformer
-    #device fixed, or this machine's gpu answers for a service that has none
+    #cpu, or this machine's gpu answers for a service that has none
     model = SentenceTransformer(args.model or EMBED_MODEL, device="cpu")
     print("  %.1fs" % (time.time() - started))
 

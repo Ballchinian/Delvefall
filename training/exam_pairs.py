@@ -1,11 +1,3 @@
-#axis 1's absolute tests: the user reports in exams/exam_pairs.md, each scored
-#the way the site would. the report's anchor line as the picked line, the winning
-#pair chosen by idf-weighted similarity (best_sim in web/app.py), and the
-#calibration map the ingest wrote into meta. should-match passes at or above the
-#gate, should-not below it.
-#    python -m training.exam_pairs
-#with DATABASE_URL set
-
 import os
 import re
 import sys
@@ -19,27 +11,20 @@ import psycopg
 from common.cards import clean_line
 from ingest.update import MECH_CALIBRATION as SEED_CALIBRATION
 
-#where a PURE mechanical score's strong tier ends, in display units. web/app.py's
-#TIER_CUT is 70 because its badge averages the two axes and averages rarely reach
-#80; one axis alone sits at 80, which is the model's real quality boundary
+#80 and not the site's 70, because this is one score and not an average of two
 GATE = 80
 
-#both invocation styles work: -m puts the repo root on the path, a direct path
-#puts only training/ there, and examfile has to be importable either way
+#works with -m or by path, and each puts a different folder on the path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import examfile
 
 PAIRS_MD = examfile.path("exam_pairs")
 
-#resolved in main the way load_calibration in web/mirror.py does it: the meta row
-#the ingest wrote wins, the seed holding for a database it has not touched yet
+#filled in main: the database's map wins, as in web/mirror.py
 MECH_CALIBRATION = None
 
-#copies from web/mirror.py (web/ can't be imported, railway deploys it alone).
-#tools/check_sync.py keeps them identical
-
-
+#a copy of web/mirror.py's, compared by tools/check_sync.py
 def line_weight(count):
     if count <= 5:
         return 1.0
@@ -55,9 +40,7 @@ def mech_display(raw):
 
 
 def parse_reports(path=None):
-    #(section, anchor card, anchor line, other card) per entry, the shape
-    #make_training.py expects for its holdout. path is accepted and ignored so
-    #callers can keep passing PAIRS_MD
+    #path is ignored
     entries = []
     sections = examfile.read("exam_pairs")
     for section, key in (("Should match", "Match"), ("Should not match", "NOT")):
@@ -69,8 +52,7 @@ def parse_reports(path=None):
 
 
 def find_card(conn, name):
-    #reports name the face the user saw, the cards table stores full names
-    #("A // B"), so a bare face name resolves through the split patterns
+    #reports name one face, the table stores both
     row = conn.execute("SELECT oracle_id, name FROM cards WHERE name = %s", (name,)).fetchone()
     if not row:
         row = conn.execute("SELECT oracle_id, name FROM cards WHERE name LIKE %s OR name LIKE %s",
@@ -81,9 +63,7 @@ def find_card(conn, name):
 
 
 def score_pair(conn, anchor_id, anchor_db_name, anchor_line, other_id):
-    #best_sim from web/app.py with the anchor line pinned: the winning pair is
-    #chosen by WEIGHTED similarity, the number returned is that pair's real one.
-    #cleaned with the database's card name, as the ingest did when it made the row
+    #picked by weight and scored by similarity, as the site does
     sql = """
         SELECT 1 - (a.embedding <=> b.embedding) AS sim,
                coalesce(s.count, 1) AS count,
@@ -97,8 +77,7 @@ def score_pair(conn, anchor_id, anchor_db_name, anchor_line, other_id):
     rows = conn.execute(sql + " AND a.line_text = %s", (other_id, anchor_id, picked)).fetchall()
     pinned = True
     if not rows:
-        #the pasted line no longer cleans to a database row (retemplated text, or
-        #clean_line moved on), so score every anchor line instead
+        #the line has changed since the report, so every line is tried
         pinned = False
         rows = conn.execute(sql, (other_id, anchor_id)).fetchall()
     best = None

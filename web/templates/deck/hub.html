@@ -1,28 +1,15 @@
 {% extends "base.html" %}
 {% import "partials/jsonld.html" as jsonld %}
 
-{# "The deck lens" was 25 characters of which none are a word anybody types,
-   and it loses the two that are to decklens.app, which owns the phrase and is
-   a deck analyzer too. the query is "commander deck analyzer", and salt leads
-   the metrics because it is EDHREC's word and every rival tool advertises it.
-   57 characters: originality gave way to age so MTG could go in front without
-   passing the 60 google prints #}
+{# named for what people search for: "deck lens" finds decklens.app #}
 {% block title %}MTG Commander deck analyzer: salt, price, age - Delvefall{% endblock %}
 
-{# 144, under the ~155 google prints. this page named neither MTG nor Magic
-   anywhere, the only one that did not #}
 {% block metadesc %}Paste an MTG Commander decklist or import from Moxfield or Archidekt: how original, salty, expensive, played and old it is against every precon.{% endblock %}
 
-{# the crumb says where the page sits, so it takes the nav's wording rather than
-   the title's, which is written to win a query instead #}
 {% block head_extra %}{{ jsonld.crumbs([("Delvefall", request.url_root), ("Deck lens", None)]) }}{% endblock %}
 
 {% block content %}
 <div class="guide deck-hub">
-    {# the site's own name for the page KEPT, because the header, the guide, the
-       precon board and /privacy all send people here by it, but no longer alone:
-       google rewrites titles off the h1, and "The deck lens" on its own hands it
-       the one phrase decklens.app already owns #}
     <h1>The deck lens: a Commander deck analyzer</h1>
     <p class="deck-hub-lede">Give it a deck. It reads what the cards <em>do</em>, tells you
     how the deck stands against every Commander precon, and offers you swaps card by card.</p>
@@ -30,17 +17,13 @@
 
     {% if error %}<p class="deck-error">{{ error }}</p>{% endif %}
 
-    {# reading a deck SAVES it, so a full shelf is a reading that cannot be
-       kept, and dropping the oldest to make room would be a save deleting a
-       save. hub.js reveals this, and only when the shelf is actually full #}
+    {# shown by hub.js: a full shelf cannot keep another reading #}
     <p class="deck-error" id="deck-full" hidden>Your saved decks are full. Forget one on
     the right and this will go through: reading a deck saves it, and the shelf will not
     drop an old deck to make room for a new one.</p>
 
     <div class="deck-hub-cols">
         <div class="deck-hub-main">
-            {# two inputs and not one clever one, so each checks exactly one
-               shape and can say exactly what was wrong with it #}
             <form class="deck-import" action="/deck/open" method="post">
                 <label for="url">Import from Archidekt or Moxfield</label>
                 <div class="deck-import-row">
@@ -60,8 +43,6 @@
                     placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;1 Nekusar, the Mindrazer&#10;...">{{ pasted or '' }}</textarea>
                 <div class="deck-paste-go">
                     <button type="submit">Read this deck</button>
-                    {# any list is still read: the floor is a boundary on the
-                       RANKING, not on the paste box #}
                     <span class="deck-hub-note">Text, CSV or .dek, from Moxfield, Archidekt,
                     MTGO, Arena or a plain list of names. All of them work. Any length is
                     read; placing it against the precons takes {{ deck_min }} nonland
@@ -77,15 +58,9 @@
             readable from either end.</p>
         </div>
 
-        {# localStorage, so it never leaves the machine and nothing is stored on
-           our side. the panel says so, because a list that fills up on its own
-           reads like an account #}
         <aside class="deck-recent" id="deck-recent" hidden>
             <h2>Your saved decks</h2>
             <ul class="deck-recent-list" id="deck-recent-list"></ul>
-            {# how full it is comes from the script, because only the browser
-               knows. it is the number that decides whether the next deck can be
-               read at all, so being turned away is learning it too late #}
             <p class="deck-hub-note">Saved to this browser the moment a deck is read, and
             every change you make to it after that. Never sent anywhere, and nothing is kept
             on our side. <span id="deck-recent-room"></span>
@@ -94,20 +69,13 @@
     </div>
 </div>
 
-{# one hidden form reused by every entry in the recent list.
-
-   it carries the NAME, and that is not cosmetic: without it, reopening a deck
-   landed on a page that had never heard of the commander, retitled the deck
-   "72 cards" and wrote that back as a second entry for a deck already here #}
 <form id="deck-recent-form" action="/deck/open" method="post" hidden>
     <input type="hidden" name="list" id="deck-recent-list-field">
-    {# the id, not the cards: two rows may hold the very same list, and
-       reopening one of them has to come back to that one #}
+    {# two saved decks may hold the same list #}
     <input type="hidden" name="did" id="deck-recent-did-field">
     <input type="hidden" name="name" id="deck-recent-name-field">
     <input type="hidden" name="commander" id="deck-recent-commander-field">
-    {# this list was checked when it first arrived. seen means "do not ask
-       about the unmatched lines again" #}
+    {# seen: this list was checked when it first arrived #}
     <input type="hidden" name="seen" value="1">
 </form>
 {% endblock %}

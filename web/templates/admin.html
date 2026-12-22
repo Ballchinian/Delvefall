@@ -6,12 +6,7 @@
     <h1>Feedback review</h1>
 
     <h2>The model and the column</h2>
-    {# two things nothing else would tell you. the column type is owed a manual
-       rebuild whenever it disagrees with what schema.sql declares, and the
-       parity line is the standing guard against the ingest and the embed
-       service ending up on different weights: every percent on the site is a
-       comparison against the stored vectors, so a service on other weights
-       makes the numbers quietly wrong rather than obviously broken #}
+    {# a service on other weights makes every percent quietly wrong, and nothing else on the site shows it #}
     <ul class="fb-usage">
         <li>lines.embedding is <strong>{{ embed_type }}</strong>,
             {% if embed_type == declared_type %}which is what schema.sql declares{% else %}
@@ -24,17 +19,11 @@
     </ul>
 
     <h2>Daily visitors</h2>
-    {# distinct visitors per day, from the one-way daily token. today is still
-       counting; every earlier day is frozen and its tokens are long gone.
-       every visitor sits in ONE column, taken in the order they are written
-       here, so a day adds up across the four and the bots.
-       a dash is a day from before that column was measured #}
+    {# every visitor sits in one column, so a day adds up. a dash is a day before that column existed #}
     <table class="fb-usage">
         <tr><th>day</th><th>acted</th><th>rendered</th><th>unproven</th>
             <th>suspect</th><th>bots</th><th>people</th></tr>
         {% for u in usage %}
-        {# 14 days is the screenful. the rest are rendered and hidden, and the
-           button below reveals them a fortnight at a time #}
         <tr{% if loop.index0 >= 14 %} hidden{% endif %}><td>{{ u.day }}</td>
             {% if u.measured %}
             <td>{{ u.acted }}</td><td>{{ u.rendered }}</td>
@@ -84,15 +73,13 @@
             </div>
             {% endfor %}
         </div>
-        {# the direction is what decides which label this becomes #}
         {% if r.kind == 'tag' %}
         <div class="fb-meta"><strong>tag: {{ r.tag }}</strong>
             {% if r.tag_was == 'kept' %}the picker KEPT it on the picked line, user says it does not belong
             {% elif r.tag_was == 'aside' %}the picker SET IT ASIDE, user says the line IS about it
             {% else %}direction unrecorded{% endif %}</div>
         {% endif %}
-        {# absent means /search, which was the only source until the swap tool
-           got a report bar #}
+        {# a report with no source came from /search #}
         {% if r.source == 'swap' %}
         <div class="fb-meta"><strong>from the swap tool</strong> - the site PROPOSED this card
             as a replacement, so a complaint here is a stronger negative than the same words
@@ -128,22 +115,15 @@
     <div class="fb-export"><pre>{{ pair_md }}</pre></div>
     {% endif %}
     {% if deck_md %}
-    {# not an eval file: lines a person could read and parse_decklist could not,
-       so this is a to-do for the line reader rather than for the model #}
     <h3>decklist lines the parser missed, for parse_decklist</h3>
     <div class="fb-export"><pre>{{ deck_md }}</pre></div>
     {% endif %}
     {% if tag_md %}
-    {# not an md file: these belong in the LABELS dict in
-       training/exam_attribution.py, the only exam testing which line a tag
-       lands on #}
     <h3>tag reports, for the LABELS dict in training/exam_attribution.py</h3>
     <div class="fb-export"><pre>{{ tag_md }}</pre></div>
     {% endif %}
     {% for r in accepted %}
     <div class="fb-done-row">
-        {# a tag report has one card, not two: its second subject is a slug. a
-           deckline report has one card and a line of text somebody typed #}
         <span>#{{ r.id }} · {{ r.kind }} ·
             {% if r.kind == 'deckline' %}"{{ r.reason }}" -&gt; {{ r.cards[0].name }}
             {%- else %}{{ r.cards[0].name }} -&gt;
@@ -162,8 +142,6 @@
 
 {% block scripts %}
 <script>
-    //the visitor table renders every day it has and hides all but the newest 14.
-    //each press uncovers the next 14, and the button goes when the table is out
     (function () {
         var btn = document.getElementById("usage-more");
         if (!btn) {

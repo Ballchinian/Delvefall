@@ -1,11 +1,4 @@
-#embed/fetch_model.py is where both halves of the site get their weights: the
-#daily ingest's image and the model service's are built from the same tar, so a
-#card has to read the same percent on both.
-#
-#the failure it has to survive is a body that arrives short and raises nothing.
-#python's http client returns what it got, so a cut download only shows up as a
-#sha256 mismatch, which reads like a replaced asset and stopped a run here on
-#2026-09-22 on the one thing a retry fixes
+#python returns a short body without raising
 
 import hashlib
 import importlib.util
@@ -17,8 +10,7 @@ import pytest
 
 from conftest import ROOT
 
-#by path, because embed/ has no __init__.py: railway builds that folder as a
-#docker context of its own. the script is stdlib only, so it loads anywhere
+#by path, because embed/ is not a package
 _spec = importlib.util.spec_from_file_location(
     "fetch_model", os.path.join(ROOT, "embed", "fetch_model.py"))
 fetch_model = importlib.util.module_from_spec(_spec)
@@ -29,8 +21,6 @@ SHORT = WHOLE[:100]
 
 
 class Body:
-    #enough of an http response for the read loop and no more
-
     def __init__(self, data):
         self.data = data
 
@@ -47,12 +37,10 @@ class Body:
 
 @pytest.fixture
 def no_waiting(monkeypatch):
-    #the retry sleeps 5s, which is right in a workflow and pointless here
     monkeypatch.setattr(fetch_model.time, "sleep", lambda seconds: None)
 
 
 def serve(monkeypatch, bodies):
-    #one body per try, so each test says what every attempt gets back
     tries = []
 
     def urlopen(url, timeout=None):
@@ -67,7 +55,6 @@ def serve(monkeypatch, bodies):
 
 
 class TestABodyThatArrivesShort:
-
     def test_it_is_fetched_again(self, tmp_path, monkeypatch, no_waiting):
         tries = serve(monkeypatch, [SHORT, WHOLE])
         path = tmp_path / "model.tar"
@@ -87,7 +74,6 @@ class TestABodyThatArrivesShort:
 
 
 class TestABodyThatArrivesWhole:
-
     def test_it_is_not_fetched_twice(self, tmp_path, monkeypatch, no_waiting):
         tries = serve(monkeypatch, [WHOLE])
         got = fetch_model.download("https://example.invalid/model.tar",
@@ -97,10 +83,7 @@ class TestABodyThatArrivesWhole:
 
 
 class TestAConnectionThatRefuses:
-
     def test_it_still_spends_the_tries_and_then_raises(self, tmp_path, monkeypatch, no_waiting):
-        #the older half of the retry, next door to the new one: a body that never
-        #starts raises, a body that stops half way does not
         error = fetch_model.urllib.error.URLError("connection reset")
         tries = serve(monkeypatch, [error, error, error])
         with pytest.raises(fetch_model.urllib.error.URLError):
@@ -117,7 +100,6 @@ class TestAConnectionThatRefuses:
 
 
 def tar_of(**members):
-    #an uncompressed tar, the release's format, holding these names and bytes
     out = io.BytesIO()
     with tarfile.open(fileobj=out, mode="w") as tar:
         for name, data in members.items():
@@ -129,8 +111,6 @@ def tar_of(**members):
 
 @pytest.fixture
 def released(monkeypatch, no_waiting):
-    #fetch() against a release that serves `body`, its sha256 and size in step so
-    #the download is accepted and what happens next is what is under test
     def serve_release(body):
         monkeypatch.setattr(fetch_model, "release", lambda: {
             "sha256": hashlib.sha256(body).hexdigest(), "bytes": len(body), "file": "model.tar",
@@ -147,10 +127,8 @@ def old_model(dest):
 
 
 class TestWhereTheModelGoes:
-
     def test_a_folder_it_did_not_fill_is_refused_before_the_download(self, tmp_path, released):
-        #every file in dest is replaced, so --dest . from the repo root took .git
-        #with it
+        #dest is replaced whole, so --dest . would take .git with it
         tries = released(tar_of(**{"model.safetensors": b"weights"}))
         dest = tmp_path / "repo"
         dest.mkdir()
@@ -168,12 +146,9 @@ class TestWhereTheModelGoes:
         fetch_model.fetch(str(dest))
         assert sorted(os.listdir(dest)) == [".sha256", "model.safetensors"]
         assert (dest / ".sha256").read_text().strip() == hashlib.sha256(body).hexdigest()
-        #and nothing of the swap is left beside it
         assert os.listdir(tmp_path) == ["model"]
 
     def test_a_failed_extract_leaves_the_old_model_and_its_stamp(self, tmp_path, released):
-        #the right bytes that are not a tar: the old model is still whole, and its
-        #stamp still says which one it is
         released(b"not a tar at all" * 64)
         dest = tmp_path / "model"
         old_model(dest)
@@ -183,7 +158,6 @@ class TestWhereTheModelGoes:
         assert (dest / ".sha256").read_text().strip() == "0" * 64
 
     def test_a_tar_reaching_out_of_the_folder_is_refused_and_stamps_nothing(self, tmp_path, released):
-        #filter="data" is what stops it, and no stamp may say a model is there
         released(tar_of(**{"../escaped.txt": b"outside"}))
         dest = tmp_path / "model"
         with pytest.raises(tarfile.FilterError):

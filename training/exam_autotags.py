@@ -1,25 +1,4 @@
-#the exam for inferring community tags from typed rules text, the concepts axis
-#on /custom. offline, over the copy freeze_tagdata.py writes.
-#    python training/exam_autotags.py --rule plan
-#    python training/exam_autotags.py --rule <name> --half test
-#
-#a card's own stored line vectors stand in for typed text, with the card taken
-#out of its own neighbours and out of the concept comparison. every commander
-#legal card with a human tag and a line is examined, split on md5(oracle_id):
-#even is dev, for tuning, odd is test, for the final numbers only. cards whose
-#every line has an exact twin elsewhere get their own row, a twin's tags nearly
-#giving the answer away.
-#
-#what is scored:
-#  chips     how many, the share of cards landing on 2 to 10, and precision
-#            against the card's tags with ancestors counted (a chip naming a
-#            parent of a typed tag is true of the card). tagger is incomplete,
-#            so precision is a floor
-#  concept   concept uniqueness from the chips, minus the stored one
-#  sentence  the /unique percentile from the chips against the stored one, in
-#            points. baseline: rules text alone, the sentence /custom prints
-#  list      top 20 of the strong tier anchored on the chips against the /search
-#            list anchored on the human tags. baseline: rules text alone
+#the dev half is for tuning, the test half for the final numbers only
 
 import re
 import os
@@ -37,10 +16,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "tagdata")
 sys.path.insert(0, HERE)
 
-#the search's hnsw LIMIT, and so the most neighbours a rule can ask for
+#the search's LIMIT
 K = 400
 
-#web/app.py and ingest/tags.py, read here rather than imported: web/ needs a pool
+#copies of web/ and ingest/tags.py, because importing web/ needs a database
 BLEND = 0.5
 UNIQUE_NOISE = 1e-6
 INHERITED_WEIGHT = 0.5
@@ -56,7 +35,6 @@ def unit(m):
 
 
 def display(points, raw):
-    #web/mirror.py's piecewise map, over arrays
     xs = np.array([p[0] for p in points])
     ys = np.array([p[1] for p in points])
     return np.rint(np.interp(np.clip(raw, 0.0, 1.0), xs, ys))
@@ -145,7 +123,6 @@ class Data:
             if i is not None and t is not None:
                 self.line_tags.setdefault(i, set()).add(t)
 
-        #the pools /unique ranks against, floored the way unique_standing floors
         pool = self.legal & ~np.isnan(self.uniq)
         u = self.uniq[pool]
         b = np.where(np.isnan(self.cu[pool]), u, (1 - BLEND) * u + BLEND * np.nan_to_num(self.cu[pool]))
@@ -163,8 +140,6 @@ class Data:
         return "dev" if int(hashlib.md5(self.card_ids[c].encode()).hexdigest(), 16) % 2 == 0 else "test"
 
     def load_neighbours(self):
-        #exact cosine, own card masked, the K nearest in descending order. cached,
-        #keyed on the frozen line count
         path = os.path.join(DATA, "neighbours_%d_%d.npz" % (K, len(self.line_ids)))
         want = sorted(i for c in self.population for i in self.card_lines[c])
         if os.path.exists(path):
@@ -207,8 +182,6 @@ class Data:
         return out
 
     def anchor(self, direct):
-        #ingest/tags.py's weights: idf for a chip, idf * INHERITED_WEIGHT for an
-        #ancestor only the tree implies
         w = {}
         for t in direct:
             for a in self.ancestors(t):
@@ -230,8 +203,6 @@ def standing(pool, x):
 
 
 class Lists:
-    #find_similar's strong tier with no filters and the default sort, from the
-    #cached neighbours
     def __init__(self, d, c):
         self.d = d
         self.c = c
@@ -247,7 +218,7 @@ class Lists:
         order = np.lexsort((-sims, -scores))
         owners, scores, sims = owners[order], scores[order], sims[order]
         _, first = np.unique(owners, return_index=True)
-        first = np.sort(first)  #best pair per card, in descending weighted score
+        first = np.sort(first)
         self.mech_owner = owners[first]
         self.mech_pct = display(d.mech_cal, sims[first])
 
@@ -375,11 +346,8 @@ def report(rows, per_card):
     print("rule time %.2fms a card" % (1000 * per_card))
 
 
-#---- rules. each takes (data, card) and returns {tag index: score} ----
-
 def rule_plan(d, c):
-    #the rule that failed: lift over line_tags in 200 neighbours, every tag
-    #eligible, FLOOR 1.5
+    #the rule that failed, kept to compare against
     out = {}
     for q in d.card_lines[c]:
         idx, _ = d.neighbours(q, 200)
@@ -394,36 +362,23 @@ def rule_plan(d, c):
     return out
 
 
-#tuned on dev. a line's SHARE_K nearest lines on other cards vote with their
-#line_tags, each weighted sim ** SHARE_POWER so a near copy outvotes a loose
-#match. a tag's score is the weighted share of neighbours carrying it, the best
-#over the card's lines: a plain estimate of how often the tag is right, where
-#lift let a tag on 1 neighbour of 200 score 80x
+#the power makes a near copy outvote a loose match
 SHARE_K = 10
 SHARE_POWER = 16
 
-#a chip needs CHIP_BAR. a card short of CHIPS_LOW takes its best tags down to
-#CHIP_FLOOR instead, so a keyword line still gets a chip or two when its
-#neighbours agree on anything at all
+#a card short of chips reaches down to CHIP_FLOOR
 CHIP_BAR = 0.40
 CHIP_FLOOR = 0.15
 
-#the probe's share of the score in rule_both, the neighbours taking the rest
 PROBE_SHARE = 0.7
 
-#never chips, on top of the review's verdicts. they need the type line, which
-#typed rules text does not carry: Shadrix Silverquill's modes read like a spell's
-#and drew single-target-instant-sorcery. kept out of make_tagreview.md, which
-#would also drop them from training, where auc 0.91 says the model learns them
+#needs the type line, which typed text lacks. not in make_tagreview.md, which would stop training on it
 UNSEEN = {"single-target-instant-sorcery"}
 
 _probe = {}
 
 
 def banned(d):
-    #make_tagreview.md's card and junk verdicts are never chips. the dev half's
-    #least precise tags were nearly all already there: out-of-color-token 26%,
-    #doom-blade 7%, every *-with-set-mechanic 22-45%
     if "ban" not in _probe:
         from make_tagreview import read_verdicts
         _probe["ban"] = {d.tag_of[t] for t, v in read_verdicts().items()
@@ -449,7 +404,7 @@ def share_scores(d, c):
 
 
 def probe_scores(d, c):
-    #make_tagprobe.py --crossfit, predicted by the half this card is not in
+    #predicted by the half this card is not in
     if "idx" not in _probe:
         z = np.load(os.path.join(DATA, "probe_crossfit.npz"))
         _probe["idx"], _probe["p"] = z["idx"].astype(np.int64), z["p"].astype(np.float32)
@@ -491,10 +446,7 @@ def rule_both(d, c):
 RULES = {"plan": rule_plan, "share": rule_share, "probe": rule_probe, "both": rule_both}
 
 
-#---- which tags need the type line, which typed rules text does not carry ----
-
-#a card's type as one word, in the order a type line has to be read: an Artifact
-#Creature is a creature, and every land is a land
+#in reading order: an Artifact Creature is a creature
 TYPES = ("Land", "Creature", "Instant", "Sorcery", "Artifact", "Enchantment", "Planeswalker", "Battle")
 
 
@@ -507,9 +459,6 @@ def card_type(d, c):
 
 
 def typeline_report(d, rule):
-    #for every chip the rule hands out on the dev half: was it right, and what
-    #type of card did it land on? a tag right on instants and wrong on creatures
-    #is one the text alone cannot decide
     kind = {c: card_type(d, c) for c in range(len(d.card_ids))}
     carry = {}
     for c, ts in d.rolled.items():
@@ -535,7 +484,6 @@ def typeline_report(d, rule):
         mine = right.get(t, {})
         held = carry.get(t, {})
         total = sum(held.values()) or 1
-        #chips on a type holding under 2% of the tag's real cards
         off = sum(v for k, v in per.items() if held.get(k, 0) / total < 0.02)
         rows.append((off / n, t, n, sum(mine.values()) / n, per, mine, held, total))
     out = ["what share of each tag's chips land on a card type the tag hardly ever appears on.",
@@ -554,17 +502,11 @@ def typeline_report(d, rule):
     print("wrote " + path)
 
 
-#the floor a type line filter drops a tag under: less than half a percent of the
-#tag's cards are the card's type
 TYPE_FLOOR = 0.005
 
 
 def typefilter_report(d):
-    #a type line filter: a tag whose share of cards on the card's type is under
-    #TYPE_FLOOR is dropped before ranking. arms from the same rule_both scores on
-    #the test half: no type, the eight types (a card read as "other" unfiltered),
-    #land / non-land, and coarser cuts. shares count rolled tags over the cards
-    #outside the test half, so no card votes on its own chips
+    #the shares leave the test half out, so no card votes on its own chips
     kind = {c: card_type(d, c) for c in range(len(d.card_ids))}
     counts = {}
     for c, ts in d.rolled.items():
@@ -575,8 +517,6 @@ def typefilter_report(d):
             counts[t][kind[c]] += 1
     shares = {t: {k: n / sum(per.values()) for k, n in per.items()} for t, per in counts.items()}
 
-    #each arm reads a card's type as a group and a tag's share as the sum over it.
-    #eight and land are the two the verdict compares, the rest are coarser cuts
     everything = TYPES + ("other",)
     group = {"eight": {k: k for k in everything},
              "land": {k: k == "Land" for k in everything},
@@ -586,7 +526,7 @@ def typefilter_report(d):
                       "spell" if k in ("Instant", "Sorcery") else "other" for k in everything}}
 
     def share(t, c, arm):
-        #a tag with no count is kept: too new to have been counted
+        #a tag with no count is too new to have been counted
         if t not in shares or (arm == "eight" and kind[c] == "other"):
             return 1.0
         mine = group[arm][kind[c]]
@@ -675,13 +615,11 @@ def typefilter_report(d):
     print("wrote " + path)
 
 
-#---- the hand-marked half: precision as a person reads it ----
-
 MARKS = "exam_autotags"
 
 
 def marked_cards(d, rule, how_many, seed=11):
-    #the same cards every run, drawn from the test half and never twins
+    #the same cards every run
     pool = sorted(c for c in d.population if d.half(c) == "test" and not d.twin[c])
     rng = np.random.default_rng(seed)
     picked = [pool[i] for i in rng.permutation(len(pool))[:how_many]]
@@ -689,8 +627,7 @@ def marked_cards(d, rule, how_many, seed=11):
 
 
 def write_marks(d, rule, how_many):
-    #merges: a Wrong line already in the file wins, and a card new to the rule
-    #arrives unjudged, so rerunning after a rule change loses no marking
+    #verdicts already in the file win
     import examfile
     old = {}
     if os.path.exists(examfile.path(MARKS)):
@@ -719,8 +656,6 @@ def write_marks(d, rule, how_many):
 
 
 def read_marks(d):
-    #([(card, wrong tags)] for the judged cards, how many are unjudged, names that
-    #are not tags)
     import examfile
     marks, unknown, unjudged = [], [], 0
     for e in examfile.read(MARKS).get("Chips", []):
@@ -730,8 +665,7 @@ def read_marks(d):
             unjudged += 1
             continue
         wrong = set()
-        #a note in brackets is for people. a name that is not a tag is a typo, and
-        #silently reading it as nothing would score a wrong chip as right
+        #a name that is not a tag is a typo, which would score a wrong chip as right
         for part in re.sub(r"\[[^\]]*\]", "", mark).split(","):
             part = part.strip()
             if not part or part == "(none)":

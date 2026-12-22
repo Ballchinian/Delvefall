@@ -1,12 +1,4 @@
-#fine tunes an embedding model on the generated mtg training data: a line lands
-#close to the text of its tags, trained on single-line cards where a human's tag
-#can only belong to that line.
-#
-#the exam triplets are a HELD OUT evaluator, never training data, and a regression
-#guard rather than a target.
-#
-#the judge is recall @10 on the held out cards, printed as training goes and
-#measured properly by python -m training.exam_tags
+#the exam triplets are only measured, never trained on
 
 import os
 import sys
@@ -20,9 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 random.seed(7)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-#seven tags carry 23% of the 36k pairs (activated-ability alone is 1843), so
-#uncapped a quarter of training goes on labels that say little, while 296 of 654
-#tags have under 20 pairs each
+#seven tags hold 23% of the pairs
 TAG_CAP = 300
 
 
@@ -53,14 +43,7 @@ def load_jsonl(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    #the tuned line-to-line model, not a stock base: already 768 dims so nothing
-    #downstream moves, and it already knows tap from untap.
-    #
-    #the tag bakeoff puts five stock bases in a 2.5 point band zero shot and the
-    #leader is 384 dims, which would mean changing EMBED_TYPE and the hnsw index
-    #for a lead unlikely to survive fine tuning.
-    #
-    #laptop smoke test: --model sentence-transformers/all-MiniLM-L6-v2
+    #already 768 dims, so nothing downstream changes
     ap.add_argument("--model", default="BallchinianMan/mtg-tuned-embeddinggemma-300m")
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--batch", type=int, default=0, help="0 picks one based on model size")
@@ -71,9 +54,7 @@ def main():
     import torch
     from datasets import Dataset
     from sentence_transformers import SentenceTransformer, SentenceTransformerTrainer, SentenceTransformerTrainingArguments
-    #v5 moved these under .sentence_transformer. both paths are tried because
-    #colab installs whatever is latest that day, and a version bump should not be
-    #what fails an hour into a training run
+    #v5 moved these, and colab installs the latest
     try:
         from sentence_transformers.sentence_transformer.losses import MultipleNegativesRankingLoss
         from sentence_transformers.sentence_transformer.evaluation import (
@@ -87,8 +68,7 @@ def main():
     from common.cards import clean_line
 
     is_gemma = "gemma" in args.model.lower()
-    #embeddinggemma is trained to see a task prompt, so train and eval with the
-    #same one. the tuned model must then be used with this prefix FOREVER
+    #embeddinggemma expects a prompt, and the tuned model has to keep using the same one
     prefix = "task: sentence similarity | query: " if is_gemma else ""
     batch = args.batch or (16 if is_gemma else 64)
 
@@ -106,8 +86,7 @@ def main():
         "positive": [prefix + r["positive"] for r in tag_pairs],
     })
 
-    #near misses as EXPLICIT negatives. in-batch negatives rarely supply
-    #these, a random other row usually being nothing like the anchor
+    #near misses, which a random row in the batch rarely is
     tag_trips = load_jsonl("train_tag_triplets.jsonl")
     if tag_trips:
         print("  plus " + str(len(tag_trips)) + " sibling triplets")
@@ -117,8 +96,7 @@ def main():
             "negative": [prefix + r["negative"] for r in tag_trips],
         })
 
-    #a regression guard: there to catch the retrain forgetting what lines mean,
-    #not to be maximised
+    #a guard against forgetting, not a target
     ev_a, ev_p, ev_n = [], [], []
     for num, name, anchor, pos, neg in TRIPLETS:
         ev_a.append(prefix + clean_line(anchor[1], anchor[0]))
@@ -126,9 +104,7 @@ def main():
         ev_n.append(prefix + clean_line(neg[1][0], neg[0]))
     evaluator = TripletEvaluator(anchors=ev_a, positives=ev_p, negatives=ev_n, name="exam")
 
-    #the number that decides the retrain: given a held out line and every
-    #trainable tag, are the right tags in its top ten? computed here so a run
-    #reports it as it goes, off the training file rather than a database
+    #the number that decides a retrain
     tag_ir = None
     held = load_jsonl("tag_testset.jsonl")
     tag_text = {r["positive"].split(":")[0]: r["positive"] for r in load_jsonl("train_tag_pairs.jsonl")}
@@ -148,7 +124,6 @@ def main():
         print("tag retrieval evaluator: " + str(len(queries)) + " held out lines against "
               + str(len(corpus)) + " tags")
 
-    #a real run is hours on a gpu box, so --limit proves the wiring on a laptop
     if args.limit:
         train_sets = {k: v.select(range(min(args.limit, len(v)))) for k, v in train_sets.items()}
         print("LIMIT: " + str(args.limit) + " rows per dataset, this is a smoke test not a run")
@@ -159,8 +134,7 @@ def main():
     if tag_ir:
         print("tags before training:", tag_ir(model))
 
-    #the base is usually already tuned, so the output takes its own prefix
-    #rather than stacking into mtg-tuned-mtg-tuned-embeddinggemma-300m
+    #the base may already be tuned, and the name would stack
     stem = args.model.split("/")[-1]
     for old in ("mtg-tuned-", "mtg-tagtuned-"):
         if stem.startswith(old):
@@ -175,26 +149,14 @@ def main():
         num_train_epochs=args.epochs,
         per_device_train_batch_size=batch,
         learning_rate=2e-5,
-        #a float is a ratio, an int a literal step count: v5 folded warmup_ratio
-        #into this argument so 0.1 is the first 10% of training, and v4 does not,
-        #which is why requirements.txt pins the version
+        #a ratio in v5 and a step count in v4
         warmup_steps=0.1,
-        fp16=torch.cuda.is_available() and not is_gemma,  #T4 has no bf16, keep gemma in fp32
+        fp16=torch.cuda.is_available() and not is_gemma,  #a T4 has no bf16
         eval_strategy="no",
         save_strategy="no",
         logging_steps=100,
         report_to=[],
-        #LOAD BEARING. MultipleNegativesRanking treats
-        #every other row's positive as this row's negative, which is wrong here:
-        #the same line appears 4.3 times under different true tags and a batch of
-        #64 expects three copies of activated-ability, so uncorrected the loss
-        #pushes a line away from tags it has. NO_DUPLICATES bars a repeated value
-        #in any column.
-        #
-        #it does not catch line A batched against a row whose positive is a
-        #different tag A also carries. rarer (654 tags, batches of 16 to 64) but
-        #still a false negative, maskable with the (line, tag) table from
-        #train_tag_pairs.jsonl if a retrain ever plateaus on it
+        #two rows sharing a line or a tag would push a line away from its own tags
         batch_sampler=BatchSamplers.NO_DUPLICATES,
     )
     trainer = SentenceTransformerTrainer(
@@ -210,10 +172,7 @@ def main():
         print("tags after training:", tag_ir(model))
     model.save_pretrained(out_dir)
     print("\nsaved to " + out_dir)
-    #the shipping steps are in training/README.md rather than printed here: they
-    #are the same every run, and the one that can destroy data (swapping
-    #EMBED_MODEL overwrites the live vectors in place) needs more room to explain
-    #than a colab log gives it
+    #not printed here, because one of the steps overwrites the live vectors
     print("next: training/README.md, Shipping a retrain")
 
 

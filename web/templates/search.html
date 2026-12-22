@@ -1,32 +1,18 @@
 {% extends "base.html" %}
 {% import "partials/jsonld.html" as jsonld %}
 
-{# the title leads with the phrase people actually type, not the bare card
-   name. that phrase is "cards like X" and not "cards similar to X": search
-   console has 20 queries of the first form and zero of the second, and
-   google's autocomplete offers "cards like X" to someone halfway through
-   typing "cards similar to X" but never the other way round. the h2 below
-   keeps the "similar" wording so the page still answers both.
-   it is also 23 characters around the name against 29, so the longest split
-   names ("Rakdos, Lord of Riots // Nothing") now land inside the ~60 google
-   prints instead of a character over #}
+{# "cards like X" is what people type. the h2 carries the rarer "similar to" #}
 {% block title %}{% if card %}Cards like {{ card.name }} - Delvefall{% else %}Card not found - Delvefall{% endif %}{% endblock %}
 
-{# 124 characters BEFORE the name, so it clears google's ~155 for every real
-   card: 27 characters of name lands on 151, and only the longest split names
-   ("Rakdos, Lord of Riots // Nothing") go a character over. the old one was 157
-   before the name and so was cut on every card #}
+{# 124 characters before the name, because google prints about 155 #}
 {% block metadesc %}{% if card %}Cards like {{ card.name }}: every Magic card that does the same thing, ranked by how close, with prices and alternatives. No syntax needed.{% else %}{{ super() }}{% endif %}{% endblock %}
 
-{# a card page unfurls as that card, twitter:card summary keeps the portrait
-   art a thumbnail instead of a letterboxed banner. no card, the site default #}
+{# summary keeps portrait art a thumbnail instead of a cropped banner #}
 {% block og %}
     {% if card %}
     <meta property="og:site_name" content="Delvefall">
     <meta property="og:type" content="website">
-    {# the same wording as the title block: google will sometimes print
-       og:title as the search result instead, and the two disagreeing is how
-       the phrase nobody types gets shown anyway #}
+    {# the same words as the title, because google sometimes prints this one #}
     <meta property="og:title" content="Cards like {{ card.name }}">
     <meta property="og:description" content="{{ self.metadesc() }}">
     <meta property="og:image" content="{{ card.image }}">
@@ -35,22 +21,13 @@
     {% else %}{{ super() }}{% endif %}
 {% endblock %}
 
-{# one canonical per card: these results are reachable under any spelling,
-   filter and sort combination in the url, and google should fold them all
-   into this one address. the only page on the site whose query string is the
-   content rather than a control, so the only one that overrides the base
-   template's path-only default.
-   no card means a 404, which gets NONE: the base default is /search, which
-   redirects, and a canonical must never point at a redirect #}
+{# every spelling and filter points at one address. a missing card gets none, because /search redirects #}
 {% block canonical %}
     {% if card %}<link rel="canonical" href="{{ request.url_root ~ 'search?q=' ~ (card.name | urlencode) }}">{% endif %}
 {% endblock %}
 
 {% block head_extra %}
     {% if card %}
-    {# the one rich result a card page honestly claims. no ItemList over the
-       results grid: it is a different twenty cards per query, per filter and per
-       sort, so it would be json nothing else on the page promises, 31k times #}
     {{ jsonld.crumbs([("Delvefall", request.url_root), (card.name, None)]) }}
     {% else %}<meta name="robots" content="noindex">
     {% endif %}
@@ -63,8 +40,6 @@
         <div class="band"><h1>Card not found</h1>
         <p class="message">Couldn't find a card called "{{ query }}", maybe check the spelling?</p></div>
     {% elif card %}
-        {# shared with /deck/swap, which asks the same question about the card
-           it is offering to replace #}
         {% include "partials/anchorcard.html" %}
 
         <form class="filter-bar" action="/search" method="get">
@@ -78,20 +53,8 @@
             {% if request.args.get('yestags') %}
             <input type="hidden" name="yestags" value="{{ request.args.get('yestags') }}">
             {% endif %}
-            {# the rules text / concepts slider was here until 2026-07-22: an
-               even blend beat every other position of it, both ends included,
-               so the control had one right answer. see read_blend in app.py #}
             {% include "partials/filters.html" %}
-            {# the direction's wording belongs to the field ("cheapest first"),
-               so its options are rendered for the field on screen and the
-               script rewrites them on change. with no javascript they are
-               correct on arrival, which is what matters since Apply does the
-               work.
-               it sits BEFORE the field, which reads backwards and is
-               deliberate: .filter-actions is a right hand cluster and grows
-               leftwards, so with the direction second, picking a sortable
-               field shoved the field a whole control to the left, out from
-               under the cursor that had just used it #}
+            {# the direction comes first, or picking a field moves it out from under the cursor #}
             <span class="filter-actions">
                 {% set spec = sort_fields[sort_field] %}
                 <select name="dir" aria-label="which end first" class="sort-dir"
@@ -108,25 +71,15 @@
             </span>
         </form>
         <div class="band">
-        {# an inverted range or a non-number in a number box, said out loud
-           rather than handed back as an empty grid #}
         {% for e in errors %}
         <p class="message">{{ e }}</p>
         {% endfor %}
 
-        {# deliberately the wording the title does NOT use. "cards like X" is
-           the far commoner search and it has the title, but "cards similar to
-           X" is a real one too, so the page carries both rather than spending
-           every slot on the same phrase #}
         <div class="results-head">
             <h2>Cards similar to {{ card.name }}</h2>
             <a href="#" id="report-missing" class="report-open">expected a card that isn't here?</a>
         </div>
 
-        {# hidden until one of three things opens it: the "expected a card" link
-           above, a flag on a result, or the tag link in the panel. posts to
-           /feedback with the page's whole query string, so the server judges
-           the report against exactly what was on screen #}
         {% include "partials/reportbar.html" %}
 
         {% if not results %}
@@ -139,17 +92,11 @@
 
 {% block scripts %}
     {% if card %}
-    {# search.js is a module and cannot be reached into, so window is the whole
-       boundary between what jinja renders and what the browser runs #}
+    {# search.js is a module, so window is how the page hands it values #}
     <script>
-        //the token -> url map manaFill in card-frames.js renders rules text with
         window.MANA_URLS = {{ mana_urls() | tojson }};
-        //the searched card's own figures, so results added by load more can
-        //name what their arrows are measured against
         window.ANCHOR = {price: {{ (card.price or 'no listed price') | tojson }}, rank: {{ (card.rank or 'unranked') | tojson }}, salt: {{ (card.salt_text or 'no salt score') | tojson }}, age: {{ (card.age or 'no printing date') | tojson }}};
         window.SORT_DIRS = {{ sort_fields | tojson }};
-        //the canonical name find_card landed on, not the typo that was typed,
-        //so the recent list clicks back through to an exact match
         window.CARD_NAME = {{ card.name | tojson }};
     </script>
     <script type="module" src="{{ static_url('js/search.js') }}"></script>

@@ -1,9 +1,3 @@
-#the axis-2 exam: scores common/concept.py against exams/exam_concepts.md plus the
-#judged separation pairs, showing raw and displayed side by side so the
-#calibration map stays honest.
-#    python -m training.exam_concepts
-#with DATABASE_URL set
-
 import os
 import sys
 
@@ -12,16 +6,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import psycopg
 from common.concept import raw_sim, to_display, MIN_CONCEPT
 
-#both invocation styles work: -m puts the repo root on the path, a direct path
-#puts only training/ there, and examfile has to be importable either way
+#works with -m or by path, and each puts a different folder on the path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import examfile
 
-#all three lists come from exams/exam_concepts.md, so the file people edit
-#is the file that scores. PAIRS must display at or above the gate, TRIPLETS need
-#Closer to beat Further, and SEPARATION is printed rather than scored: each entry
-#is where it should be today and must not drift up through the gate
+#SEPARATION is printed and not scored: those pairs must not drift up through the gate
 _S = examfile.read("exam_concepts")
 PAIRS = [(e["fields"]["Anchor"], e["fields"]["Match"]) for e in _S["Pairs"]]
 TRIPLETS = [(e["fields"]["Test"], e["fields"]["Anchor"], e["fields"]["Closer"],

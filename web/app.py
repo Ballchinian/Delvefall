@@ -1,7 +1,3 @@
-#the actual website. the embeddings live in the database and pgvector does the
-#similarity math right where the data is, so this process stays tiny, holds no
-#matrix in memory and never touches torch
-
 import os
 import mimetypes
 
@@ -25,21 +21,15 @@ from views.search import bp as search_bp
 from views.swap import bp as swap_bp
 from views.unique import bp as unique_bp
 
-#python reads its mime table from the HOST: linux says text/javascript, a
-#windows box reads the registry and plenty answer text/plain. <script
-#type="module"> is strictly mime checked per spec, so a browser hard refuses
-#text/plain and renders nothing. broken on a windows dev box, fine on railway
+#windows can map .js to text/plain, and browsers refuse to run a module served as that
 mimetypes.add_type("text/javascript", ".js")
 
 app = Flask(__name__)
 
-#railway terminates tls one proxy in front, so without this flask believes every
-#request was plain http on an internal hostname. the canonical and og:url tags
-#embed request.url_root, and those must say https on the real domain
+#railway ends https one proxy in front, and without this every canonical link says http
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
-#unset means no redirect, so this ships safely before dns is ready. only GET/HEAD
-#move, and railway's healthcheck host is left alone or the deploy fails its check
+#railway's health check host must not be redirected, or the deploy fails
 CANONICAL_HOST = os.environ.get("CANONICAL_HOST", "").strip().rstrip("/").lower()
 
 
@@ -55,22 +45,7 @@ def force_canonical_host():
     return redirect(url, code=301)
 
 
-#the browser rewrites http to https ITSELF for six months after a visit, so the
-#one request the redirect above cannot cover, the plain http one a typed address
-#sends before anything has answered it, stops leaving the machine.
-#
-#NO includeSubDomains. www is a separate hostname as far as hsts is concerned and
-#gets its own header off the 301 above, this running on that response too, so the
-#flag would only cover subdomains that do not exist. it is also a promise a
-#browser keeps until it expires and cannot be withdrawn by dropping the header,
-#so a later staging.delvefall.com on plain http would be unreachable with no way
-#to click through.
-#no preload either: that ships the domain inside chrome's binary and unships over
-#months.
-#
-#is_secure reads x-forwarded-proto through the ProxyFix above. the header is
-#specified to be IGNORED when it arrives over plain http, so the guard only keeps
-#it off responses where it would mean nothing
+#no includeSubDomains or preload: a browser keeps either promise long after the header is gone
 @app.after_request
 def hsts(resp):
     if request.is_secure:
@@ -78,19 +53,12 @@ def hsts(resp):
     return resp
 
 
-#gzip for every text response (html, json, css, js). the search page and the
-#/more payloads are prose-heavy and shrink several times over
 Compress(app)
 
-#a year is safe only because static_url below stamps a content hash onto every
-#url the templates emit
+#safe only because static_url puts a content hash in every address
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 60 * 60 * 24 * 365
 
-#checked by werkzeug BEFORE it reads the stream. DECK_MAX_CHARS looks like it
-#does this and does not: it trims after request.form has parsed the whole body
-#into memory, so the paste box is capped and the process is not.
-#1mb because /unique/cards posts a seen list of up to 4000 uuids (~170kb) and the
-#paste box takes 60000 chars. a 5mb paste gets a 413 without being read
+#checked before the body is read, which DECK_MAX_CHARS is not. /unique/cards posts up to 170kb
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 
 app.register_blueprint(assets_bp)

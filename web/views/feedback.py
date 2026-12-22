@@ -18,13 +18,7 @@ bp = Blueprint("feedback", __name__)
 
 @bp.route("/feedback", methods=["POST"])
 def feedback():
-    #the page's whole query string rides along like /more's does, so the report is
-    #judged against the same anchor, lines, filters and cutoff the user saw.
-    #
-    #'missing' is a future exam_pairs.md entry, 'misplaced' a future bakeoff_lines.md
-    #negative. missing reports are DIAGNOSED before anything is stored: when a
-    #filter is what hides the card, the user learns that on the spot and the
-    #review queue never hears about it
+    #a card hidden by a filter is explained on the spot and never stored as a fault of the model
     body = json_body()
     kind = body.get("kind", "")
     if kind not in ("missing", "misplaced", "tag"):
@@ -41,42 +35,29 @@ def feedback():
     dropped = read_dropped()
     forced = read_forced()
 
-    #stored only as the day's one-way token, same as the visit counter.
-    #
-    #read BEFORE the connection is borrowed: the first report of a day reaches
-    #todays_salt() through here, which borrows one of its own, and the pool holds
-    #FOUR. four reports landing on a day boundary each sit on one and wait for a
-    #fifth
+    #before a connection is borrowed, because this can borrow one: four at once would block for good
     ip = visitor_token(client_ip())
 
     with pool.connection() as conn:
-        #there is no login, so this is all the abuse control there is. an hour,
-        #so the token rotating at midnight only ever RESETS the lid
+        #anyone can post here, so this is the only limit
         recent = conn.execute("SELECT count(*) AS n FROM feedback WHERE ip = %s AND ip <> '' AND created_at > now() - interval '1 hour'",
                               (ip,)).fetchone()["n"]
         if recent >= 20:
             return {"ok": False, "stored": False, "msg": "That's a lot of reports for one hour. Thank you, but please come back later."}
 
-        #which model's numbers this report is about, straight from the ingest's bookkeeping
         row = conn.execute("SELECT value FROM meta WHERE key = 'embed_model'").fetchone()
         model = row["value"] if row else ""
         snap = dict(filters)
         snap["min"] = TIER_CUT
         snap["sort"] = read_sort()
-        #a concept percent scored against a narrowed vector is not the one the
-        #full card gives, so a report is unreadable later without knowing which
-        #tags made it. BOTH sides: the ones put back shape it as much
+        #a percent scored with tags switched off cannot be read later without knowing which
         if dropped:
             snap["notags"] = sorted(dropped)
         if forced:
             snap["yestags"] = sorted(forced)
-        #scale marker: reports from before 2026-07-15 stored raw-cosine
-        #percents, everything after stores calibrated display percents
+        #marks calibrated percents: reports before 2026-07-15 stored raw ones
         snap["cal"] = 1
-        #WHICH PAGE it was filed from: "bad match" on /search is about the
-        #ranking, the same words on the swap tool are about a card the site
-        #PROPOSED, which is a stronger negative. an unknown value is dropped, so
-        #the field can never hold whatever was in the url
+        #an unknown value is dropped, so the url cannot write into the database
         src = request.args.get("from", "")
         if src in ("swap",):
             snap["from"] = src
@@ -91,15 +72,10 @@ def feedback():
             expected_pct = best_sim(conn, card["oracle_id"], expected["oracle_id"], picked)
             if expected_pct is None:
                 return {"ok": False, "stored": False, "msg": expected["name"] + " has no rules text the matcher can search, so it can never appear."}
-            #the number quoted back is the one the PAGE BADGES, not the mech
-            #half: a 100% mech match badges 50% here, and "it's already there at
-            #100%" reads as the site denying its own page. the database keeps the
-            #mech percent and the snapshot the concept half, so the review can
-            #still take the blend apart
+            #the page's number goes in the sentence, and the two halves of it are stored
             shown_pct = expected_pct
             cpct = concept_between(conn, card["oracle_id"], expected["oracle_id"], dropped, picked, forced)
-            #none means the anchor had no vector, so the page ranked on rules
-            #text alone and the quoted number has to do the same
+            #with no tags to compare, the page ranked on rules text alone
             if cpct is not None:
                 snap["concept_pct"] = cpct
                 shown_pct = int(round((1 - BLEND) * expected_pct + BLEND * cpct))
@@ -107,8 +83,6 @@ def feedback():
                                           oracle_text, salt, can_command
                                    FROM cards WHERE oracle_id = %s""", (expected["oracle_id"],)).fetchone()
             reasons = filter_reasons(full, filters)
-            #the filter box is one compiled expression, so the honest check
-            #is asking the database whether this card survives it
             if filters.get("fq_sql") and not conn.execute(
                     "SELECT 1 FROM cards c WHERE c.oracle_id = %s AND (" + filters["fq_sql"] + ")",
                     [expected["oracle_id"]] + filters["fq_params"]).fetchone():
@@ -119,7 +93,6 @@ def feedback():
             if shown_pct >= TIER_CUT:
                 return {"ok": True, "stored": False,
                         "msg": expected["name"] + " is in the results at " + str(shown_pct) + "%, it may just be further down the list."}
-            #a real gap: nothing hides the card, the model just scores it under the cutoff
             conn.execute("""INSERT INTO feedback (kind, anchor_id, anchor_name, expected_id, expected_name,
                                                   expected_pct, reason, picked_lines, filters, embed_model, ip)
                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
@@ -128,12 +101,7 @@ def feedback():
             return {"ok": True, "stored": True,
                     "msg": "Thanks for the input. Reports like this grade the next model."}
 
-        #tag: the line picker got an attribution wrong. WHICH WAY IT IS WRONG IS
-        #NOT ASKED, it is looked up: the tag is either on the picked line right
-        #now or it is not, and that decides whether the complaint is "you set
-        #this aside and the line IS about it" or "you kept this and the line is
-        #NOT about it". asking the user would be a second thing to get right,
-        #and the answer is already in the database
+        #which way the tag is wrong is looked up, not asked
         if kind == "tag":
             tag = str(body.get("tag", "")).strip()[:100]
             if not tag:
@@ -155,9 +123,6 @@ def feedback():
                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                          (kind, card["oracle_id"], card["name"], tag, reason,
                           "\n".join(picked), json.dumps(snap), model, ip))
-            #lead with what the USER is claiming, not with what the picker
-            #thinks. saying "the picker thinks that line IS about X" back to
-            #someone who just told you it is not reads as the site arguing
             if on_line:
                 said = "Logged: you say that line is NOT about " + tag + ", the picker kept it."
             else:
@@ -166,7 +131,6 @@ def feedback():
                     "msg": said + " Disagreements like this become the labelled cards "
                            "the line picker is graded against."}
 
-        #misplaced: the flagged card plus a few words on why it doesn't belong
         try:
             got_id = str(uuid.UUID(str(body.get("got_id", ""))))
         except ValueError:
@@ -178,17 +142,9 @@ def feedback():
             return {"ok": False, "stored": False, "msg": "Say a few words about why it's a bad match first."}
 
         got_pct = best_sim(conn, card["oracle_id"], got["oracle_id"], picked)
-        #the same split the missing branch makes: the database keeps the mech
-        #percent and the snapshot the concept half, the review needing the two
-        #axes apart to route a report.
-        #the sentence quotes the number the page BADGED. quoting the mech half
-        #answers "shows at 92% right now" about a card the page badged 78%
+        #the page's number goes in the sentence, and the two halves of it are stored
         shown_pct = got_pct
         cpct = concept_between(conn, card["oracle_id"], got["oracle_id"], dropped, picked, forced)
-        #a None cpct is the anchor having no vector, which is the ranking's own
-        #signal to score on rules text alone. a None got_pct is a card with no
-        #searchable lines, which cannot happen for a card that was ON the page,
-        #but blending it would 500 rather than say something odd
         if cpct is not None:
             snap["concept_pct"] = cpct
             if got_pct is not None:

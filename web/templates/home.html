@@ -1,19 +1,11 @@
 {% extends "base.html" %}
 
-{# 44 characters, under the 60 where google truncates and the tail it cuts is
-   the brand. MTG rather than the full name, which is what gets typed: the
-   metadesc and the h1 below both still say Magic. the two features read in
-   parallel because they are two searches, similar cards and unique ones.
-   nothing about decks, that is the lens's own page #}
 {% block title %}Find similar or unique MTG cards - Delvefall{% endblock %}
 
-{# about 155 characters, the whole snippet google prints. the previous one ran
-   to 220 and was cut mid-sentence #}
 {% block metadesc %}Type a Magic card name and get every similar MTG card, ranked by how close. Plus the game's most unique cards, and your Commander deck against every precon.{% endblock %}
 
 {% block bodyclass %}wide home on-dark{% endblock %}
 
-{# json-ld only claims what the page itself backs up #}
 {% block head_extra %}
 <script type="application/ld+json">
 {
@@ -31,8 +23,7 @@
     }
 }
 </script>
-{# the logo url has to be absolute, and riding through static_url keeps it
-   cache-busted like every other reference to it #}
+{# the logo url has to be absolute #}
 <script type="application/ld+json">
 {
     "@context": "https://schema.org",
@@ -49,8 +40,7 @@
 {% block content %}
 <div class="split home-top">
     <div class="home-find">
-        {# the h1 is what the page does and not the brand. google rewrites titles
-           off the h1, and a one word brand h1 invites it to print "Delvefall" #}
+        {# not the brand, because google rewrites titles from the h1 #}
         <h1>Find Magic cards that do the same thing.</h1>
         <form action="/search" method="get" class="search-form home-search" autocomplete="off">
             <div class="home-field">
@@ -62,7 +52,6 @@
         </form>
         <p>Delvefall compares the rules text of every card, so you can find a cheaper copy,
         a spare, or one your group hasn't seen.</p>
-        {# filled by the script below from this browser's own history #}
         <p class="home-recent" id="home-recent" hidden>You looked up: </p>
     </div>
 
@@ -94,7 +83,7 @@
     <ul class="home-unique-cards">
         {% for c in unique %}
         <li>
-            {# the name below is the same link, so the picture is not a second stop #}
+            {# the name below is the same link #}
             <a href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}" tabindex="-1" aria-hidden="true">
                 <img src="{{ c.image }}" alt="" width="488" height="680" loading="lazy"></a>
             <p class="home-place">#{{ c.place }} most unique</p>
@@ -109,7 +98,7 @@
 
 {% block scripts %}
 <script>
-//search.js writes recent_searches
+//written by search.js
 var recent = [];
 try {
     recent = JSON.parse(localStorage.getItem("recent_searches") || "[]");

@@ -5,24 +5,12 @@
 
 {% block metadesc %}{{ sort.meta }}{% endblock %}
 
-{# every ranking is its own page with its own question, so every ranking
-   declares itself canonical. the base template drops the query string, which
-   is right where the query string is a CONTROL, and here it is the content:
-   "the cheapest commander precons" is a different page from "the saltiest",
-   not the same page sorted differently.
-
-   the ERA cut still folds back to its ranking, because that IS a control: the
-   same board, narrowed. four eras times ten sorts is forty near-identical
-   pages competing with each other, which is the state this was fixed out of #}
+{# each ranking is its own page. an era only narrows it, so it points back to its ranking #}
 {% block canonical %}<link rel="canonical" href="{{ request.url_root.rstrip('/') ~ '/precons' }}{% if sort.key != 'original' %}?sort={{ sort.key }}{% endif %}">{% endblock %}
 
 {% block head_extra %}
-{# the crumb names the RANKING, matching the h1 and the canonical above: each
-   reading is its own page, so each names itself #}
 {{ jsonld.crumbs([("Delvefall", request.url_root), (sort.h1, None)]) }}
-{# only where this page is its own canonical. under an era cut or with the new
-   decks hidden these are not the rows the canonical url serves, and structured
-   data describing a page google folds elsewhere is json nobody reads #}
+{# only where this is the canonical page, or the rows would not match it #}
 {% if rows and era == 'all' and not hide_new %}
 {% set urls = [] %}
 {% for r in rows %}{% set _ = urls.append(request.url_root ~ 'precons/' ~ r.slug) %}{% endfor %}
@@ -41,8 +29,6 @@
     daily update.</p>
     {% else %}
 
-    {# every control keeps the other, so picking one never throws the other
-       away #}
     {% macro board_url(s, e, n) -%}
     /precons{% set parts = [] %}
     {%- if s != 'original' %}{% set _ = parts.append('sort=' ~ s) %}{% endif %}
@@ -51,21 +37,14 @@
     {{- '?' ~ parts|join('&') if parts else '' -}}
     {%- endmacro %}
 
-    {# what is measured, then which end of it: "most expensive" and "cheapest"
-       are one sum read from either end. only the CONTROL folds to five, the
-       urls stay ten, because each end is its own page with its own title and
-       that is what lets a search for the cheapest precons land here sorted #}
+    {# five controls and ten urls, because each end is its own page #}
     <nav class="precon-eras precon-sorts" aria-label="rank by">
         <span class="precon-depth-label">Rank by:</span>
         {% for m in metrics %}
-            {# this metric read in the direction already on screen. only used in
-               the else below, which is already the "not current" branch #}
             {% set to = m[sort.dir] %}
             {% if m.key == sort.metric.key %}
                 <span class="precon-era on" aria-current="true">{{ m.label }}</span>
             {% else %}
-                {# keeps the direction you were reading in, so switching from
-                   cheapest to salt gives you mildest rather than saltiest #}
                 <a class="precon-era" href="{{ board_url(to.key, era, hide_new)|trim }}">{{ m.label }}</a>
             {% endif %}
         {% endfor %}
@@ -92,7 +71,6 @@
                 <a class="precon-era" href="{{ board_url(sort.key, key, hide_new)|trim }}">{{ label }}</a>
             {% endif %}
         {% endfor %}
-        {# a view control like the era cut, not a different measurement #}
         {% if new_here or hide_new %}
         <a class="precon-era{{ ' on' if hide_new }}" rel="nofollow"
            href="{{ board_url(sort.key, era, not hide_new)|trim }}"
@@ -100,23 +78,17 @@
         {% endif %}
     </nav>
 
-    {# only where money is on screen, the other four do not change with it #}
+    {# the other four do not change with the currency #}
     {% if sort.metric.key == 'price' %}{% include "partials/currency.html" %}{% endif %}
 
     <details class="precon-method">
         <summary>What {{ sort.label|lower }} means here, and what it doesn't</summary>
-        {# read off the first and last row on screen rather than held in a
-           constant, so it follows the era cut and the currency and cannot rot.
-           age grows daily, prices move daily, and the ends of the board move
-           whenever the ingest picks up a new precon #}
+        {# read from the rows on screen, so it follows the era and the currency #}
         <p>{{ sort.means }}{% if span %} On the board below that runs from
         <strong>{{ prefix }}{{ ('%.' ~ sort.decimals ~ 'f')|format(span.top) }}{{ suffix }}</strong>
         at the top to
         <strong>{{ prefix }}{{ ('%.' ~ sort.decimals ~ 'f')|format(span.bottom) }}{{ suffix }}</strong>
         at the bottom.{% endif %}</p>
-        {# salt is the big one: EDHREC's survey runs once a year, so a card
-           printed since the last one has had no chance to be voted on and the
-           deck holding it reads mild whether it is or not #}
         <p><strong>On the newest decks this is still settling.</strong>
         {{ sort.settling }}</p>
         {% if sort.metric.key == 'original' %}
@@ -202,17 +174,11 @@
         <li class="precon-row">
             <div class="precon-place">{{ r.place }}</div>
             <div class="precon-main">
-                {# carries the ranking you clicked from, so the deck's page
-                   opens on the standing that made you click #}
-                {# data-source is the ctrl-click, same rule card links follow.
-                   the visible "official decklist" below stays: the modifier is
-                   a shortcut, never the only way to reach it #}
+                {# data-source is where ctrl-click goes #}
                 <div class="precon-name"><a href="/precons/{{ r.slug }}{% if sort.key != 'original' %}?sort={{ sort.key }}{% endif %}"
                     {%- if r.source %} data-source="{{ r.source }}" title="this deck's page here. ctrl-click for the official decklist"{% endif %}>{{ r.name }}</a></div>
                 <div class="precon-sub">
                     {% if r.leaders %}
-                        {# the commander identifies a precon to a player better
-                           than the product name does #}
                         {% for leader in r.leaders %}
                         <a href="/search?q={{ leader | urlencode }}" data-card="{{ leader }}">{{ leader }}</a>{{ '' if loop.last else ' / ' }}
                         {% endfor %}
@@ -222,15 +188,12 @@
                     {% if r.new %}<span class="precon-new"
                         title="published inside the last year, so its salt, price and play rate are all still settling">new</span>{% endif %}
                     {% if r.source %}
-                    {# for older sets this is the deck's own page, for recent
-                       ones the set announcement carrying all of them, so the
-                       label promises a decklist and not this deck's page #}
+                    {# recent sets have one announcement for all their decks, so this only promises a decklist #}
                     &middot; <a class="precon-source" href="{{ r.source }}" target="_blank" rel="noopener"
                         aria-label="official decklist for {{ r.name }} (opens in a new tab)">official decklist</a>
                     {% endif %}
                 </div>
                 {% if r.cards %}
-                {# the cards that made whichever number the board is sorted by #}
                 <div class="precon-drivers"><span class="precon-drivers-label">{{ sort.cards }}:</span>
                     {% for d in r.cards %}<a href="/search?q={{ d | urlencode }}" data-card="{{ d }}">{{ d }}</a>{{ '' if loop.last else ', ' }}{% endfor %}
                 </div>
@@ -238,25 +201,18 @@
             </div>
             <div class="precon-score">
                 <div class="precon-figure">{{ prefix }}{{ ('%.' ~ sort.decimals ~ 'f')|format(r.figure) }}{{ suffix }}</div>
-                {# the total is the memorable number but the board sorts on the
-                   average: precons hold 53 to 66 nonland cards, and a sum
-                   rewards the bigger deck for being bigger #}
+                {# the board sorts on the average, because a total favours the bigger deck #}
                 {% if sort.metric.key == 'age' and r.age_total %}
                 <div class="precon-subfigure" title="every card's age added together, across the {{ r.age_cards }} cards that aren't basic lands">{{ '%.0f'|format(r.age_total) }} years all told</div>
                 {% endif %}
-                {# width is relative to the decks currently on screen, which is
-                   why the top row is always full and the bottom always a stub #}
                 <div class="precon-bar precon-bar-{{ sort.metric.key }}"><span style="width: {{ '%.1f'|format(r.fill) }}%"></span></div>
             </div>
         </li>
         {% endfor %}
     </ol>
 
-    {# the internal linking for a page that exists ten times: each one names
-       what it ranks, so a reader and a crawler meet the same list #}
     <nav class="precon-also" aria-label="other rankings">
-        {# also_total and NOT rows|length: these links drop the new=hide cut, so
-           a board with the new decks hidden sends you to nine that show them #}
+        {# these links drop new=hide, so the count includes the new decks #}
         <h2>The same {{ also_total }} decks, ranked another way</h2>
         <ul>
             {% for s in sorts %}{% if s.key != sort.key %}

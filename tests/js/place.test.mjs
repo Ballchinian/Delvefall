@@ -1,9 +1,3 @@
-//what a reload gives back on /search: the same spot on the page, and the keyboard
-//on the control that caused it.
-//
-//the fakes are the few browser pieces place.js touches, so a reload here is a
-//second keep() against the same storage
-
 import test from "node:test";
 import assert from "node:assert";
 
@@ -33,7 +27,6 @@ function storage() {
         removeItem: (k) => { delete kept[k]; },
     };
 }
-
 
 test("a reload puts the keyboard back on the control that caused it", () => {
     storage();

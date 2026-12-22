@@ -1,30 +1,14 @@
-#a small deterministic world for the tests that need real rows.
-#
-#every name is INVENTED, so a failure never reads as a claim about an actual card
-#and nobody greps the pool looking for one. the ids are fixed uuids for the same
-#reason the fixture is seeded rather than sampled.
-#
-#the embeddings are the interesting part: a line's vector points along ONE axis,
-#so two lines on the same axis sit at cosine 1 and two on different axes at 0.
-#not what real embeddings look like, and exactly what a test wants, since the
-#similarity between any two lines is a fact the fixture decides rather than a
-#number the model happened to produce
-
+#one axis a line: the same axis is cosine 1, another is 0
 DIMS = 768
 
-#the anchor and its neighbourhood, all sharing a tag family so the concept axis
-#has something to say about them
 ANCHOR = "00000000-0000-4000-8000-000000000001"
 TWIN = "00000000-0000-4000-8000-000000000002"
 COUSIN = "00000000-0000-4000-8000-000000000003"
 STRANGER = "00000000-0000-4000-8000-000000000004"
-#tags but NO lines, so only the concept injection can find it. that is the shape
-#a concept-only result has, and the branch it reaches in find_similar
-#(ranked.append with no pairs) is the one a card outside the 400 row scan reaches
+#tags and no lines, so only the tag search can find it
 CONCEPT_ONLY = "00000000-0000-4000-8000-000000000005"
 
-#three digits of counter, because DECK_FILLER runs past 99 and a uuid is
-#exactly 36 characters: one digit too many and postgres rejects the literal
+#three digits, because a uuid is exactly 36 characters
 DECK_PREFIX = "00000000-0000-4000-8000-000001000"
 
 
@@ -49,13 +33,7 @@ CARDS = [
      "Creature — Test", "Whenever this card attacks, draw a card."),
 ]
 
-#axis 1 is "attack trigger draws", axis 2 is "land destruction". the anchor's
-#keyword line gets its own axis so nothing else answers it.
-#
-#its THIRD line owns a tag the twin owns too, which is what makes picking a line
-#observable: narrowing to the attack line drops sac-outlet out of the anchor's
-#vector and the twin's score has to move. without a second concept on the card,
-#picking a line and picking nothing produce the same vector
+#the anchor's third line shares a tag with the twin, so picking a line moves the score
 LINES = [
     (ANCHOR, "Flying", 0),
     (ANCHOR, "Whenever this card attacks, draw a card.", 1),
@@ -65,13 +43,10 @@ LINES = [
     (STRANGER, "Destroy target land.", 2),
 ]
 
-#"Flying" is on thousands of real cards and the line weighting has to notice
 LINE_COUNTS = {"Flying": 3000, "Whenever this card attacks, draw a card.": 3,
                "Destroy target land.": 4, "Sacrifice a creature: draw a card.": 5}
 
-#which line each of the anchor's tags belongs to. "Flying" is deliberately
-#ABSENT: a keyword line owns no concepts, which is why picking one has to drop
-#the concept axis rather than score against a vector of nothing
+#"Flying" is left out, because a keyword line owns no tags
 LINE_TAGS = {
     (ANCHOR, "Whenever this card attacks, draw a card."): ["draw-on-attack"],
     (ANCHOR, "Sacrifice a creature: draw a card."): ["sac-outlet"],
@@ -79,7 +54,6 @@ LINE_TAGS = {
     (COUSIN, "Whenever this card attacks, draw a card."): ["draw-on-attack"],
 }
 
-#a two level family so the anchor vector has a parent to climb to
 TAGS = [
     ("draw-on-attack", ["card-advantage"], 4, 2.0, "draws when it attacks"),
     ("card-advantage", [], 4, 1.5, "gets you cards"),
@@ -87,8 +61,7 @@ TAGS = [
     ("land-destruction", [], 1, 3.0, "kills lands"),
 ]
 
-#(oracle_id, tag, inherited). the anchor, its twin, its cousin and the ghost
-#all share the family; the stranger sits outside it
+#(oracle_id, tag, inherited)
 CARD_TAGS = [
     (ANCHOR, "draw-on-attack", False), (ANCHOR, "card-advantage", True),
     (ANCHOR, "sac-outlet", False),
@@ -101,9 +74,7 @@ CARD_TAGS = [
 
 INHERITED_WEIGHT = 0.5
 
-#how many filler cards the deck panels get. metric_cards reads a deck from BOTH
-#ends and caps each at DECK_EVIDENCE_MAX (48), so a deck has to clear 96 rows
-#before the two slices stop overlapping and the bottom end means anything
+#past 96, or the two ends of a panel overlap
 DECK_FILLER = 120
 
 
@@ -113,8 +84,7 @@ def deck_id(i):
 
 def build(conn):
     wipe(conn)
-    #these five carry tags, so they have a concept score. the filler below has
-    #none, and NULL is what tags.py stores for a card with no tags
+    #the filler has no tags, so no concept score
     for oid, name, salt, rank, cmc, price, released, type_line, text in CARDS:
         conn.execute("""
             INSERT INTO cards (oracle_id, name, mana_cost, type_line, oracle_text, image,
@@ -130,9 +100,7 @@ def build(conn):
             INSERT INTO lines (oracle_id, line_text, embedding, face, whole, nn_sim)
             VALUES (%s, %s, %s, 0, false, 0.5) RETURNING id
         """, (oid, text, vec(axis))).fetchone()
-        #both facts have to be on record: an empty answer and a database the
-        #attribution never ran against are the same empty result set and want
-        #OPPOSITE handling, so the fixture has to tell them apart as the site does
+        #with nothing here the site reads it as never having run
         line_id = row["id"] if hasattr(row, "keys") else row[0]
         for tag in LINE_TAGS.get((oid, text), []):
             conn.execute("""
@@ -160,14 +128,7 @@ def build(conn):
         norm = sum(w * w for w in ws) ** 0.5
         conn.execute("INSERT INTO card_tag_norms (oracle_id, norm) VALUES (%s, %s)", (oid, norm))
 
-    #the same two tables ingest/tags.py fills, built the same way, because the
-    #concept axis reads card_tag_vecs and a fixture without them would score
-    #every pair at zero while every test still passed its assertions about
-    #rules text. the width is read off the column so this cannot drift from
-    #common/schema.sql
-    #BY NAME, not by index: this connection comes from the test pool, which sets
-    #row_factory=dict_row the way web/db.py does, so a row subscripts like a dict.
-    #ingest/tags.py runs the same query on a plain connection and reads [0]
+    #by name, because the test pool returns dict rows
     width = conn.execute("""
         SELECT atttypmod FROM pg_attribute
         WHERE attrelid = 'card_tag_vecs'::regclass AND attname = 'vec'
@@ -188,8 +149,7 @@ def build(conn):
         GROUP BY ct.oracle_id
     """, (width,))
 
-    #the filler deck. salt descends with the index so the true mildest card is
-    #the last one, which is the thing the both-ends slice has to reach
+    #falling salt, so the last card is the mildest
     for i in range(DECK_FILLER):
         conn.execute("""
             INSERT INTO cards (oracle_id, name, mana_cost, type_line, oracle_text, image,

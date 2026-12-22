@@ -1,10 +1,4 @@
-#the rendered card page cache. what it holds is cheap to get right and expensive
-#to get wrong: serving one url's page at another url is not a slow page, it is a
-#page about the wrong card, and nothing downstream would notice.
-#
-#the read side needs no database. a hit answers before find_card runs, so under
-#conftest's stub (which finds no card and would 404) a served page IS the cache
-#being read, and a 404 is it correctly declining
+#the stub finds no card, so a 200 is the cache and a 404 is not
 
 import time
 
@@ -18,8 +12,6 @@ from conftest import needs_db
 
 @pytest.fixture(autouse=True)
 def _empty_cache():
-    #both ways round: a leftover entry would serve the next test's request, and
-    #a test's own entry would outlive it
     _card_pages.clear()
     yield
     _card_pages.clear()
@@ -34,7 +26,6 @@ def get(url):
 
 
 class TestWhatTheCacheAnswers:
-
     def test_the_bare_url_is_served_from_it(self):
         store("Sol Ring")
         r = get("/search?q=Sol+Ring")
@@ -42,8 +33,6 @@ class TestWhatTheCacheAnswers:
         assert "<cached page>" in r.get_data(as_text=True)
 
     def test_a_filtered_url_is_not_served_the_unfiltered_page(self):
-        #the whole rule. a colour filter is a different page and shares nothing
-        #with the bare one but the card's name
         store("Sol Ring")
         assert get("/search?q=Sol+Ring&colors=R").status_code == 404
 
@@ -56,8 +45,6 @@ class TestWhatTheCacheAnswers:
         assert get("/search?q=Sol+Ring&sort=price").status_code == 404
 
     def test_another_currency_is_not_served_the_dollar_page(self):
-        #every price on the page is rendered by the server, so the currency is
-        #part of what makes two pages the same page
         store("Sol Ring", "usd")
         assert get("/search?q=Sol+Ring&cur=gbp").status_code == 404
 
@@ -77,15 +64,13 @@ class TestWhatTheCacheAnswers:
 
 
 class TestTheHeadersACardPageCarries:
-
     def test_it_says_how_long_it_is_good_for(self):
         store("Sol Ring")
         assert get("/search?q=Sol+Ring").headers["Cache-Control"] == \
             "public, max-age=" + str(CARD_PAGE_TTL)
 
     def test_it_varies_on_the_cookie(self):
-        #public without this lets a shared cache hand a pound page to a dollar
-        #reader, the currency being a cookie
+        #the currency is a cookie
         store("Sol Ring")
         assert "Cookie" in get("/search?q=Sol+Ring").headers["Vary"]
 
@@ -94,7 +79,6 @@ class TestTheHeadersACardPageCarries:
         assert get("/search?q=Sol+Ring").headers.get("ETag")
 
     def test_the_etag_answers_a_conditional_request_with_a_304(self):
-        #the crawl budget this is all for: 80kb of html against no body at all
         store("Sol Ring")
         tag = get("/search?q=Sol+Ring").headers["ETag"]
         r = app.app.test_client().get("/search?q=Sol+Ring", headers={"If-None-Match": tag})
@@ -102,15 +86,12 @@ class TestTheHeadersACardPageCarries:
         assert not r.get_data()
 
     def test_a_card_that_matches_nothing_is_not_cacheable(self):
-        #a 404 with an hour of max-age would stick a typo to a real card's
-        #future. the miss never reaches the header block at all
         r = get("/search?q=zzqqxx")
         assert r.status_code == 404
         assert "Cache-Control" not in r.headers
 
 
 class TestWhatGetsStored:
-
     pytestmark = needs_db
 
     @pytest.fixture(autouse=True)
@@ -122,8 +103,7 @@ class TestWhatGetsStored:
         assert ("Fixture Anchor", "usd") in _card_pages
 
     def test_a_different_spelling_of_the_same_card_is_not(self):
-        #the search box prints the query back, so storing this would show
-        #"fixture anchor" to whoever asked for the card by its name
+        #the search box prints the query back
         assert get("/search?q=fixture+anchor").status_code == 200
         assert _card_pages == {}
 
@@ -132,8 +112,6 @@ class TestWhatGetsStored:
         assert _card_pages == {}
 
     def test_the_cache_cannot_grow_past_its_cap(self):
-        #a crawler walking 31k sitemap urls inside the hour is the case this
-        #guards, and the page is ~80kb
         for i in range(CARD_PAGE_MAX + 20):
             store("filler " + str(i))
         get("/search?q=Fixture+Anchor")

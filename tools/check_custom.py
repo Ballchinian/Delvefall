@@ -1,21 +1,4 @@
-#does /custom give a printed card the same answer the ingest already gave it?
-#
-#the page embeds typed text at request time; the ingest embedded the same text
-#months ago and stored the result. if the two ever stop agreeing, nothing breaks
-#and nothing 500s: the percentages on the page just quietly become wrong,
-#measured against a table built by something else. this is what notices.
-#
-#    python tools/check_custom.py                  50 cards
-#    python tools/check_custom.py --cards 10       fewer, while iterating
-#
-#needs DATABASE_URL and EMBED_URL. read only, and run LOCALLY against the local
-#model service from embed/, not in CI: CI has no torch and no weights.
-#
-#a failure is one of four things, and check_embed_parity.py says which:
-#  the prefix      EMBED_PROMPT drifted between embed/app.py and ingest/update.py
-#  the cleaning    clean_line or split_lines drifted between web/ and common/
-#  the pins        a library moved under ingest/requirements.txt
-#  the weights     the service is serving a different model than the table holds
+#run by hand against a local model service, because CI has no weights
 
 import os
 import sys
@@ -25,26 +8,12 @@ import argparse
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web"))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-#the same bar tools/check_embed_parity.py uses: under UNIQUE_NOISE nothing can
-#lift a card off the tie at zero. 1e-5 leaves two orders of room above the
-#2.95e-07 a healthy run measures
+#a healthy run measures 2.95e-07
 UNIQUENESS_BAR = 1e-5
-#the badge at each RANK, typed against stored. measured over 24 cards on
-#2026-09-21 it was exactly equal every time, worst delta 0, so a point of slack
-#is generous. it is there because the calibration map turns a cosine into an
-#integer, and a card whose whole top 20 sits on one tie can cross a rounding
-#boundary together when the last bits of the query vector differ
+#a cosine on a rounding edge can move a badge by one
 BADGE_DELTA = 1
 
-#the NAMES are deliberately not asserted. over those same 24 cards the overlap
-#ran from 0% to 100%, and every low one was a card whose list is one wide tie:
-#Feiyi Snake 0% and Craven Knight 20%, both with all 20 results on the same
-#percent, against 100% for cards whose scores separate. the hunt query carries
-#no tiebreak on purpose (a second sort key pushes the planner off the hnsw
-#index), so which members of a tie surface is not something the ranking
-#promises. the share is printed as information and nothing hangs on it
-
-
+#names are not compared, because tied cards come back in any order
 def load_env(root):
     path = os.path.join(root, ".env")
     if not os.path.exists(path):
@@ -71,8 +40,7 @@ def main():
         print("set EMBED_URL first, eg http://127.0.0.1:8081 with embed/app.py running")
         sys.exit(1)
 
-    #the visit counter would file a visit per card. it is wired by a call rather
-    #than a decorator exactly so this can be done
+    #the visit counter would count a visit per card
     import visitors
     visitors.register = lambda app: None
     import app as web
@@ -105,23 +73,19 @@ def main():
         try:
             lines = [cl for _, cl in read_custom(c["oracle_text"], c["name"]) if cl]
         except Rejected as e:
-            #a printed card its own page would turn away means a limit is set
-            #below what the game actually prints
+            #a refused printed card means a limit is too low
             failures.append((c["name"], "the form refused a printed card: " + str(e)))
             continue
 
         typed = custom_score(lines, filters, "match", exclude_id=c["oracle_id"])
 
-        #1. the score the ingest stored, recomputed from the text alone
         gap = abs(typed["uniqueness"] - c["uniqueness"])
         worst_gap = max(worst_gap, gap)
         if gap > UNIQUENESS_BAR:
             failures.append((c["name"], "uniqueness %.9f against the stored %.9f, gap %.2e"
                              % (typed["uniqueness"], c["uniqueness"], gap)))
 
-        #2. the SAME function over the card's stored vectors, with the same
-        #empty anchor. everything is held still except where the numbers came
-        #from, so a difference is the embedding and nothing else
+        #the same function over stored vectors, so any difference is the embedding
         with pool.connection() as conn:
             qlines = conn.execute("""
                 SELECT l.line_text, l.""" + EMBED_COL + """ AS embedding,
@@ -147,14 +111,7 @@ def main():
 
         print("  %-34s gap %.2e  names %3.0f%%" % (c["name"][:34], gap, overlap * 100))
 
-    #3. the same cards NOT excluded. a card whose lines are all in the table has
-    #nothing more original than it, so the sentence bottoms out and something in
-    #the list is a perfect match.
-    #
-    #NOT "first in its own list", and not even "in its own list": 32 cards print
-    #"this card deals 3 damage to any target." verbatim, every one of them scores
-    #the same on rules text alone, and 20 results cannot hold a tie that wide. a
-    #card can legitimately be absent from its own top 20
+    #not "in its own list": 32 cards print the same line, a tie wider than 20 results
     print("\nthe same cards without excluding themselves:")
     for c in cards[:min(10, len(cards))]:
         try:
