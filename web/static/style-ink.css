@@ -3094,6 +3094,7 @@ body.home { background: var(--bar); }
 }
 
 .unique-board-fold summary {
+    min-height: 24px;
     cursor: pointer;
     color: var(--link);
     font-weight: 600;
