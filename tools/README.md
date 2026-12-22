@@ -1,21 +1,22 @@
 # Running the tools
 
-These are run by hand from the top of the repository. GitHub also runs `check_sync.py` on every push.
+These are run by hand from the top of the repository. GitHub also runs `check_sync.py` and `check_size.py` on every push.
 
-`DATABASE_URL` has to be set for everything except `check_sync.py`, `build_model_release.py` and `fetch_model.py`. **It is the live database**, so the last column of each table matters. `check_custom.py` and `check_rebuild_pages.py` can also read it from `.env`.
+`DATABASE_URL` has to be set for everything except `check_sync.py`, `check_size.py`, `build_model_release.py` and `fetch_model.py`. **It is the live database**, so the last column of each table matters. `check_custom.py` and `check_rebuild_pages.py` can also read it from `.env`.
 
 ## Checks
 
 | Command | What it answers | Writes to the database |
 | --- | --- | --- |
 | `python tools/check_sync.py` | are the copies in `web/` still the same as the originals? | no |
+| `python tools/check_size.py` | is any code file over 500 lines? | no |
 | `python tools/check_custom.py` | does /custom score a printed card as the daily update did? Needs `EMBED_URL`, the address of a model service running from `embed/` | no |
 | `python tools/check_embed_parity.py --model <folder>` | do these model weights still give the stored vectors? | no |
 | `python tools/check_autotags.py` | do the tag chips on /custom follow the rule that was tested in `training/`? | no |
 | `python tools/check_rebuild_pages.py` | would a rebuilt `lines` table change what card pages show? Add `--after-swap` once it is live | no |
 | `python tools/show_chips.py --name "Shivan Dragon"` | which tag chips would a printed card get? | no |
 
-All but `check_sync.py` test a random sample. `--seed` repeats the same one, and `--cards` or `--lines` sets its size.
+All but `check_sync.py` and `check_size.py` test a random sample. `--seed` repeats the same one, and `--cards` or `--lines` sets its size.
 
 If `check_custom.py` fails, run `check_embed_parity.py` next. It tells a change in the model or its libraries apart from a change in how text is cleaned.
 
