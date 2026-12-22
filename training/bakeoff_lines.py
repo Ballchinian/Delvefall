@@ -124,7 +124,7 @@ def main():
         for num, name, best_pos, best_neg, ok in results:
             rows.append([label, num, name, round(best_pos, 4), round(best_neg, 4), "pass" if ok else "fail"])
 
-    out_path = os.path.join(os.path.dirname(__file__), "out", "bakeoff_results.csv")
+    out_path = os.path.join(os.path.dirname(__file__), "results", "bakeoff_results.csv")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

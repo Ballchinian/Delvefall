@@ -22,11 +22,12 @@ Scripts sit at the top, named for what they do: `bakeoff_` picks a base model, `
 | --- | --- |
 | `traindata/` | generated training data and the held-out test set, for the objective that is live |
 | `exams/` | the hand-marked files. Scripts read these, people write them, and **nothing can rebuild them** |
-| `out/` | run output that is safe to delete. `bakeoff_results.csv` only |
+| `results/` | the bake-off scores, `bakeoff_results.csv`. `bakeoff_lines.py` writes them again |
+| `out/` | other run output, ignored by git and safe to delete |
 | `models/` | trained model folders, a gigabyte each. `train.py` saves here and the bake-offs load from here |
 | `legacy/` | the same shape again, holding what no longer runs |
 
-`exams/` against `out/` is the split that matters. Both look like results; only one is regenerable. A verdict in `make_tagreview.md` took an evening and no script can produce it a second time.
+`exams/` against `results/` is the split that matters. Both look like results; only one is regenerable. A verdict in `make_tagreview.md` took an evening and no script can produce it a second time.
 
 ## Which model each file belongs to
 
