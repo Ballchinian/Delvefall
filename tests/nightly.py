@@ -14,7 +14,8 @@ IN_SCHEMA = (TEST_DB + ("&" if "?" in TEST_DB else "?") + "options=" +
              urllib.parse.quote("-c search_path=" + SCHEMA + ",public"))
 
 SCRYFALL = "https://api.scryfall.com/bulk-data"
-TAG_FILE = "https://data.scryfall.io/oracle-tags.jsonl.gz"
+DATA = "https://data.scryfall.io/"
+TAG_FILE = DATA + "oracle-tags.jsonl.gz"
 MTGJSON = "https://mtgjson.com/api/v5/"
 
 
@@ -68,6 +69,14 @@ class Night:
             {"fileName": name, "name": d["name"], "type": d["type"]} for name, d in decks.items()]})
         for name, d in decks.items():
             self.page(MTGJSON + "decks/" + name + ".json", {"data": d})
+
+    def serve_cards(self, updated_at, cards):
+        body = gzip.compress("\n".join(json.dumps(c) for c in cards).encode())
+        kinds = ("oracle_cards", "default_cards")
+        self.page(SCRYFALL, {"data": [{"type": kind, "updated_at": updated_at,
+                                       "jsonl_download_uri": DATA + kind} for kind in kinds]})
+        for kind in kinds:
+            self.page(DATA + kind, body)
 
     def serve_tags(self, updated_at, tags):
         self.page(SCRYFALL, {"data": [{"type": "oracle_tags", "updated_at": updated_at,
