@@ -9,7 +9,7 @@ from common.embedding import EMBED_TYPE
 from ingest.embed_model import (EMBED_MODEL, EMBED_PROMPT, build_aside, model_release,
                                 record_run, swap_in, swapping_models)
 from ingest.line_scores import recompute_uniqueness, recount_line_stats
-from ingest.refusal import refuse
+from ingest.refusal import refuse, refuse_if_shrunken
 from ingest.start import open_database
 
 DOWNLOAD_FILE = "oracle-cards.jsonl.gz"
@@ -244,6 +244,7 @@ def main():
         return
 
     cards = read_cards(bulk)
+    refuse_if_shrunken(conn, "cards", len(cards))
     cheapest, debut = cheapest_prices(prices_bulk)
     hashes = {c["oracle_id"]: card_hash(c) for c in cards}
     new_cards, changed_cards, stale = compare_with_stored(conn, cards, hashes, model_changed)
