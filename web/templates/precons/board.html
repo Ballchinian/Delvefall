@@ -81,7 +81,7 @@
     {# the other four do not change with the currency #}
     {% if sort.metric.key == 'price' %}{% include "partials/currency.html" %}{% endif %}
 
-    <details class="precon-method">
+    <details class="box box-wash precon-method">
         <summary>What {{ sort.label|lower }} means here, and what it doesn't</summary>
         {# read from the rows on screen, so it follows the era and the currency #}
         <p>{{ sort.means }}{% if span %} On the board below that runs from

@@ -19,17 +19,17 @@
     <form class="custom-form" action="/custom" method="post">
         <div class="custom-cols">
             <div class="custom-fields">
-                <label class="custom-label" for="custom-name">Card name
+                <label class="field-label" for="custom-name">Card name
                     <span class="custom-optional" title="a card that names itself is rewritten to say &quot;this card&quot;, which is how every printed card writes it. 6,558 stored lines say that and none say a card's own name, so without the name a self-referring line matches nothing">optional</span>
                 </label>
-                <input id="custom-name" name="name" type="text" maxlength="{{ max_name }}"
+                <input class="field" id="custom-name" name="name" type="text" maxlength="{{ max_name }}"
                        spellcheck="false" autocomplete="off" placeholder="Name it, or don't"
                        value="{{ name }}">
 
-                <label class="custom-label" for="custom-text">Rules text
+                <label class="field-label" for="custom-text">Rules text
                     <span class="custom-optional">one ability per line, up to {{ max_lines }}</span>
                 </label>
-                <textarea id="custom-text" name="text" rows="7" spellcheck="false"
+                <textarea class="field field-text" id="custom-text" name="text" rows="7" spellcheck="false"
                     data-max-lines="{{ max_lines }}"
                     placeholder="Flying&#10;When this card enters, each opponent sacrifices a creature.&#10;{2}, {T}: Draw a card.">{{ text }}</textarea>
 

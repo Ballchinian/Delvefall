@@ -123,23 +123,6 @@ body > header {
     mask: var(--external) center / contain no-repeat;
 }
 
-#suggestions, #report-suggest, .deck-missing-drop {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--panel);
-    color: var(--text);
-    text-align: left;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    box-shadow: 0 6px 18px rgba(28, 24, 38, 0.25);
-    max-height: 320px;
-    overflow-y: auto;
-    z-index: 10;
-}
-
 .suggestion {
     padding: 10px 14px;
     font-size: 16px;

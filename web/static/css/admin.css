@@ -1,10 +1,4 @@
-.fb-row {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 12px 16px;
-    margin-top: 14px;
-}
+.fb-row { margin-top: 14px; }
 
 .fb-head {
     display: flex;
@@ -104,10 +98,6 @@
 .fb-accept:hover { background: #35935d; }
 
 .fb-done-row {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 8px 16px;
     font-size: 15px;
     justify-content: space-between;
     flex-wrap: wrap;

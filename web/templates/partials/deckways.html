@@ -23,7 +23,7 @@
     {# outside the button, because opening a select inside one submits the form #}
     {% if to_swap %}
     <label class="deck-mode-axis">Make it
-        <select name="goal" aria-label="which way to change the deck">
+        <select class="field field-small" name="goal" aria-label="which way to change the deck">
             {% for pair, spec in swap_axes.items() %}
             <option value="{{ pair[0] }}:{{ pair[1] }}"
                 {%- if pair[0] ~ ':' ~ pair[1] == chosen %} selected{% endif %}>{{ spec.goal }}</option>

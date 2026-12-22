@@ -37,14 +37,7 @@
 
 .precon-source { white-space: nowrap; }
 
-.precon-method {
-    background: var(--wash);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 10px 14px;
-    margin: 16px 0;
-    font-size: 16px;
-}
+.precon-method { margin: 16px 0; }
 
 .precon-method summary {
     cursor: pointer;

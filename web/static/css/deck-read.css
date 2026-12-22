@@ -68,10 +68,6 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    background: var(--wash);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 14px 18px;
     margin-bottom: 8px;
 }
 

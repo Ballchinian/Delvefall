@@ -90,11 +90,6 @@
 .unique-board-fold {
     max-width: 1720px;
     margin: 40px auto 0;
-    padding: 10px 16px;
-    background: var(--wash);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    font-size: 16px;
 }
 
 .unique-board-fold summary {

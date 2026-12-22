@@ -16,7 +16,7 @@
     {{ missing|length }} not found{% endif %}.</p>
 
     {# a precon handed straight here skips /deck, which refuses a full shelf #}
-    <p class="deck-error" id="deck-save-full" hidden>This deck is not saved:
+    <p class="message" id="deck-save-full" hidden>This deck is not saved:
     your saved decks are full. Forget one on <a href="/deck">the deck page</a> and read this
     deck again to keep it.</p>
 
@@ -26,25 +26,25 @@
     <div class="deck-lead" id="deck-lead">
         <label for="deck-lead-input">Who's the commander?</label>
         <div class="deck-lead-search">
-            <input id="deck-lead-input" type="text" spellcheck="false"
+            <input class="field" id="deck-lead-input" type="text" spellcheck="false"
                    autocomplete="off" placeholder="Two letters is usually enough"
                    value="{{ commander }}">
             <button type="button" class="button" id="deck-lead-clear">Clear</button>
-            <div class="deck-lead-hits" id="deck-lead-hits"></div>
+            <div class="suggestions" id="deck-lead-hits"></div>
         </div>
         <div class="deck-lead-pair" id="deck-lead-pair" hidden>
             <label for="deck-lead-two">And their partner?</label>
             <div class="deck-lead-search">
-                <input id="deck-lead-two" type="text" spellcheck="false"
+                <input class="field" id="deck-lead-two" type="text" spellcheck="false"
                        autocomplete="off" placeholder="Two letters is usually enough">
                 <button type="button" class="button" id="deck-lead-two-clear">Clear</button>
-                <div class="deck-lead-hits" id="deck-lead-two-hits"></div>
+                <div class="suggestions" id="deck-lead-two-hits"></div>
             </div>
         </div>
 
         <label for="deck-name-input" class="deck-lead-second">Deck Name</label>
         <div class="deck-lead-search">
-            <input id="deck-name-input" type="text" spellcheck="false" autocomplete="off"
+            <input class="field" id="deck-name-input" type="text" spellcheck="false" autocomplete="off"
                    placeholder="{{ commander or 'Named after the commander' }}"
                    value="{{ deck_name if deck_name != commander else '' }}">
         </div>

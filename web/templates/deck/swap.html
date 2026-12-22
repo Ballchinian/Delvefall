@@ -34,7 +34,7 @@
         <input type="hidden" name="commander" value="{{ commander }}">
         <input type="hidden" name="seen" value="1">
         <label for="swap-axis-pick">Make it</label>
-        <select name="goal" id="swap-axis-pick">
+        <select class="field field-small" name="goal" id="swap-axis-pick">
             {% for pair, spec in swap_axes.items() %}
             <option value="{{ pair[0] }}:{{ pair[1] }}"
                 {%- if pair == (axis, direction) %} selected{% endif %}>{{ spec.goal }}</option>

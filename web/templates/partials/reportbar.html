@@ -1,12 +1,12 @@
 {# no "missing" on the swap page: the answer is worked out from filters it does not have #}
 {% set mode = mode | default('search') %}
-<div id="report-bar" hidden>
+<div id="report-bar" class="box" hidden>
     <p id="report-title"></p>
     <div class="report-controls">
         {% if mode == 'search' %}
         <span class="report-pick" id="report-pick">
-            <input id="report-input" type="text" placeholder="type a card name..." aria-label="the card you expected" autocomplete="off">
-            <div id="report-suggest"></div>
+            <input id="report-input" class="field" type="text" placeholder="type a card name..." aria-label="the card you expected" autocomplete="off">
+            <div class="suggestions" id="report-suggest"></div>
         </span>
         {% endif %}
         {# chosen from a list, because the server needs the exact tag #}
@@ -15,7 +15,7 @@
             <option value="{{ chip.tag }}">{{ chip.tag }}{% if chip.state == 'aside' %} (set aside){% elif chip.state == 'kept' %} (put back by you){% elif chip.state == 'off' %} (switched off){% else %} (kept){% endif %}</option>
             {% endfor %}
         </select>
-        <textarea id="report-reason" rows="2" aria-label="why you're reporting this"></textarea>
+        <textarea id="report-reason" class="field" rows="2" aria-label="why you're reporting this"></textarea>
         <button id="report-send" class="button button-gold">Send report</button>
         <button id="report-cancel" class="button button-quiet">Cancel</button>
     </div>

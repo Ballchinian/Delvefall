@@ -88,19 +88,7 @@
 
 .deck-missing-why { display: block; margin-top: 4px; }
 
-.deck-error {
-    background: #fbf1ec;
-    border: 1px solid #e0c3b4;
-    border-radius: var(--radius);
-    padding: 10px 14px;
-    font-size: 16px;
-}
-
 .deck-missing {
-    background: var(--wash);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 10px 14px;
     margin: 14px 0;
     font-size: 15px;
     color: var(--muted);
@@ -138,16 +126,7 @@
     display: inline-block;
 }
 
-.deck-missing-input {
-    font: inherit;
-    font-size: 15px;
-    padding: 3px 6px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--panel);
-    color: var(--text);
-    min-width: 15em;
-}
+.deck-missing-input { min-width: 15em; }
 
 .deck-missing-said { font-size: 14px; color: var(--link); }
 
@@ -179,31 +158,6 @@
 .deck-lead-search input {
     flex: 1;
     min-width: 0;
-    font: inherit;
-    font-size: 16px;
-    padding: 6px 9px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--panel);
-    color: var(--text);
-}
-
-.deck-lead-hits {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    margin-top: 2px;
-    background: var(--panel);
-    color: var(--text);
-    text-align: left;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    box-shadow: 0 6px 18px rgba(28, 24, 38, 0.25);
-    max-height: 320px;
-    overflow-y: auto;
-    z-index: 10;
 }
 
 .deck-lead-second {
@@ -228,12 +182,4 @@
     color: var(--muted);
 }
 
-.deck-mode-axis select {
-    margin-left: 6px;
-    font: inherit;
-    color: var(--text);
-    background: var(--panel);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 2px 4px;
-}
+.deck-mode-axis select { margin-left: 6px; }
