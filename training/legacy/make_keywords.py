@@ -4,8 +4,8 @@
 #ships with reminder text on some card or another.
 #
 #has to download the raw bulk file, the site database strips reminder text
-#before storing lines. writes finetune/train_keywords.jsonl:
-#    python finetune/make_keywords.py
+#before storing lines. writes training/legacy/traindata/train_keywords.jsonl:
+#    python training/legacy/make_keywords.py
 
 import os
 import re

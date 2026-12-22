@@ -2,7 +2,7 @@
 #the page says out loud that the chips do not count toward the originality
 #sentence, and they do not: that sentence is rules text alone.
 #
-#this is a port of rule_both in finetune/exam_autotags.py, which is what the
+#this is a port of rule_both in training/exam_autotags.py, which is what the
 #numbers were measured on: 98% marked precision at 5 chips, list overlap 0.71
 #against the stored tags. every constant below is that file's, and the two have
 #to move together: a constant changed on one side is a rule nothing measured.

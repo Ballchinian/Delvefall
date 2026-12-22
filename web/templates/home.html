@@ -39,7 +39,7 @@
     "@type": "Organization",
     "name": "Delvefall",
     "url": {{ request.url_root | tojson }},
-    "logo": {{ (request.url_root.rstrip('/') ~ static_url('DelvefallLogo.png')) | tojson }}
+    "logo": {{ (request.url_root.rstrip('/') ~ static_url('images/DelvefallLogo.png')) | tojson }}
 }
 </script>
 {% endblock %}

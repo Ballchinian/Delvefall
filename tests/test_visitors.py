@@ -69,7 +69,7 @@ class TestWhatARequestCountsAs:
         #its url carries a content hash, so every deploy makes returning
         #browsers fetch it again while the font url inside it does not change.
         #a flag both a person and a crawler set sorts nobody
-        assert kind_of("/static/style-ink.css?v=1a2b3c4d") is None
+        assert kind_of("/static/css/site.css?v=1a2b3c4d") is None
 
     def test_a_suggestion_is_an_action(self):
         #base.js asks for it after two characters are typed

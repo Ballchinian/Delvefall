@@ -19,20 +19,20 @@ MODELS = [
     ("gte-modernbert-base", "Alibaba-NLP/gte-modernbert-base", None),
     ("EmbeddingGemma-300m", "google/embeddinggemma-300m", "task: sentence similarity | query: "),
     ("Qwen3-Embedding-0.6B", "Qwen/Qwen3-Embedding-0.6B", "Instruct: Retrieve semantically similar text.\nQuery: "),
-    #trained by finetune/train.py. it learned with the sentence similarity
+    #trained by training/train.py. it learned with the sentence similarity
     #prompt, so it must always be used with the same one
     ("mtg-tuned EmbeddingGemma", os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "mtg-tuned-embeddinggemma-300m"),
      "task: sentence similarity | query: "),
 ]
 
 #both invocation styles work: -m puts the repo root on the path, a direct path
-#puts only finetune/ there, and examfile has to be importable either way
+#puts only training/ there, and examfile has to be importable either way
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import examfile
 
 
-#the exam itself lives in testing_list/bakeoff_lines.md, so the file people edit
+#the exam itself lives in exams/bakeoff_lines.md, so the file people edit
 #is the file that scores. a candidate card carries every line the engine would
 #see for it and its best matching one counts, which is why the file joins those
 #lines with + rather than quoting only the interesting one
@@ -124,7 +124,7 @@ def main():
         for num, name, best_pos, best_neg, ok in results:
             rows.append([label, num, name, round(best_pos, 4), round(best_neg, 4), "pass" if ok else "fail"])
 
-    out_path = os.path.join(os.path.dirname(__file__), "out", "bakeoff_results.csv")
+    out_path = os.path.join(os.path.dirname(__file__), "results", "bakeoff_results.csv")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

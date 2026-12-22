@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 import app
-import embedder
+import model_client
 from conftest import ROOT
 
 
@@ -50,9 +50,9 @@ class TestTheAdminWakeHoldsNoPooledConnection:
 
     def test_the_wake_is_outside_every_pool_block(self):
         fn = admin_route()
-        assert "embedder.parity" in calls(fn), "the parity guard is gone from /admin"
+        assert "model_client.parity" in calls(fn), "the parity guard is gone from /admin"
         for block in pool_blocks(fn):
-            assert "embedder.parity" not in calls(block), \
+            assert "model_client.parity" not in calls(block), \
                 "the wake is back inside a borrowed connection, and 90s of it"
 
     def test_the_sample_is_still_read_on_one(self):
@@ -61,17 +61,17 @@ class TestTheAdminWakeHoldsNoPooledConnection:
         fn = admin_route()
         blocks = pool_blocks(fn)
         assert blocks, "/admin borrows no connection at all now"
-        assert any("embedder.parity_rows" in calls(b) for b in blocks), \
+        assert any("model_client.parity_rows" in calls(b) for b in blocks), \
             "the parity sample is not read on the pooled connection"
 
 
 class TestParityWorksFromRowsAlone:
 
     def test_it_compares_without_a_connection(self, monkeypatch):
-        monkeypatch.setattr(embedder, "EMBED_URL", "http://embed.test")
-        monkeypatch.setattr(embedder, "embed",
+        monkeypatch.setattr(model_client, "EMBED_URL", "http://embed.test")
+        monkeypatch.setattr(model_client, "embed",
                             lambda texts: [np.array([0.6, 0.8], dtype=np.float32)])
-        got = embedder.parity([{"line_text": "Flying", "embedding": _Stored([0.6, 0.8])}])
+        got = model_client.parity([{"line_text": "Flying", "embedding": _Stored([0.6, 0.8])}])
         assert got["ok"]
         assert got["lines"] == 1
         assert got["worst"] == pytest.approx(1.0, abs=1e-6)
@@ -79,47 +79,47 @@ class TestParityWorksFromRowsAlone:
     def test_a_service_on_other_weights_shows_as_a_worse_cosine(self, monkeypatch):
         #the whole point of the guard: the numbers on /custom are comparisons
         #against the stored vectors, so drift has to be visible here
-        monkeypatch.setattr(embedder, "EMBED_URL", "http://embed.test")
-        monkeypatch.setattr(embedder, "embed",
+        monkeypatch.setattr(model_client, "EMBED_URL", "http://embed.test")
+        monkeypatch.setattr(model_client, "embed",
                             lambda texts: [np.array([1.0, 0.0], dtype=np.float32)])
-        got = embedder.parity([{"line_text": "Flying", "embedding": _Stored([0.6, 0.8])}])
+        got = model_client.parity([{"line_text": "Flying", "embedding": _Stored([0.6, 0.8])}])
         assert got["worst"] == pytest.approx(0.6, abs=1e-6)
 
     def test_a_stored_vector_off_length_one_still_reads_as_agreement(self, monkeypatch):
         #a halfvec comes back up to 1.2e-4 off length 1, so both sides are
         #renormalised before the dot. short of that, the same direction reads as
         #drift: 0.9988 here, which would fail the 0.999999 bar on its own
-        monkeypatch.setattr(embedder, "EMBED_URL", "http://embed.test")
-        monkeypatch.setattr(embedder, "embed",
+        monkeypatch.setattr(model_client, "EMBED_URL", "http://embed.test")
+        monkeypatch.setattr(model_client, "embed",
                             lambda texts: [np.array([0.6, 0.8], dtype=np.float32)])
         short = _Stored([0.6 * 0.9988, 0.8 * 0.9988])
-        got = embedder.parity([{"line_text": "Flying", "embedding": short}])
+        got = model_client.parity([{"line_text": "Flying", "embedding": short}])
         assert got["worst"] == pytest.approx(1.0, abs=1e-6)
 
     def test_a_vector_with_no_direction_is_a_failure_not_a_match(self, monkeypatch):
         #its cosine is nan, and min(1.0, nan) is 1.0: a zero vector from either
         #side read as perfect agreement
-        monkeypatch.setattr(embedder, "EMBED_URL", "http://embed.test")
-        monkeypatch.setattr(embedder, "embed",
+        monkeypatch.setattr(model_client, "EMBED_URL", "http://embed.test")
+        monkeypatch.setattr(model_client, "embed",
                             lambda texts: [np.array([0.0, 0.0], dtype=np.float32)])
-        got = embedder.parity([{"line_text": "Flying", "embedding": _Stored([0.6, 0.8])}])
+        got = model_client.parity([{"line_text": "Flying", "embedding": _Stored([0.6, 0.8])}])
         assert not got["ok"]
         assert "Flying" in got["why"]
 
     def test_no_rows_never_wakes_anything(self, monkeypatch):
-        monkeypatch.setattr(embedder, "EMBED_URL", "http://embed.test")
+        monkeypatch.setattr(model_client, "EMBED_URL", "http://embed.test")
 
         def refuse(texts):
             raise AssertionError("woke the service with nothing to compare against")
 
-        monkeypatch.setattr(embedder, "embed", refuse)
-        assert embedder.parity([])["why"] == "no lines to compare against"
+        monkeypatch.setattr(model_client, "embed", refuse)
+        assert model_client.parity([])["why"] == "no lines to compare against"
 
     def test_no_service_says_so_and_not_that_the_table_is_empty(self, monkeypatch):
         #parity_rows returns [] when EMBED_URL is unset, so the order of the two
         #checks below it is what decides whether the page blames the table
-        monkeypatch.setattr(embedder, "EMBED_URL", "")
-        assert embedder.parity([])["why"] == "EMBED_URL is not set"
+        monkeypatch.setattr(model_client, "EMBED_URL", "")
+        assert model_client.parity([])["why"] == "EMBED_URL is not set"
 
 
 class TestParityRowsAsksForNothingItCannotUse:
@@ -131,8 +131,8 @@ class TestParityRowsAsksForNothingItCannotUse:
             def execute(self, *args, **kwargs):
                 raise AssertionError("scanned lines with no service to ask")
 
-        monkeypatch.setattr(embedder, "EMBED_URL", "")
-        assert embedder.parity_rows(Loud()) == []
+        monkeypatch.setattr(model_client, "EMBED_URL", "")
+        assert model_client.parity_rows(Loud()) == []
 
     def test_it_asks_for_the_sample_size_it_was_given(self, monkeypatch):
         seen = {}
@@ -146,8 +146,8 @@ class TestParityRowsAsksForNothingItCannotUse:
             def fetchall(self):
                 return [{"line_text": "Flying", "embedding": _Stored([1.0, 0.0])}]
 
-        monkeypatch.setattr(embedder, "EMBED_URL", "http://embed.test")
-        rows = embedder.parity_rows(Fake(), how_many=7)
+        monkeypatch.setattr(model_client, "EMBED_URL", "http://embed.test")
+        rows = model_client.parity_rows(Fake(), how_many=7)
         assert len(rows) == 1
         assert seen["args"] == (7,)
         #whole-card rows are a different kind of text and would read as drift
@@ -166,9 +166,9 @@ class TestParityRowsAsksForNothingItCannotUse:
             def fetchall(self):
                 return []
 
-        monkeypatch.setattr(embedder, "EMBED_URL", "http://embed.test")
-        monkeypatch.setattr(embedder, "EMBED_COL", "embedding_v2")
-        embedder.parity_rows(Fake())
+        monkeypatch.setattr(model_client, "EMBED_URL", "http://embed.test")
+        monkeypatch.setattr(model_client, "EMBED_COL", "embedding_v2")
+        model_client.parity_rows(Fake())
         assert "embedding_v2 AS embedding" in seen["sql"]
 
 

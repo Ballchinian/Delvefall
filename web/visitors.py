@@ -132,7 +132,7 @@ ACT_ENDPOINTS = {"suggest", "more", "unique_cards", "deck_found", "feedback",
 
 
 #what a crawler reads first and a browser never asks for
-CRAWL_ENDPOINTS = {"meta.robots", "meta.sitemap", "meta.sitemap_part", "meta.llms"}
+CRAWL_ENDPOINTS = {"crawlers.robots", "crawlers.sitemap", "crawlers.sitemap_part", "crawlers.llms"}
 
 
 #substrings of a lowercased User-Agent. the crawlers carrying real volume name

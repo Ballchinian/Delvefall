@@ -6,7 +6,7 @@
 #anything in bakeoff_lines.py's triplets is EXCLUDED: the model must never train
 #on its own exam.
 #
-#    python finetune/make_training.py
+#    python training/make_training.py
 #reads DATABASE_URL or the repo .env, falling back to the scryfall bulk file.
 #writes train_pairs.jsonl, train_negatives.jsonl and train_triplets.jsonl
 
@@ -214,7 +214,7 @@ def _auc(pos, neg):
 def learnable_tags(conn):
     #scored on the vectors already in the database. the current model is the
     #RULER here, not the product: it only picks which labels are worth training
-    #on, and a hand verdict overrides it. testing_list/make_tagreview.md ranks
+    #on, and a hand verdict overrides it. exams/make_tagreview.md ranks
     #every tag and explains each call.
     #
     #typed applications only, so a tag is judged on the population it is trained

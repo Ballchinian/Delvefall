@@ -23,7 +23,7 @@
         {% if self.metadesc() | trim %}<meta property="og:description" content="{{ self.metadesc() | trim }}">{% endif %}
         {# 1200x630, the size every unfurl wants. the logo sits inside the middle
            630 square so the small square crop keeps all of it #}
-        <meta property="og:image" content="{{ request.url_root.rstrip('/') ~ static_url('DelvefallShare.png') }}">
+        <meta property="og:image" content="{{ request.url_root.rstrip('/') ~ static_url('images/DelvefallShare.png') }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         {# summary_large_image is the tag that decides this, not the file: discord
@@ -37,8 +37,8 @@
         {# every meaningful page is card pictures from this one host, so this
            shaves the dns+tls handshake off the first of them #}
         <link rel="preconnect" href="https://cards.scryfall.io">
-        <link rel="icon" type="image/png" href="{{ static_url('DelvefallLogo.png') }}">
-        <link rel="stylesheet" href="{{ static_url('style-ink.css') }}">
+        <link rel="icon" type="image/png" href="{{ static_url('images/DelvefallLogo.png') }}">
+        <link rel="stylesheet" href="{{ static_url('css/site.css') }}">
         {# /precons carries a sort, an era and a depth, so the same board is
            reachable at 32 addresses that would otherwise compete.
            the default drops the query string, right wherever it is a control.
@@ -136,7 +136,7 @@
 
         {# wires every .card-frame on the page after load. pages that add cards
            later call enhanceCardFrames themselves #}
-        <script src="{{ static_url('cards.js') }}"></script>
+        <script src="{{ static_url('js/card-frames.js') }}"></script>
 
         {# the import map these need is in the head, see above #}
         {% block scripts %}{% endblock %}

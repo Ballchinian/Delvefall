@@ -18,7 +18,7 @@ import math
 import psycopg
 
 from common import locks
-from common.db import KEEPALIVE
+from common.connection import KEEPALIVE
 from common.cards import read_bulk
 from ingest.update import BULK_URL, get_with_retries, download_bulk
 

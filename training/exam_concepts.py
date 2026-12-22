@@ -1,7 +1,7 @@
-#the axis-2 exam: scores common/concept.py against testing_list/exam_concepts.md plus the
+#the axis-2 exam: scores common/concept.py against exams/exam_concepts.md plus the
 #judged separation pairs, showing raw and displayed side by side so the
 #calibration map stays honest.
-#    python -m finetune.exam_concepts
+#    python -m training.exam_concepts
 #with DATABASE_URL set
 
 import os
@@ -13,12 +13,12 @@ import psycopg
 from common.concept import raw_sim, to_display, MIN_CONCEPT
 
 #both invocation styles work: -m puts the repo root on the path, a direct path
-#puts only finetune/ there, and examfile has to be importable either way
+#puts only training/ there, and examfile has to be importable either way
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import examfile
 
-#all three lists come from testing_list/exam_concepts.md, so the file people edit
+#all three lists come from exams/exam_concepts.md, so the file people edit
 #is the file that scores. PAIRS must display at or above the gate, TRIPLETS need
 #Closer to beat Further, and SEPARATION is printed rather than scored: each entry
 #is where it should be today and must not drift up through the gate

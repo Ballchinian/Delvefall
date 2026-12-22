@@ -10,7 +10,7 @@
 #   embed_column, EMBED_COLUMNS                           ingest/attribute.py
 #   CALIBRATION (seed)                                    common/concept.py
 #   MECH_CALIBRATION (seed)                               ingest/update.py
-#   line_weight, mech_display                             finetune/exam_pairs.py
+#   line_weight, mech_display                             training/exam_pairs.py
 #
 #nothing here imports flask, which is what makes it comparable against scripts
 #that never heard of a request

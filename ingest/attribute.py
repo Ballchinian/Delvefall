@@ -22,7 +22,7 @@ import psycopg
 from pgvector.psycopg import register_vector
 
 from common import locks
-from common.db import KEEPALIVE
+from common.connection import KEEPALIVE
 from common.vectors import unit_rows
 
 #how many neighbour lines vote. wide enough that a common line still gathers a

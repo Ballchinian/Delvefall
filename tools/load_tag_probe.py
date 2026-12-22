@@ -1,7 +1,7 @@
 #fills tag_probe, which is what /custom reads to guess what typed text is about.
 #
-#run it after finetune/make_tagprobe.py has retrained, or after a verdict changes
-#in finetune/testing_list/make_tagreview.md. nothing runs it on a schedule: the
+#run it after training/make_tagprobe.py has retrained, or after a verdict changes
+#in training/exams/make_tagreview.md. nothing runs it on a schedule: the
 #probe is trained on line_tags, and line_tags moves slowly. it refuses a probe
 #trained against other weights than the ones that made the vectors.
 #
@@ -31,12 +31,12 @@ from pgvector.psycopg import register_vector
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "finetune"))
+sys.path.insert(0, os.path.join(ROOT, "training"))
 
 from common import locks
-from common.db import KEEPALIVE
+from common.connection import KEEPALIVE
 
-PROBE = os.path.join(ROOT, "finetune", "tagdata", "tagprobe.npz")
+PROBE = os.path.join(ROOT, "training", "tagdata", "tagprobe.npz")
 
 #never chips whatever the score, on top of the review's verdicts. it needs the
 #type line, which typed rules text does not carry, and it is deliberately not in
@@ -47,7 +47,7 @@ UNSEEN = ("single-target-instant-sorcery",)
 
 def read_probe(path):
     #model and sha256 are the weights whose vectors it was trained on, which
-    #finetune/make_tagprobe.py copies out of the frozen meta. an npz without
+    #training/make_tagprobe.py copies out of the frozen meta. an npz without
     #them is refused
     z = np.load(path, allow_pickle=True)
     trained = (str(z["model"]), str(z["sha256"])) if "sha256" in z.files else (None, None)
@@ -58,7 +58,7 @@ def mismatch(trained, weights):
     #why a probe trained against the weights `trained` cannot score vectors made
     #by `weights`, or "". both are release sha256s. the fix for a stale probe is
     #a new one, since reloading the same npz stamps the same old weights
-    retrain = ("refreeze (finetune/freeze_tagdata.py), retrain (finetune/make_tagprobe.py), "
+    retrain = ("refreeze (training/freeze_tagdata.py), retrain (training/make_tagprobe.py), "
                "then load")
     if not trained:
         return "the probe records no weights it was trained against: " + retrain
@@ -93,7 +93,7 @@ def main():
         print("set DATABASE_URL first (the postgres connection string)")
         sys.exit(1)
     if not os.path.exists(args.probe):
-        print(args.probe + " is not there. train it first: python finetune/make_tagprobe.py")
+        print(args.probe + " is not there. train it first: python training/make_tagprobe.py")
         sys.exit(1)
 
     tags, weight, bias, (trained_on, trained) = read_probe(args.probe)

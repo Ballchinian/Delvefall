@@ -7,7 +7,7 @@
 #so these lock the arithmetic rather than the xml. no database: the tiers are
 #constants and the sql that reads them is exercised against a live pool
 
-from views.meta import CARD_TIERS, CARD_TIER_BY_KEY, SITEMAP_KEYS, urlset
+from views.crawlers import CARD_TIERS, CARD_TIER_BY_KEY, SITEMAP_KEYS, urlset
 
 
 class TestTheBands:
@@ -73,9 +73,9 @@ class TestLlmsTxtMakesNoClaimFromABlip:
         #both counts come back empty when the database does, and "all 0 official
         #precons" would be a statement about the site
         import app
-        import views.meta
-        monkeypatch.setattr(views.meta, "precon_total", lambda: 0)
-        monkeypatch.setattr(views.meta, "card_total", lambda: 0)
+        import views.crawlers
+        monkeypatch.setattr(views.crawlers, "precon_total", lambda: 0)
+        monkeypatch.setattr(views.crawlers, "card_total", lambda: 0)
         body = app.app.test_client().get("/llms.txt").get_data(as_text=True)
         assert "all 0" not in body
         assert " 0 of them" not in body

@@ -3,7 +3,7 @@
 
 @font-face {
     font-family: "Young Serif";
-    src: url("fonts/YoungSerif.woff2") format("woff2");
+    src: url("../fonts/YoungSerif.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -11,7 +11,7 @@
 
 @font-face {
     font-family: "Schibsted Grotesk";
-    src: url("fonts/SchibstedGrotesk.woff2") format("woff2");
+    src: url("../fonts/SchibstedGrotesk.woff2") format("woff2");
     font-weight: 400 900;
     font-style: normal;
     font-display: swap;
@@ -1353,7 +1353,7 @@ a.card-name { color: var(--link); }
     cursor: help;
 }
 
-/* built by cards.js. pre-line keeps the breaks in the "+n more" pair list */
+/* built by card-frames.js. pre-line keeps the breaks in the "+n more" pair list */
 .tap-tip {
     background: var(--bar);
     color: #ffffff;

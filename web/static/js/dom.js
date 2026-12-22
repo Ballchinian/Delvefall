@@ -1,4 +1,4 @@
-//the builders for markup two or more pages both draw. cards.js is about card
+//the builders for markup two or more pages both draw. card-frames.js is about card
 //FRAMES rather than markup in general, which is why this is separate.
 //
 //the rule: anything two pages both draw belongs here

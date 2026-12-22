@@ -1,4 +1,4 @@
-#builds finetune/testing_list/make_tagreview.md, the hand judged answer to "is this
+#builds training/exams/make_tagreview.md, the hand judged answer to "is this
 #tag about what the rules text says?"
 #
 #learnable_tags() in make_training.py keeps a tag if the CURRENT model puts its
@@ -10,7 +10,7 @@
 #
 #so the AUC answers "already well represented" and this file answers "learnable
 #in principle".
-#    python finetune/make_tagreview.py
+#    python training/make_tagreview.py
 #with DATABASE_URL set. it MERGES: verdicts already in make_tagreview.md win and
 #anything new arrives as ?, so rerunning after a tagger update loses no decision
 
@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "traindata")
 #with the other hand-marked files, not beside the script: nothing can rebuild the
 #verdicts in it, and it is an INPUT on every run after the first
-REVIEW = os.path.join(HERE, "testing_list", "make_tagreview.md")
+REVIEW = os.path.join(HERE, "exams", "make_tagreview.md")
 
 #the four verdicts and what each means downstream:
 #  text  the rules text says this. train on it, attribute it to lines normally
@@ -210,7 +210,7 @@ def trainable_tags(scores, bar):
     #builds the pairs from this and exam_tags.py scores against it, so a model is
     #never judged on a tag set it was not taught.
     #
-    #a hand verdict outranks the AUC both ways, and testing_list/make_tagreview.md
+    #a hand verdict outranks the AUC both ways, and exams/make_tagreview.md
     #says why per tag. an unreviewed tag falls through to the AUC, and one left at
     #? counts as unlearnable: not judged is not approved
     verdicts = read_verdicts()
@@ -246,7 +246,7 @@ def main():
 
     path = os.path.join(DATA_DIR, "tag_learnability.json")
     if not os.path.exists(path):
-        print("no tag_learnability.json, run: python finetune/make_training.py --tags-only")
+        print("no tag_learnability.json, run: python training/make_training.py --tags-only")
         sys.exit(1)
     blob = json.load(open(path, encoding="utf-8"))
     auc, bar = blob["auc"], blob["threshold"]

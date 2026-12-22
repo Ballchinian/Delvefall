@@ -1,4 +1,4 @@
-#the one reader for every hand-marked exam file in testing_list/.
+#the one reader for every hand-marked exam file in exams/.
 #
 #they all have the same shape, so they all parse the same way and none of them
 #can drift from the code that scores it:
@@ -22,7 +22,7 @@
 import os
 import re
 
-TESTING_LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testing_list")
+EXAMS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exams")
 
 ENTRY = re.compile(r"^\d+\.\s*$")
 FIELD = re.compile(r"^\s+\*\*(.+?):\*\*\s*(.*?)\s*$")
@@ -31,8 +31,8 @@ HEAD = re.compile(r"^##\s+(.+?)\s*$")
 
 
 def path(name):
-    #testing_list/<name>.md, the file named for the script that owns it
-    return os.path.join(TESTING_LIST, name + ".md")
+    #exams/<name>.md, the file named for the script that owns it
+    return os.path.join(EXAMS, name + ".md")
 
 
 def read(name):

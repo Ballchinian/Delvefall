@@ -43,8 +43,8 @@ from mirror import (REMINDER_KEYWORDS, reminder_is_the_rule, clean_line, line_we
 import visitors
 from visitors import client_ip, visitor_token, usage_row, SPLIT_COUNTS, _utc_day
 #the model runs in a service of its own, embed/. this is the client
-import embedder
-from views.meta import bp as meta_bp
+import model_client
+from views.crawlers import bp as crawlers_bp
 from views.custom import bp as custom_bp
 
 #python reads its mime table from the HOST: linux says text/javascript, a
@@ -139,7 +139,7 @@ def static_url(filename):
 
 
 #the wire copy of every stylesheet and script. the source files keep every
-#comment: style-ink.css is 25kb gzipped, over half of that is comment prose, and
+#comment: site.css is 25kb gzipped, over half of that is comment prose, and
 #it loads on every page.
 #
 #rcssmin and rjsmin remove comments and whitespace and NOTHING else. no
@@ -192,6 +192,12 @@ def serve_static(filename):
     return resp.make_conditional(request)
 
 
+#unfurls on other sites hold the share picture's address, and google the logo's
+@app.route("/static/<any(DelvefallShare, DelvefallLogo):name>.png")
+def moved_image(name):
+    return redirect(static_url("images/" + name + ".png"), code=301)
+
+
 #no "{" inside a token: [^}]+ is quadratic on a run of open braces, 40,000 took
 #7s, and /custom draws whatever was posted. no printed card has one
 _MANA_TOKEN = re.compile(r"\{([^{}]+)\}")
@@ -220,7 +226,7 @@ def mana(cost):
 
 
 #the same symbols for the javascript side: rules text that arrives as json
-#(the /more results, the unique dealer) is rendered by manaFill in cards.js,
+#(the /more results, the unique dealer) is rendered by manaFill in card-frames.js,
 #and this token -> cache-busted url map is what it renders from
 _mana_urls = {"stamp": None, "map": {}}
 
@@ -5131,7 +5137,7 @@ def report_markdown(r, line_texts, n):
         mode = "; concept score " + str(snap["concept_pct"]) + "% (user saw the blend) - consider exam_concepts.md"
 
     #a tag report is not an exam_pairs.md entry at all. it belongs in the LABELS dict
-    #in finetune/exam_attribution.py, keyed by card name and LINE INDEX, so it
+    #in training/exam_attribution.py, keyed by card name and LINE INDEX, so it
     #is emitted in that shape instead: the index the picked line actually has,
     #and which way the disagreement runs. the line index is what the eval reads,
     #and it is not stored on the report (the text is), so it is looked up here
@@ -5233,14 +5239,14 @@ def admin():
         #connection that long leaves a transaction on lines for an ingest to
         #queue behind, which is how 09-22 went down
         checking = parity_due(request.args.get("parity") == "1")
-        model_rows = embedder.parity_rows(conn) if checking else []
+        model_rows = model_client.parity_rows(conn) if checking else []
 
     #WAKES the model service, which is why it is on this page and nowhere else.
     #it is the standing guard against the ingest and the service drifting onto
     #different weights, and a wake costs nothing but seconds. the connection is
     #back in the pool by here: 4 wakes measured 09-23 took 7s to 13s each
     if checking:
-        _parity["model"] = embedder.parity(model_rows)
+        _parity["model"] = model_client.parity(model_rows)
         _parity["at"] = time.monotonic()
     model = _parity["model"]
     model_age = round((time.monotonic() - _parity["at"]) / 60)
@@ -5401,7 +5407,7 @@ def page_broke(e):
 #ran in before it moved out: a request that is about to be 301'd to the
 #canonical host should not be counted at its wrong-host address
 visitors.register(app)
-app.register_blueprint(meta_bp)
+app.register_blueprint(crawlers_bp)
 #and this one for a third reason: views/custom.py imports TIER_CUT,
 #similar_from_lines and the filter readers back out of here, inside its
 #functions, so the import only closes when a request arrives rather than here

@@ -2,8 +2,8 @@
 #autotags rule that reads a typed line directly rather than through its
 #neighbours. labels are line_tags, so it learns what ingest/attribute.py says
 #each line is about. over the copy freeze_tagdata.py writes:
-#    python finetune/make_tagprobe.py --crossfit   the exam's predictions
-#    python finetune/make_tagprobe.py              trained on every line
+#    python training/make_tagprobe.py --crossfit   the exam's predictions
+#    python training/make_tagprobe.py              trained on every line
 #
 #--crossfit trains on one md5 half of the cards and predicts the other, so
 #exam_autotags.py never scores a card the probe was taught on.
@@ -88,7 +88,7 @@ def main():
         with open(os.path.join(ea.DATA, "meta.json"), encoding="utf-8") as f:
             frozen = json.load(f)
         if not frozen.get("embed_sha256"):
-            raise SystemExit("tagdata/meta.json has no embed_sha256: refreeze with finetune/freeze_tagdata.py")
+            raise SystemExit("tagdata/meta.json has no embed_sha256: refreeze with training/freeze_tagdata.py")
         print("training on all %d lines..." % len(labels))
         cols, lin = train(x, labels, len(d.tags), 0)
         np.savez(os.path.join(ea.DATA, "tagprobe.npz"), tags=np.array([d.tags[t] for t in cols]),

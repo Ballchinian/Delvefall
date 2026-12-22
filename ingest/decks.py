@@ -18,7 +18,7 @@ import psycopg
 import requests
 
 from common import locks
-from common.db import KEEPALIVE
+from common.connection import KEEPALIVE
 from common.cards import HEADERS
 from ingest.update import get_with_retries
 

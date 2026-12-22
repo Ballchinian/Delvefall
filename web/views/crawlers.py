@@ -7,7 +7,7 @@ from flask import Blueprint, Response, abort, request
 
 from db import pool
 
-bp = Blueprint("meta", __name__)
+bp = Blueprint("crawlers", __name__)
 
 #the card pool split by how played the card is. google reports coverage PER
 #SITEMAP, and one file of 31k urls can only ever answer "some of them", which is

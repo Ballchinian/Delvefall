@@ -14,7 +14,7 @@
 #
 #app.py is imported INSIDE the functions, not at the top: it registers this
 #blueprint at the bottom of its own module, so a module-level import closes the
-#circle. views/meta.py does the same for the same reason.
+#circle. views/crawlers.py does the same for the same reason.
 
 import re
 import string
@@ -222,8 +222,8 @@ def probe_stale(conn):
     said = {r["key"]: r["value"] for r in conn.execute(
         "SELECT key, value FROM meta WHERE key IN "
         "('embed_model', 'embed_sha256', 'tag_probe_model', 'tag_probe_sha256')")}
-    retrain = ("retrain it on these vectors (finetune/freeze_tagdata.py, then "
-               "finetune/make_tagprobe.py) and load it with tools/load_tag_probe.py")
+    retrain = ("retrain it on these vectors (training/freeze_tagdata.py, then "
+               "training/make_tagprobe.py) and load it with tools/load_tag_probe.py")
     weights, trained = said.get("embed_sha256"), said.get("tag_probe_sha256")
     if weights or trained:
         if not trained:
@@ -327,9 +327,9 @@ def custom_score(lines, filters, sort, offset=0, band=None, currency="usd", excl
     #cards.uniqueness. no route passes it, because a typed card is not in the
     #table to exclude
     from app import TIER_CUT, similar_from_lines
-    import embedder
+    import model_client
 
-    vectors = embedder.embed(lines)
+    vectors = model_client.embed(lines)
 
     with pool.connection() as conn:
         #the idf weight of each typed line, by exact text, as find_similar reads
@@ -467,7 +467,7 @@ def custom():
 @bp.route("/custom", methods=["POST"])
 def custom_post():
     from app import SORT_FIELDS, focus_class, read_filters, read_sort, read_sort_parts
-    import embedder
+    import model_client
 
     controls_from_form()
     name = request.form.get("name", "")
@@ -499,7 +499,7 @@ def custom_post():
 
     try:
         scored = custom_score(lines, filters, read_sort(), currency=filters["cur"], rank_on=rank_on)
-    except embedder.EmbedderDown:
+    except model_client.EmbedderDown:
         #ASLEEP or still starting, which is a minute of waiting and not a fault.
         #EmbedderRefused is deliberately not caught: it means this page and the
         #service disagree about their own limits, and a bug worded as a nap
@@ -520,7 +520,7 @@ def custom_more():
     #button. it POSTS because the text has to come with it and there is no card
     #name to send instead
     from app import read_filters, read_sort
-    import embedder
+    import model_client
 
     controls_from_form()
     text = request.form.get("text", "")
@@ -548,7 +548,7 @@ def custom_more():
     try:
         scored = custom_score(lines, filters, read_sort(), offset=offset, band=band,
                               currency=filters["cur"], want_card=False, rank_on=rank_on)
-    except embedder.EmbedderDown:
+    except model_client.EmbedderDown:
         #the button says so and stays where it is. the page above it is already
         #drawn, so there is nothing to render again
         return {"results": [], "has_more": False, "next_band": None}, 503
@@ -562,7 +562,7 @@ def custom_wake():
     #the answer: it is what starts a sleeping container, so the model is loading
     #while somebody is still typing. 204 however it went, since the page has
     #nothing to do with what it hears back
-    import embedder
+    import model_client
 
-    embedder.wake()
+    model_client.wake()
     return "", 204

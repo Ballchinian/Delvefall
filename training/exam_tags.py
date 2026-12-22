@@ -1,6 +1,6 @@
 #the exam for the line -> tag objective, and the bar a retrain has to clear.
 #with DATABASE_URL set:
-#    python -m finetune.exam_tags
+#    python -m training.exam_tags
 #
 #THE QUESTION: hide some cards from training, then show the model one line of
 #their rules text and the list of every learnable tag in the game. does it rank
@@ -45,7 +45,7 @@ from pgvector.psycopg import register_vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "traindata")
 #both invocation styles work: -m puts the repo root on the path, the direct path
-#puts only finetune/ there, and the imports here need both
+#puts only training/ there, and the imports here need both
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 
@@ -67,12 +67,12 @@ SHIP_BAR = 0.95
 def load_testset():
     path = os.path.join(DATA_DIR, "tag_testset.jsonl")
     if not os.path.exists(path):
-        print("no tag_testset.jsonl, run: python finetune/make_training.py --tags-only")
+        print("no tag_testset.jsonl, run: python training/make_training.py --tags-only")
         sys.exit(1)
     rows = [json.loads(l) for l in open(path, encoding="utf-8")]
     if rows and "oracle_id" not in rows[0]:
         print("tag_testset.jsonl predates the oracle_id column, regenerate it:")
-        print("  python finetune/make_training.py --tags-only")
+        print("  python training/make_training.py --tags-only")
         sys.exit(1)
     return rows
 
@@ -85,7 +85,7 @@ def load_learnability():
     from make_tagreview import trainable_tags
     path = os.path.join(DATA_DIR, "tag_learnability.json")
     if not os.path.exists(path):
-        print("no tag_learnability.json, run: python finetune/make_training.py --tags-only")
+        print("no tag_learnability.json, run: python training/make_training.py --tags-only")
         sys.exit(1)
     blob = json.load(open(path, encoding="utf-8"))
     bar = blob["threshold"]
@@ -102,7 +102,7 @@ def load_single_line_cards(conn):
     #
     #the column comes from EMBED_COLUMN, the same switch the site reads: after
     #backfill_embeddings.py fills embedding_v2,
-    #    EMBED_COLUMN=embedding_v2 python -m finetune.exam_tags
+    #    EMBED_COLUMN=embedding_v2 python -m training.exam_tags
     #scores the new model's stored vectors on the same exam as the old one's
     from ingest.attribute import embed_column
     col = embed_column()

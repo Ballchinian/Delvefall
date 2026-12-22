@@ -3,13 +3,13 @@
 #ordinary probe searches side by side. the exam is only 26 questions, this
 #is how everything else gets eyeballed before trusting a model.
 #
-#run from the repo root, writes finetune/legacy/exam_neighbours.txt beside itself
+#run from the repo root, writes training/legacy/exam_neighbours.txt beside itself
 
 import os
 import sys
 import numpy as np
 
-#two hops out of legacy/: the finetune folder for the sibling import of
+#two hops out of legacy/: the training folder for the sibling import of
 #make_training, and the repo root for common/
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -18,12 +18,12 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from make_training import find_db_url, load_lines_from_db
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-#the model sits in finetune/models/, one level up from this script and then down
-FINETUNE = os.path.dirname(HERE)
+#the model sits in training/models/, one level up from this script and then down
+TRAINING = os.path.dirname(HERE)
 PREFIX = "task: sentence similarity | query: "
 
 MODELS = [
-    ("mtg-tuned EmbeddingGemma", os.path.join(FINETUNE, "models", "mtg-tuned-embeddinggemma-300m"), PREFIX),
+    ("mtg-tuned EmbeddingGemma", os.path.join(TRAINING, "models", "mtg-tuned-embeddinggemma-300m"), PREFIX),
     ("current all-MiniLM-L6-v2", "sentence-transformers/all-MiniLM-L6-v2", None),
 ]
 

@@ -1,6 +1,6 @@
 #the exam for ingest/attribute.py: hand judged answers that outlive whatever the
 #scorer does today. after an attribute run, prints precision and recall per card:
-#    python -m finetune.exam_attribution.
+#    python -m training.exam_attribution.
 #
 #the rule for adding labels: list only the tags a line is GENUINELY about. a tag
 #the card carries for reasons outside its rules text (unique-mana-cost is about
@@ -18,7 +18,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 #both invocation styles work: -m puts the repo root on the path, a direct path
-#puts only finetune/ there, and examfile has to be importable either way
+#puts only training/ there, and examfile has to be importable either way
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import examfile

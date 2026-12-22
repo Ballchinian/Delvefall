@@ -3,7 +3,7 @@
 # newly embedded vectors under a table full of old ones, and nothing would say
 # so: the scores would just quietly stop comparing like with like.
 #
-# the same four the model card names (see finetune/requirements.txt), on python
+# the same four the model card names (see training/requirements.txt), on python
 # 3.12. torch's version is pinned and its build is not, ingest/Dockerfile installing the
 # cpu wheel from pytorch's own index first so this line sees it satisfied.
 sentence-transformers==5.6.0

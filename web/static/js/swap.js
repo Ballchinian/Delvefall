@@ -1,5 +1,5 @@
 //the swap tool. reads its whole session out of the #swap-data island
-//deck/swap.html renders, and needs manaFill from cards.js, which base.html
+//deck/swap.html renders, and needs manaFill from card-frames.js, which base.html
 //loads above the scripts block. type="module" defers, which keeps that order
 
 //bare specifiers, resolved by base.html's import map, so these arrive
