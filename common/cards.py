@@ -49,6 +49,12 @@ def get_mana_cost(card):
     return ""
 
 
+def get_colors(card):
+    #scryfall puts them on the faces when each side has its own
+    front = (card.get("card_faces") or [{}])[0]
+    return "".join(card.get("colors") or front.get("colors") or [])
+
+
 def can_command(card):
     faces = card.get("card_faces") or []
     #a legendary back cannot lead a deck

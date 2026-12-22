@@ -8,10 +8,12 @@ CARD_TYPES = ["Creature", "Instant", "Sorcery", "Artifact", "Enchantment", "Plan
 
 def find_card(query):
     #%% is psycopg's escape for the trigram operator %
+    #colors is read through to_jsonb because the site can deploy before the daily update adds the column
     q = query.strip()
     with pool.connection() as conn:
         return conn.execute("""
             SELECT """ + CARD_FIELDS + """,
+                   to_jsonb(cards) ->> 'colors' AS colors,
                    CASE WHEN lower(name) = lower(%s) THEN 0
                         WHEN name ILIKE %s THEN 1
                         WHEN name ILIKE %s THEN 2

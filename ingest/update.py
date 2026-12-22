@@ -3,7 +3,7 @@ import sys
 import hashlib
 
 from common.cards import (keep_card, split_lines, get_text, get_image, get_back_image, read_bulk,
-                          can_command, get_mana_cost)
+                          can_command, get_colors, get_mana_cost)
 from ingest import rebuild_lines
 from ingest.downloads import BULK_URL, cheapest_prices, download_bulk, get_with_retries
 from common.embedding import EMBED_TYPE
@@ -92,7 +92,7 @@ def card_row(c, text_hash, cheapest, debut):
             (c.get("legalities") or {}).get("commander") == "legal",
             c.get("layout", "normal"), get_back_image(c), c.get("edhrec_rank"), rel,
             #the printed power is not stored, so this is the only chance to ask
-            can_command(c))
+            can_command(c), get_colors(c))
 
 
 def compare_with_stored(conn, cards, hashes, model_changed):
@@ -122,9 +122,9 @@ def write_cards(conn, card_rows):
         cur.executemany("""
             INSERT INTO cards (oracle_id, name, mana_cost, type_line, oracle_text, image, scryfall_uri, text_hash,
                                color_identity, price_usd, price_eur, cmc, game_changer, legal_commander,
-                               layout, image_back, edhrec_rank, released_at, can_command, updated_at,
+                               layout, image_back, edhrec_rank, released_at, can_command, colors, updated_at,
                                text_changed_at)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now(), now())
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now(), now())
             ON CONFLICT (oracle_id) DO UPDATE SET
                 name = EXCLUDED.name,
                 mana_cost = EXCLUDED.mana_cost,
@@ -147,18 +147,19 @@ def write_cards(conn, card_rows):
                 edhrec_rank = EXCLUDED.edhrec_rank,
                 released_at = EXCLUDED.released_at,
                 can_command = EXCLUDED.can_command,
+                colors = EXCLUDED.colors,
                 updated_at = now()
             WHERE (cards.name, cards.mana_cost, cards.type_line, cards.oracle_text, cards.image,
                    cards.scryfall_uri, cards.text_hash, cards.color_identity, cards.price_usd,
                    cards.price_eur, cards.cmc, cards.game_changer, cards.legal_commander,
                    cards.layout, cards.image_back, cards.edhrec_rank, cards.released_at,
-                   cards.can_command)
+                   cards.can_command, cards.colors)
                   IS DISTINCT FROM
                   (EXCLUDED.name, EXCLUDED.mana_cost, EXCLUDED.type_line, EXCLUDED.oracle_text, EXCLUDED.image,
                    EXCLUDED.scryfall_uri, EXCLUDED.text_hash, EXCLUDED.color_identity, EXCLUDED.price_usd,
                    EXCLUDED.price_eur, EXCLUDED.cmc, EXCLUDED.game_changer, EXCLUDED.legal_commander,
                    EXCLUDED.layout, EXCLUDED.image_back, EXCLUDED.edhrec_rank, EXCLUDED.released_at,
-                   EXCLUDED.can_command)
+                   EXCLUDED.can_command, EXCLUDED.colors)
         """, card_rows)
 
 

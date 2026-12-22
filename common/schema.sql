@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS cards (
     game_changer    boolean NOT NULL DEFAULT false,
     legal_commander boolean NOT NULL DEFAULT true,
     layout          text NOT NULL DEFAULT 'normal',
-    image_back      text NOT NULL DEFAULT ''
+    image_back      text NOT NULL DEFAULT '',
+    colors          text NOT NULL DEFAULT ''
 );
 
 SELECT pg_temp.add_column('cards', 'color_identity', $$text NOT NULL DEFAULT ''$$);
@@ -57,6 +58,7 @@ SELECT pg_temp.add_column('cards', 'salt', $$real$$);
 
 SELECT pg_temp.add_column('cards', 'layout', $$text NOT NULL DEFAULT 'normal'$$);
 SELECT pg_temp.add_column('cards', 'image_back', $$text NOT NULL DEFAULT ''$$);
+SELECT pg_temp.add_column('cards', 'colors', $$text NOT NULL DEFAULT ''$$);
 
 --a printed power makes a Vehicle or Spacecraft a commander, and no other column holds it
 SELECT pg_temp.add_column('cards', 'can_command', $$boolean NOT NULL DEFAULT false$$);

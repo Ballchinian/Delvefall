@@ -1,5 +1,5 @@
-from common.cards import (REMINDER_KEYWORDS, can_command, clean_line, get_mana_cost,
-                          get_text, keep_card, reminder_is_the_rule, split_lines)
+from common.cards import (REMINDER_KEYWORDS, can_command, clean_line, get_colors,
+                          get_mana_cost, get_text, keep_card, reminder_is_the_rule, split_lines)
 
 
 class TestCanCommand:
@@ -80,6 +80,20 @@ class TestGetManaCost:
 
     def test_a_card_with_no_cost_anywhere(self):
         assert get_mana_cost({}) == ""
+
+
+class TestGetColors:
+    def test_a_card_with_its_own_colours_keeps_them(self):
+        assert get_colors({"colors": ["B", "R"]}) == "BR"
+
+    def test_a_double_faced_card_is_the_colour_of_its_front(self):
+        #Westvale Abbey // Ormendahl, Profane Prince
+        assert get_colors({"card_faces": [{"colors": []}, {"colors": ["B"]}]}) == ""
+        assert get_colors({"card_faces": [{"colors": ["U"]}, {"colors": ["R"]}]}) == "U"
+
+    def test_a_card_with_no_colour_anywhere(self):
+        assert get_colors({"colors": []}) == ""
+        assert get_colors({}) == ""
 
 
 class TestReminderIsTheRule:

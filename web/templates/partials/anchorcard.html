@@ -1,6 +1,6 @@
 {# mode is 'search' or 'swap' #}
 {% set mode = mode | default('search') %}
-{% set hero = card.mana_cost | cost_colour %}
+{% set hero = card | panel_colour %}
 {% set tags %}
         {# LINE_TAGS=0 sends no chips, and all of this goes with them #}
         {% if tag_chips %}

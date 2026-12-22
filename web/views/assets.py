@@ -131,9 +131,12 @@ def mana_urls():
 
 
 @bp.app_template_filter()
-def cost_colour(cost):
-    front = (cost or "").split(" // ")[0]
-    colours = {c for symbol in _MANA_TOKEN.findall(front) for c in symbol if c in "WUBRG"}
+def panel_colour(card):
+    front = (card["mana_cost"] or "").split(" // ")[0]
+    symbols = _MANA_TOKEN.findall(front)
+    if symbols in ([], ["0"]):
+        symbols = card.get("colors") or ""
+    colours = {c for symbol in symbols for c in symbol if c in "WUBRG"}
     if not colours:
         return "c"
     return colours.pop().lower() if len(colours) == 1 else "m"
