@@ -1368,8 +1368,10 @@ a.card-name { color: var(--link); }
     color: var(--muted);
     font-size: 14px;
     margin-top: 4px;
-    cursor: help;
 }
+
+.more-lines summary { min-height: 24px; cursor: pointer; }
+.more-lines p { margin: 4px 0 0; color: var(--text); white-space: pre-line; }
 
 .load-more-wrap {
     text-align: center;

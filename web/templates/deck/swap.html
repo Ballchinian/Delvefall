@@ -104,7 +104,7 @@
         {% with mode = 'swap' %}{% include "partials/reportbar.html" %}{% endwith %}
 
         {# every figure carries its verdict against the card leaving #}
-        <div class="card-grid swap-grid" id="swap-options"></div>
+        <div class="card-grid swap-grid" id="swap-options" role="list"></div>
         {# already in the page: the server sends the whole list and the browser
            reveals a batch, so this costs no round trip #}
         <div class="load-more-wrap">

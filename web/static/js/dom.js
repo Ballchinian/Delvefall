@@ -26,6 +26,17 @@ export function cardLink(name, cls, parent) {
     return a;
 }
 
+//a figure's meaning in words, for whoever cannot see its icon, arrow or tooltip
+function spoken(parent, text) {
+    el("span", "sr-only", parent, text);
+}
+
+function arrow(cls, parent, up) {
+    var mark = el("span", cls, parent, up ? "↑" : "↓");
+    mark.setAttribute("aria-hidden", "true");
+    return mark;
+}
+
 //ONE result card, for every page that draws one out of json.
 //
 //`against` is the card this one is measured AGAINST: the searched card on
@@ -92,7 +103,8 @@ export function resultCard(c, against, opts) {
         var price = el("span", "price-figure " + (against && c.price_vs || ""), head, c.price);
         if (against && c.price_vs) {
             price.title = c.price_vs.replace("-", " ") + " than " + against + at(anchor.price);
-            el("span", "price-vs", price, c.price_vs.indexOf("cheaper") > -1 ? "↓" : "↑");
+            arrow("price-vs", price, c.price_vs.indexOf("cheaper") === -1);
+            spoken(price, ", " + c.price_vs.replace("-", " "));
         }
     }
 
@@ -102,24 +114,29 @@ export function resultCard(c, against, opts) {
     if (c.rank || c.salt || c.age) {
         var row = el("div", "result-price", div);
         if (c.rank) {
-            var rank = el("span", "result-rank", row, c.rank);
+            var rank = el("span", "result-rank", row);
+            spoken(rank, "play rank ");
+            rank.appendChild(document.createTextNode(c.rank));
             rank.title = "play rate: edhrec's rank for how often this card is played in " +
                 "commander, where #1 is the most played card in the format";
             if (against && c.rank_vs) {
-                el("span", "rank-vs", rank, c.rank_vs === "more-played" ? "↑" : "↓")
+                arrow("rank-vs", rank, c.rank_vs === "more-played")
                     .title = (c.rank_vs === "more-played" ? "more" : "less") + " played than " +
                         against + at(anchor.rank);
+                spoken(rank, ", " + c.rank_vs.replace("-", " "));
             }
         }
         //empty means the card has no score at all, not that it is mild
         if (c.salt) {
             var salt = el("span", "result-salt " + (against && c.salt_vs || ""), row);
             el("i", "salt-mark", salt).setAttribute("aria-hidden", "true");
+            spoken(salt, "salt ");
             salt.appendChild(document.createTextNode(c.salt));
             if (against && c.salt_vs) {
-                salt.title = c.salt_vs.replace("-", " ").replace("milder", "less salty") +
-                    " than " + against + at(anchor.salt);
-                el("span", "salt-vs", salt, c.salt_vs.indexOf("milder") > -1 ? "↓" : "↑");
+                var verdict = c.salt_vs.replace("-", " ").replace("milder", "less salty");
+                salt.title = verdict + " than " + against + at(anchor.salt);
+                arrow("salt-vs", salt, c.salt_vs.indexOf("milder") === -1);
+                spoken(salt, ", " + verdict);
             } else {
                 salt.title = "salt " + c.salt + " out of about 3, from edhrec's salt survey, " +
                     "where players vote on the cards they least enjoy facing";
@@ -128,10 +145,13 @@ export function resultCard(c, against, opts) {
         //an arrow and NEVER a colour: older and newer are not better and worse,
         //so there is a direction to point and no verdict to spend red on
         if (c.age) {
-            var age = el("span", "result-age", row, c.age);
+            var age = el("span", "result-age", row);
+            spoken(age, "age ");
+            age.appendChild(document.createTextNode(c.age));
             if (against && c.age_vs) {
                 age.title = c.age_vs + " than " + against + at(anchor.age);
-                el("span", "age-vs", age, c.age_vs === "older" ? "↑" : "↓");
+                arrow("age-vs", age, c.age_vs === "older");
+                spoken(age, ", " + c.age_vs);
             } else {
                 age.title = "card age: how long ago this card was first printed, counted " +
                     "from its earliest printing, so a reprint does not make an old card new";
@@ -146,8 +166,10 @@ export function resultCard(c, against, opts) {
             c.our_line + (c.matched_back ? " (printed on the back face, shown here)" : "");
     }
     if (c.more_count) {
-        el("div", "more-lines", div, "+" + c.more_count + " more matching " +
-            (c.more_count === 1 ? "line" : "lines")).title = c.more_text;
+        var more = el("details", "more-lines", div);
+        el("summary", "", more, "+" + c.more_count + " more matching " +
+            (c.more_count === 1 ? "line" : "lines"));
+        el("p", "", more, c.more_text);
     }
     if (c.concept_tags) {
         //no percentage alongside: the card already prints its match on the badge

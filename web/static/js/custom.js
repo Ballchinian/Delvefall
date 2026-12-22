@@ -262,13 +262,13 @@ function loadNext() {
                 offset = 0;
                 //a labelled divider per band, so the drop is never silent
                 if (data.results.length) {
-                    el("div", "weak-divider", grid, words);
+                    el("div", "weak-divider", grid, words).setAttribute("role", "listitem");
                 }
             }
             data.results.forEach(function(r) {
                 //no anchor and no flag: there is no searched card for a price to
                 //be cheaper than, and none to report a bad match against
-                grid.appendChild(resultCard(r, "", {flag: false}));
+                grid.appendChild(resultCard(r, "", {flag: false})).setAttribute("role", "listitem");
             });
             //the fresh frames need their rotate/flip/transform buttons
             enhanceCardFrames(grid);

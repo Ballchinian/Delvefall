@@ -351,6 +351,7 @@ import { find, patch } from "decks";
         for (var i = options.children.length; i < Math.min(shown, cards.length); i++) {
             var c = cards[i];
             var card = build(c, outName);
+            card.setAttribute("role", "listitem");
             /* its own button rather than making the whole card a target, which
                would fight the card link inside it */
             var take_btn = el("button", "swap-take", card, "Swap this in");

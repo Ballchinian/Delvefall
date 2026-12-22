@@ -100,7 +100,9 @@ filterForm.addEventListener("invalid", function(e) {
 /* ANCHOR finishes the verdict sentences ("cheaper than Bolt at $0.25"), which
    is what the server-rendered cards above say too */
 function buildResult(r) {
-    return resultCard(r, cardName, {anchor: ANCHOR, flag: true});
+    var card = resultCard(r, cardName, {anchor: ANCHOR, flag: true});
+    card.setAttribute("role", "listitem");
+    return card;
 }
 
 /*
@@ -149,7 +151,7 @@ function loadNext() {
                 offset = 0;
                 //a labelled divider per band, so the drop is never silent
                 if (data.results.length) {
-                    el("div", "weak-divider", grid, words);
+                    el("div", "weak-divider", grid, words).setAttribute("role", "listitem");
                 }
             }
             data.results.forEach(function(r) {

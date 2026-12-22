@@ -6,6 +6,7 @@
 import http.client
 import io
 import json
+import re
 import urllib.error
 
 import numpy as np
@@ -57,6 +58,39 @@ class TestTheResultsGridIsSharedByTwoPages:
         #the tooltips naming card.name simply go quiet
         out = render_results(ONE, report=False)
         assert "None" not in out
+
+
+def heard(markup):
+    #what a screen reader is given: the text, minus anything hidden from it
+    shown = re.sub(r'<(\w+)[^>]*aria-hidden="true"[^>]*>.*?</\1>', "", markup, flags=re.S)
+    return " ".join(re.sub(r"<[^>]+>", "", shown).split())
+
+
+class TestAResultCardReadsWithoutItsTooltips:
+
+    FIGURES = dict(ONE[0], price="$0.25", price_vs="much-cheaper", rank="#412",
+                   rank_vs="more-played", salt="1.32", salt_vs="saltier",
+                   age="13.6 years", age_vs="older", more_count=1,
+                   more_text="Draw a card.")
+
+    def test_every_figure_says_what_it_is_and_how_it_compares(self):
+        out = heard(render_results([self.FIGURES], card={"name": "Lightning Bolt"}))
+        assert "$0.25, much cheaper" in out
+        assert "play rank #412, more played" in out
+        assert "salt 1.32, saltier" in out
+        assert "age 13.6 years, older" in out
+
+    def test_an_arrow_is_never_read_out(self):
+        out = heard(render_results([self.FIGURES], card={"name": "Lightning Bolt"}))
+        assert "\u2191" not in out and "\u2193" not in out
+
+    def test_the_other_matching_lines_are_on_the_page(self):
+        assert "Draw a card." in heard(render_results([self.FIGURES], card={"name": "x"}))
+
+    def test_the_cards_are_a_list_with_one_entry_each(self):
+        out = render_results([self.FIGURES, ONE[0]], card={"name": "x"})
+        assert out.count('role="list"') == 1
+        assert out.count('role="listitem"') == 2
 
 
 class _Answer:

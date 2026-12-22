@@ -227,7 +227,8 @@ function render(c) {
             rank.className = "result-rank";
             rank.title = "play rate: edhrec's rank for how often this card is played in " +
                         "commander, where #1 is the most played card in the format";
-            rank.textContent = c.rank;
+            rank.innerHTML = '<span class="sr-only">play rank </span>';
+            rank.appendChild(document.createTextNode(c.rank));
             price.appendChild(rank);
         }
         //no colour and no arrow here, unlike the search results. those carry a
@@ -245,6 +246,7 @@ function render(c) {
             mark.className = "salt-mark";
             mark.setAttribute("aria-hidden", "true");
             salt.appendChild(mark);
+            salt.insertAdjacentHTML("beforeend", '<span class="sr-only">salt </span>');
             salt.appendChild(document.createTextNode(c.salt));
             price.appendChild(salt);
         }
@@ -256,7 +258,8 @@ function render(c) {
             age.className = "result-age";
             age.title = "card age: how long ago this card was first printed, counted " +
                 "from its earliest printing, so a reprint does not make an old card new";
-            age.textContent = c.age;
+            age.innerHTML = '<span class="sr-only">age </span>';
+            age.appendChild(document.createTextNode(c.age));
             price.appendChild(age);
         }
         details.appendChild(price);

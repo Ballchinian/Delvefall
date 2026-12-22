@@ -177,9 +177,9 @@
                    for its price, but what does it cost in salt" comes next #}
                 <div class="result-price">
                     {% if c.price_label %}<span class="price-figure">{{ c.price_label }}</span>{% endif %}
-                    {% if c.rank_label %}<span class="result-rank" data-tip="rank">{{ c.rank_label }}</span>{% endif %}
-                    {% if c.salt_label %}<span class="result-salt" data-tip="salt"><i class="salt-mark" aria-hidden="true"></i>{{ c.salt_label }}</span>{% endif %}
-                    {% if c.age_label %}<span class="result-age" data-tip="age">{{ c.age_label }}</span>{% endif %}
+                    {% if c.rank_label %}<span class="result-rank" data-tip="rank"><span class="sr-only">play rank </span>{{ c.rank_label }}</span>{% endif %}
+                    {% if c.salt_label %}<span class="result-salt" data-tip="salt"><i class="salt-mark" aria-hidden="true"></i><span class="sr-only">salt </span>{{ c.salt_label }}</span>{% endif %}
+                    {% if c.age_label %}<span class="result-age" data-tip="age"><span class="sr-only">age </span>{{ c.age_label }}</span>{% endif %}
                 </div>
             </div>
             {% endfor %}
