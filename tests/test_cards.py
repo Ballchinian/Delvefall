@@ -7,8 +7,8 @@
 #the em dashes in the data are real: scryfall prints them, and reading them is
 #the cleaner's job
 
-from common.cards import (REMINDER_KEYWORDS, can_command, clean_line, get_text,
-                          keep_card, reminder_is_the_rule, split_lines)
+from common.cards import (REMINDER_KEYWORDS, can_command, clean_line, get_mana_cost,
+                          get_text, keep_card, reminder_is_the_rule, split_lines)
 
 
 class TestCanCommand:
@@ -81,6 +81,28 @@ class TestCanCommand:
             "Legendary Planeswalker — Grist",
             oracle_text="As long as Grist, the Hunger Tide isn't on the "
                         "battlefield, it's a 1/1 Insect creature."))
+
+
+class TestGetManaCost:
+
+    def test_a_card_with_its_own_cost_keeps_it(self):
+        assert get_mana_cost({"mana_cost": "{1}{G}"}) == "{1}{G}"
+
+    def test_a_split_card_keeps_both_halves(self):
+        assert get_mana_cost({"mana_cost": "{1}{R} // {1}{U}", "card_faces": [
+            {"mana_cost": "{1}{R}"}, {"mana_cost": "{1}{U}"}]}) == "{1}{R} // {1}{U}"
+
+    def test_a_double_faced_card_costs_what_its_front_does(self):
+        #Valki, God of Lies // Tibalt, Cosmic Impostor: no cost on the card itself
+        assert get_mana_cost({"card_faces": [
+            {"mana_cost": "{1}{B}"}, {"mana_cost": "{5}{B}{R}"}]}) == "{1}{B}"
+
+    def test_a_land_in_front_has_no_cost(self):
+        #Westvale Abbey // Ormendahl, Profane Prince
+        assert get_mana_cost({"card_faces": [{"mana_cost": ""}, {"mana_cost": ""}]}) == ""
+
+    def test_a_card_with_no_cost_anywhere(self):
+        assert get_mana_cost({}) == ""
 
 
 class TestReminderIsTheRule:

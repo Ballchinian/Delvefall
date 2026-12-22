@@ -49,6 +49,16 @@ def get_text(card):
     return ""
 
 
+def get_mana_cost(card):
+    #double faced cards keep their costs on the faces, and the front is the one
+    #you cast. a split card carries both halves on the card itself
+    if card.get("mana_cost"):
+        return card["mana_cost"]
+    if card.get("card_faces"):
+        return card["card_faces"][0].get("mana_cost", "")
+    return ""
+
+
 def can_command(card):
     """Can this card be somebody's commander?
 
