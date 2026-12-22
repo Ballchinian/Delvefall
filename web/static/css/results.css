@@ -1,0 +1,331 @@
+/* a floor and not a media query: the containers differ in width. 140px puts two across on a 320px phone */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 21vw, 270px), 1fr));
+    gap: 28px 16px;
+}
+
+/* centred off 100%, so one rule serves every column width */
+:root {
+    --grid-width: min(1000px, 100vw - 2 * var(--gutter));
+}
+
+@media (min-width: 1320px) {
+    :root {
+        --grid-width: 1220px;
+    }
+}
+
+.custom .results-grid,
+.deck-card-grid,
+.swap-grid {
+    width: var(--grid-width);
+    margin-left: calc((100% - var(--grid-width)) / 2);
+}
+
+/* scoped to the frame, because mana symbols in the text are imgs too */
+.result .card-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 4.75% / 3.5%; /* a printed card's corner radius */
+    transition: transform .1s;
+}
+
+.result .card-frame img:hover { transform: scale(1.03); }
+
+.result-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin-top: 10px;
+    font: 600 17px/1.4 var(--mono);
+}
+
+.result-name {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 4px 0 0;
+    font: 700 18px/1.25 var(--sans);
+    letter-spacing: 0;
+}
+
+/* WCAG 1.4.12: wraps, a clipped name is lost when text is spaced out */
+.card-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+a.card-name { color: var(--link); }
+
+.percent { white-space: nowrap; }
+
+.result-name .percent {
+    margin-left: auto;
+    flex: none;
+    font: 600 15px var(--mono);
+    color: var(--muted);
+}
+
+.result-price {
+    color: var(--muted);
+    font-size: 16px;
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+}
+
+/* nowrap, because a flex item can break between the figure and its arrow */
+.price-figure {
+    cursor: help;
+    white-space: nowrap;
+}
+
+.price-figure.much-cheaper { color: #1b6439; }
+
+.price-figure.much-pricier { color: #a32a20; }
+
+.price-vs {
+    margin-left: 3px;
+    font-weight: 700;
+}
+
+/* no colour: more played is not better */
+.rank-vs {
+    margin-left: 2px;
+    font-weight: 700;
+    cursor: help;
+}
+
+.anchor-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 34px;
+    margin: 16px 0;
+}
+
+.anchor-figures div { display: flex; flex-direction: column-reverse; }
+
+.anchor-figures dt { font-size: 16px; }
+
+.anchor-figures dd { margin: 0; font: 600 22px/1.2 var(--mono); }
+
+.result-rank {
+    cursor: help;
+}
+
+.result-salt {
+    cursor: help;
+    white-space: nowrap;
+}
+
+.result-age {
+    cursor: help;
+    white-space: nowrap;
+}
+
+/* no colour: older is not better */
+.age-vs {
+    margin-left: 2px;
+    font-weight: 700;
+}
+
+/* the :not()s keep the sort colour off a figure already wearing a verdict colour */
+.focus-badge .percent { color: var(--text); }
+
+.focus-price .price-figure:not(.much-cheaper):not(.much-pricier) {
+    color: var(--text);
+}
+
+.focus-rank .result-rank { color: var(--text); }
+
+.focus-salt .result-salt:not(.much-milder):not(.much-saltier) {
+    color: var(--text);
+}
+
+.focus-age .result-age { color: var(--text); }
+
+.result-salt.much-milder { color: #1b6439; }
+
+.result-salt.much-saltier { color: #a32a20; }
+
+.salt-vs {
+    margin-left: 2px;
+    font-weight: 700;
+}
+
+.salt-mark {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 3px;
+    vertical-align: -1px;
+    background: currentColor;
+    -webkit-mask: var(--shaker) center / contain no-repeat;
+    mask: var(--shaker) center / contain no-repeat;
+}
+
+.slot-name .salt-mark {
+    margin-right: 4px;
+    vertical-align: -1px;
+}
+
+.match-line img {
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+}
+
+.match-line {
+    font-size: 16px;
+    margin-top: 6px;
+    line-height: 1.4;
+    cursor: help;
+}
+
+.percent.concept { cursor: help; }
+
+/* 12.5px is the smallest that reads well on a phone */
+.concept-tags {
+    color: var(--link);
+    font-size: 14px;
+    margin-top: 4px;
+    line-height: 1.4;
+    cursor: help;
+}
+
+/* pre-line keeps the line breaks in the "+n more" list */
+.tap-tip {
+    background: var(--bar);
+    color: #ffffff;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: normal;
+    border-radius: var(--radius);
+    padding: 6px 8px;
+    margin-top: 4px;
+    white-space: pre-line;
+}
+
+.more-lines {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.more-lines summary { min-height: 24px; cursor: pointer; }
+.more-lines p { margin: 4px 0 0; color: var(--text); white-space: pre-line; }
+
+.load-more-wrap {
+    text-align: center;
+    margin: 28px 0 8px 0;
+}
+
+#load-more,
+#swap-options-more {
+    background: var(--gold);
+    color: var(--on-gold);
+    border: 0;
+    border-radius: var(--radius);
+    min-height: 46px;
+    padding: 0 24px;
+    font: 700 17px var(--sans);
+    cursor: pointer;
+}
+
+#load-more:hover,
+#swap-options-more:hover { background: var(--gold-hover); }
+
+.weak-divider {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+    margin-top: 8px;
+}
+
+/* the card's own 488/680, so the image fills the box once it is turned */
+.card-frame.sideways {
+    aspect-ratio: 680 / 488;
+    overflow: hidden;
+}
+
+.card-frame.sideways img {
+    width: 71.76%;
+    transform: rotate(90deg) translateY(-100%);
+    transform-origin: top left;
+}
+
+.card-frame.flipped img { transform: rotate(180deg); }
+
+/* the zoom on hover is a transform too, and would undo the rotation */
+.card-frame.sideways img:hover { transform: rotate(90deg) translateY(-100%); }
+
+.card-frame.flipped img:hover { transform: rotate(180deg); }
+
+/* scryfall's 488x680, so the grid does not jump while pictures load */
+.card-frame {
+    position: relative;
+    aspect-ratio: 488 / 680;
+}
+
+.card-overlay {
+    position: absolute;
+    bottom: 5%;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    /* an invisible overlay would take clicks meant for the card link */
+    pointer-events: none;
+}
+
+/* WCAG 2.4.7: focus shows them too, not only the pointer */
+.card-frame:hover .card-overlay,
+.card-overlay:focus-within { opacity: 1; }
+
+.card-frame:hover .card-overlay button,
+.card-overlay:focus-within button { pointer-events: auto; }
+
+@media (hover: none) {
+    .card-overlay { opacity: 1; }
+    .card-overlay button { pointer-events: auto; }
+}
+
+.card-overlay button {
+    background: rgba(28, 24, 38, 0.86);
+    color: white;
+    border: 0;
+    border-radius: var(--radius);
+    min-height: 32px;
+    padding: 4px 12px;
+    font: 600 14px var(--sans);
+    cursor: pointer;
+}
+
+.card-overlay button:hover { background: #1c1826; }
+
+.results-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 24px;
+    margin-bottom: 22px;
+}
+
+.results-head h2 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); }
+
+@media (max-width: 600px) {
+    .result-head, .result-name { font-size: 16px; }
+    .match-line { font-size: 16px; }
+}

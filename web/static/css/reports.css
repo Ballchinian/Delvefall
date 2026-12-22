@@ -1,0 +1,133 @@
+.report-open {
+    font-size: 16px;
+    color: var(--link);
+}
+
+/* pointer-events follow the opacity, or an invisible button takes clicks meant for the card link */
+.report-flag {
+    position: absolute;
+    bottom: 4%;
+    right: 4%;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(28, 24, 38, 0.86);
+    color: white;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+}
+
+.card-frame:hover .report-flag,
+.report-flag:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.report-flag:hover { background: #c23c2e; }
+
+@media (hover: none) {
+    .report-flag {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+.result.flagged {
+    outline: 2px solid #c23c2e;
+    outline-offset: 4px;
+    border-radius: var(--radius);
+}
+
+#report-bar {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 16px;
+}
+
+#report-title { margin: 0 0 10px 0; font-weight: 600; }
+
+.report-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.report-pick {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 220px;
+}
+
+/* display: flex above beats the browser's own [hidden] rule */
+.report-pick[hidden] { display: none; }
+
+.report-pick input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    font-size: 16px;
+    background: var(--panel);
+}
+
+#report-reason {
+    flex: 2;
+    min-width: 220px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-family: inherit;
+    resize: vertical;
+    background: var(--panel);
+}
+
+#report-send {
+    background: var(--gold);
+    color: var(--on-gold);
+    border: 0;
+    border-radius: var(--radius);
+    padding: 8px 18px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#report-send:hover { background: var(--gold-hover); }
+
+#report-cancel, .fb-quiet {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    padding: 8px 14px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#report-cancel:hover, .fb-quiet:hover { border-color: var(--text); color: var(--text); }
+
+.report-why {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 10px 0 0 0;
+}
+
+#report-msg {
+    margin: 10px 0 0 0;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+}
+
+#report-msg.good { background: #eef4e6; border: 1px solid #c2d4ad; }
+
+#report-msg.bad { background: #fbf1ec; border: 1px solid #e0c3b4; }
