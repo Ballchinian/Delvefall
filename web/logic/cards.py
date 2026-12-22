@@ -39,3 +39,6 @@ def is_basic_land(type_line):
 
 #must match is_basic_land, or a pasted deck is measured differently from the board
 SALT_BASIC_SQL = "(c.type_line LIKE 'Basic%%' AND c.type_line LIKE '%%Land%%')"
+
+#never below zero, or an unreleased card takes years off its deck's total
+AGE_YEARS_SQL = "greatest(0, extract(epoch FROM (now() - c.released_at)) / 31557600.0)"

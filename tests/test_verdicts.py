@@ -145,6 +145,12 @@ class TestTheFiguresUnderACard:
         assert age_label(today) == "0.0 years"
         assert age_label(today - datetime.timedelta(days=3653)) == "10.0 years"
 
+    def test_an_unreleased_card_says_when_it_is_out(self):
+        today = datetime.date.today()
+        for days, words in ((1, "Out tomorrow"), (2, "Out in 2 days"), (13, "Out in 13 days"),
+                            (14, "Out in 2 weeks"), (35, "Out in 5 weeks"), (37, "Out in 5 weeks")):
+            assert age_label(today + datetime.timedelta(days=days)) == words
+
 
 class TestStandingBand:
     def band(self, place, of):

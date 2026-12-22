@@ -1,7 +1,7 @@
 import time
 
 from db import pool
-from logic.cards import SALT_BASIC_SQL, SALT_SKIP_BASICS, sideways
+from logic.cards import AGE_YEARS_SQL, SALT_BASIC_SQL, SALT_SKIP_BASICS, sideways
 from logic.currency import price_col, price_label
 from logic.deck_standing import deck_standing
 from logic.figures import age_label, rank_label
@@ -26,8 +26,7 @@ DECK_EVIDENCE = {
     "played": {"where": "c.edhrec_rank IS NOT NULL AND c.type_line NOT LIKE '%%Land%%'",
                "order": "c.edhrec_rank", "value": "c.edhrec_rank", "decimals": 0},
     "age": {"where": "c.released_at IS NOT NULL" + (" AND NOT " + SALT_BASIC_SQL if SALT_SKIP_BASICS else ""),
-            "order": "c.released_at", "value": "extract(epoch FROM (now() - c.released_at)) / 31557600.0",
-            "decimals": 1},
+            "order": "c.released_at", "value": AGE_YEARS_SQL},
 }
 
 
@@ -62,7 +61,8 @@ def metric_cards(conn, oracle_ids, key, currency, limit=DECK_EVIDENCE_MAX):
         c["age_label"] = age_label(c["released_at"])
         c["badge"] = ("%.2f" % c["uniqueness"]) if c["uniqueness"] is not None else ""
         value = float(c["value"]) if c["value"] is not None else 0.0
-        c["figure"] = prefix + ("%.*f" % (ev["decimals"], value)) + suffix
+        c["figure"] = (c["age_label"] if key == "age"
+                       else prefix + ("%.*f" % (ev["decimals"], value)) + suffix)
         out.append(c)
     return out
 

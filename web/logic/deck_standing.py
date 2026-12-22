@@ -1,4 +1,4 @@
-from logic.cards import SALT_BASIC_SQL
+from logic.cards import AGE_YEARS_SQL, SALT_BASIC_SQL
 from logic.currency import price_col
 
 
@@ -19,10 +19,10 @@ def deck_metrics(conn, oracle_ids, currency):
           (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY c.edhrec_rank) FROM cards c
             WHERE c.oracle_id = ANY(%s::uuid[]) AND c.edhrec_rank IS NOT NULL
               AND c.type_line NOT LIKE '%%Land%%') AS play_median,
-          (SELECT avg(extract(epoch FROM (now() - c.released_at)) / 31557600.0) FROM cards c
+          (SELECT avg(""" + AGE_YEARS_SQL + """) FROM cards c
             WHERE c.oracle_id = ANY(%s::uuid[]) AND c.released_at IS NOT NULL
               AND NOT """ + basic + """) AS age_mean,
-          (SELECT sum(extract(epoch FROM (now() - c.released_at)) / 31557600.0) FROM cards c
+          (SELECT sum(""" + AGE_YEARS_SQL + """) FROM cards c
             WHERE c.oracle_id = ANY(%s::uuid[]) AND c.released_at IS NOT NULL
               AND NOT """ + basic + """) AS age_total,
           (SELECT count(*) FROM cards c

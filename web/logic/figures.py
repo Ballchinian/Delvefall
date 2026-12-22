@@ -16,7 +16,16 @@ YEAR_DAYS = 365.25
 def age_label(released):
     if released is None:
         return ""
-    return "%.1f years" % ((datetime.date.today() - released).days / YEAR_DAYS)
+    days = (datetime.date.today() - released).days
+    return release_label(-days) if days < 0 else "%.1f years" % (days / YEAR_DAYS)
+
+
+def release_label(days):
+    if days == 1:
+        return "Out tomorrow"
+    if days < 14:
+        return "Out in %d days" % days
+    return "Out in %d weeks" % round(days / 7)
 
 
 PRICE_MUCH_RATIO = 2.0
