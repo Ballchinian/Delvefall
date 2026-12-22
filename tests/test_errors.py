@@ -12,6 +12,8 @@ import time
 import app
 from logic.picked import read_picked
 from logic.uniqueness import UNIQUE_RETRY, unique_top
+from views.pages import page_broke
+from views.search import SUGGEST_MAX
 from conftest import needs_db
 
 
@@ -42,7 +44,7 @@ class TestTheErrorPages:
         #called directly: raising for real needs PROPAGATE_EXCEPTIONS off and a
         #route that fails. what is being asserted is that the template renders
         with app.app.test_request_context("/"):
-            body, code = app.page_broke(Exception("boom"))
+            body, code = page_broke(Exception("boom"))
         assert code == 500
         assert "Something went wrong" in body
 
@@ -117,9 +119,9 @@ class TestTheSuggestBoxIsBounded:
                 asked.extend(p for p in params if isinstance(p, str))
                 return []
 
-        monkeypatch.setattr(app, "pool", Pool())
+        monkeypatch.setattr("views.search.pool", Pool())
         app.app.test_client().get("/suggest?q=" + "a" * 20000)
-        assert asked and max(len(p) for p in asked) <= app.SUGGEST_MAX + 2
+        assert asked and max(len(p) for p in asked) <= SUGGEST_MAX + 2
 
 
 class TestTheUniqueListHealsAfterABlip:

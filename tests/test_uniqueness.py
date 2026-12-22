@@ -13,6 +13,7 @@ import pytest
 import app
 from logic.uniqueness import (UNIQUE_BLEND_SQL, UNIQUE_TOP, _unique_top, unique_standing,
                               unique_top, unique_words)
+from views.unique import card_json
 from conftest import ROOT, needs_db
 
 
@@ -114,8 +115,8 @@ class TestTheStandingInWords:
                 "image": "", "image_back": "", "layout": "normal", "scryfall_uri": "",
                 "price_usd": None, "price_eur": None, "edhrec_rank": None, "salt": None,
                 "released_at": None, "unique_line": ""}
-        assert app.card_json(card, "usd", (24043, 0, 31295))["unique_rank"] == ""
-        assert app.card_json(card, "usd", (24042, 1, 31295))["unique_rank"] == "#24,042 of 31,295 cards"
+        assert card_json(card, "usd", (24043, 0, 31295))["unique_rank"] == ""
+        assert card_json(card, "usd", (24042, 1, 31295))["unique_rank"] == "#24,042 of 31,295 cards"
 
     def test_the_tie_at_the_bottom_gets_no_number(self):
         #4,392 legal cards tie there, and "more original than 0%" or a rank

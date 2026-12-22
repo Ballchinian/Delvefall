@@ -7,11 +7,9 @@ import mimetypes
 import time
 import uuid
 import json
-import random
 import datetime
-import threading
 
-from flask import Flask, abort, make_response, redirect, render_template, request
+from flask import Flask, abort, redirect, render_template, request
 from flask_compress import Compress
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -22,11 +20,10 @@ from visitors import SPLIT_COUNTS, _utc_day, client_ip, usage_row, visitor_token
 import model_client
 #creates any missing table as it loads
 from logic import boot
-from logic.cards import CARD_FIELDS, CARD_TYPES, find_card, sideways
+from logic.cards import CARD_FIELDS, find_card, sideways
 from logic.commanders import commander_pair, deck_leaders, header_pair, leader_picker
-from logic.concepts import BLEND, LINE_TAGS, anchor_chips, concept_between
-from logic.currency import (CURRENCY_LABELS, currency_urls, price_col, price_in, price_label,
-                            read_currency)
+from logic.concepts import BLEND, concept_between
+from logic.currency import CURRENCY_LABELS, currency_urls, price_col, price_label, read_currency
 from logic.deck_figures import (DECK_SECTION, deck_panels, deck_salt, deck_uniqueness,
                                 originality_of, precon_deck, precon_ids)
 from logic.deck_import import import_allowed, import_site, import_token
@@ -34,22 +31,23 @@ from logic.deck_standing import DECK_MIN_FOR_RANK, deck_metrics
 from logic.decklist import DECK_MAX_CARDS, DECK_MAX_CHARS, parse_commanders, parse_decklist
 from logic.figures import age_label, rank_label, salt_label
 from logic.filter_reasons import best_sim, filter_reasons
-from logic.filters import filter_sql, read_filters
+from logic.filters import read_filters
 from logic.picked import build_lines, json_body, read_dropped, read_forced, read_picked
 from logic.precon_board import precon_board
 from logic.precon_metrics import (PRECON_ERAS, PRECON_METRICS, PRECON_NEW_DAYS, PRECON_SORTS,
                                   figure_units, read_precon_sort, sort_column_order)
-from logic.similar import TIER_CUT, find_similar
-from logic.sorting import SORT_FIELDS, focus_class, read_sort, read_sort_parts
+from logic.similar import TIER_CUT
+from logic.sorting import focus_class, read_sort
 from logic.swaps import (SWAP_AXES, SWAP_DEFAULT, SWAP_GATE, SWAP_OFFER, SWAP_QUEUE, anchor_panel,
                          deck_colors, deck_swappable, swap_candidates, swap_card_json, swap_figure,
                          swap_queue)
-from logic.uniqueness import (UNIQUE_BLEND_SQL, UNIQUE_POOL_SQL, UNIQUE_TOP, home_unique,
-                              unique_standing, unique_top, unique_words)
 from views.assets import bp as assets_bp
 from views.crawlers import bp as crawlers_bp
 from views.custom import bp as custom_bp
 from views.every_page import bp as every_page_bp
+from views.pages import bp as pages_bp
+from views.search import bp as search_bp
+from views.unique import bp as unique_bp
 
 #python reads its mime table from the HOST: linux says text/javascript, a
 #windows box reads the registry and plenty answer text/plain. <script
@@ -121,192 +119,6 @@ app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 
 #the review page at /admin only exists when this is set in the environment
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
-
-#the /unique page deals this many cards per request. one at a time, its the
-#counterpart to scryfall's random card button
-UNIQUE_PAGE = 1
-
-#the window is RELATIVE: the draw happens among cards within UNIQUE_BAND of
-#whatever the best available one scores. a fixed "top 100 unseen" works only
-#while the pool is deep, and with filters on the hundredth card sits miles below
-#the first, so a 25% follows a 3%.
-#
-#the two bounds pull against each other. MIN_POOL widens a thin band, so the page
-#is not one running order every visitor walks. MAX_DROP caps that widening: the
-#top of the concepts axis is one card at 100, then 83, 81, then a crowd at 67, and
-#an unbounded "top 25" there deals a 67 and a 100 in the same breath
-UNIQUE_BAND = 0.05
-
-UNIQUE_MIN_POOL = 25
-
-UNIQUE_MAX_DROP = 0.08
-
-UNIQUE_WINDOW = 80
-
-
-@app.route("/")
-def home():
-    #the landing page. search moved to /search when this page arrived, but
-    #the launch thread links look like /?q=..., so anything with a query
-    #gets forwarded there with its whole query string intact
-    if request.args.get("q"):
-        return redirect("/search?" + request.query_string.decode(), code=301)
-    return render_template("home.html", unique=home_unique())
-
-
-#the rendered card page, kept an hour like the precon board and the unique list,
-#and for the same reason: it only moves when the ingest reruns. ONLY the bare
-#shape is stored, q spelled exactly as the sitemap and every internal link spell
-#it with nothing else in the url but the currency, because the search box prints
-#the query back and a filtered page is a different page.
-#
-#the cap is the memory ceiling, ~80kb of html an entry, and it has to be one: a
-#crawler walking 31k sitemap urls inside the hour would otherwise store all of
-#them. past it the oldest go, which is the trail behind the crawler rather than
-#the cards people are reading
-CARD_PAGE_TTL = 3600
-
-CARD_PAGE_MAX = 200
-
-_card_pages = {}
-
-_card_page_lock = threading.Lock()
-
-
-def card_page(html):
-    #an hour of not asking for a visitor, and an etag so a recrawl answers 304
-    #rather than 80kb. google sets its crawl rate off how long this server holds
-    #connections open, and 31k urls is the whole backlog.
-    #
-    #Vary because the currency is a COOKIE: without it a shared cache could hand
-    #a pound page to a dollar reader
-    resp = make_response(html)
-    resp.headers["Cache-Control"] = "public, max-age=" + str(CARD_PAGE_TTL)
-    resp.headers.add("Vary", "Cookie")
-    resp.add_etag()
-    #the slider's cookie, actively DELETED rather than left alone, or anyone who
-    #moved it before 2026-07-22 keeps a stale preference forever, doing nothing
-    if request.cookies.get("blend") is not None:
-        resp.delete_cookie("blend", samesite="Lax")
-    #answered HERE and not left to flask-compress, which does the same thing but
-    #only on responses it actually compressed: a client sending no Accept-Encoding
-    #would otherwise carry an etag it could never spend
-    return resp.make_conditional(request)
-
-
-@app.route("/search")
-def search():
-    query = request.args.get("q", "")
-    if not query:
-        return redirect("/")
-
-    #read before anything touches the database, so a hit costs no query at all
-    bare = not (set(request.args) - {"q", "cur"})
-    key = (query, read_currency())
-    if bare:
-        hit = _card_pages.get(key)
-        if hit and time.time() - hit["at"] < CARD_PAGE_TTL:
-            return card_page(hit["html"])
-
-    card = find_card(query)
-    if card is None:
-        #404, not 200, or every typo is an indexable url. the tuple keeps this
-        #page: the errorhandler only catches abort() and unmatched paths
-        return render_template("search.html", query=query, not_found=True), 404
-
-    #the searched card's picture gets the same rotate/flip/transform frame
-    #as everything else, the template just needs the two flags
-    card = dict(card)
-    card["sideways"] = sideways(card["layout"], card["type_line"])
-    card["flip"] = card["layout"] == "flip"
-
-    filters = read_filters()
-    #the anchor's own price and rank, printed under its type line: every
-    #result's arrows are measured against these, so they have to be visible
-    card["price"] = price_label(card, filters["cur"])
-    card["rank"] = rank_label(card["edhrec_rank"])
-    #under its own key, NOT over card["salt"]: the raw number is what every
-    #result is compared against below, and price and rank each keep their
-    #source column for the same reason. age is the same shape again, over
-    #released_at, and it was the one figure the anchor did not print: every
-    #result now carries an age arrow, so the thing being compared to has to
-    #be on the page like the other three are
-    card["salt_text"] = salt_label(card["salt"])
-    card["age"] = age_label(card["released_at"])
-    sort = read_sort()
-    sort_field, sort_dir = read_sort_parts()
-    card_lines, picked = build_lines(card, read_picked())
-    dropped = read_dropped()
-    forced = read_forced()
-
-    with pool.connection() as conn:
-        chips = anchor_chips(conn, card["oracle_id"], dropped, picked, forced) if LINE_TAGS else []
-    #anchorcard.html reads these names, and /deck/swap builds the same set out
-    #of anchor_panel(). they are passed explicitly rather than through it here
-    #because this route already had every one of them in hand
-
-    results, has_more, next_band = find_similar(card["oracle_id"], picked, filters, TIER_CUT, sort,
-                                                currency=filters["cur"],
-                                                dropped=dropped, forced=forced,
-                                                anchor_price=price_in(card, filters["cur"]),
-                                                anchor_rank=card["edhrec_rank"],
-                                                anchor_salt=card["salt"],
-                                                anchor_released=card["released_at"])
-    html = render_template("search.html", query=query, card=card, card_lines=card_lines,
-                           picked_count=len(picked), results=results, has_more=has_more,
-                           next_band=next_band, min_pct=TIER_CUT, errors=filters["errors"],
-                           cur=filters["cur"], types=CARD_TYPES,
-                           tag_chips=chips, dropped_count=sum(1 for c in chips if c["state"] == "off"),
-                           aside_count=sum(1 for c in chips if c["state"] == "aside"),
-                           line_tags_on=LINE_TAGS,
-                           sort_fields=SORT_FIELDS, sort_field=sort_field,
-                           sort_dir=sort_dir,
-                           #off the RESOLVED field, so ?sort=salty
-                           #from an old bookmark and the control's
-                           #own ?sort=salt&dir=desc focus the same
-                           #figure
-                           focus=focus_class(sort_field))
-    #stored under the name the sitemap uses and never the spelling that reached
-    #it: the search box prints the query back, so "lightning bolt" would be
-    #served to whoever asked for Lightning Bolt next
-    if bare and query == card["name"]:
-        with _card_page_lock:
-            while len(_card_pages) >= CARD_PAGE_MAX:
-                _card_pages.pop(next(iter(_card_pages)), None)
-            _card_pages[key] = {"at": time.time(), "html": html}
-    return card_page(html)
-
-
-@app.route("/guide")
-def guide():
-    #the how-it-works page. the demo card is fetched live so its picture
-    #stays current, and the page just skips the demo if it ever vanishes.
-    #a transform card on purpose, so the legend can point at the transform
-    #button the card-frame overlay puts on two-faced cards
-    demo = find_card("Delver of Secrets")
-    return render_template("guide.html", demo=demo)
-
-
-@app.route("/unique")
-def unique():
-    return render_template("unique.html", types=CARD_TYPES, cur=read_currency(),
-                           top=unique_top(), top_n=UNIQUE_TOP)
-
-
-@app.route("/privacy")
-def privacy():
-    #plain-english, and short because there is genuinely little to say: the
-    #site keeps almost nothing. linked from the footer
-    return render_template("privacy.html")
-
-
-@app.route("/support")
-def support():
-    #the tip jar, and deliberately a page rather than a widget. ko-fi ships a
-    #floating button and an iframe panel, and both are the third party script
-    #and the sticky bar this site decided against when it decided against ads,
-    #so the only thing that crosses over is an href
-    return render_template("support.html")
 
 
 @app.route("/deck")
@@ -943,148 +755,6 @@ def deck_swap_cards():
             "panel": render_template("partials/anchorcard.html", **panel)}
 
 
-def card_json(c, currency, standing):
-    #layout and image_back are what let the page offer rotate and turn-over
-    price = price_label(c, currency)
-    rank, below, total = standing
-    return {
-        "oracle_id": str(c["oracle_id"]),
-        "name": c["name"],
-        "mana_cost": c["mana_cost"],
-        "type_line": c["type_line"],
-        "image": c["image"],
-        "image_back": c["image_back"] or "",
-        "sideways": sideways(c["layout"], c["type_line"]),
-        "flip": c["layout"] == "flip",
-        "scryfall_uri": c["scryfall_uri"],
-        "price": price,
-        "rank": rank_label(c["edhrec_rank"]),
-        "salt": salt_label(c["salt"]),
-        "age": age_label(c["released_at"]),
-        "unique_words": unique_words(rank, below, total),
-        #empty in the tie at the bottom, which unique_words gives no number: its
-        #rank is only where the tie starts, 7,253 cards wide
-        "unique_rank": "#{:,} of {:,} cards".format(rank, total) if below else "",
-        "unique_line": c["unique_line"] or "",
-    }
-
-
-@app.route("/unique/cards", methods=["POST"])
-def unique_cards():
-    #a RANDOM draw from everything that qualifies, never the top of a ranking.
-    #the seen list arrives as a json BODY because after enough dealing it
-    #outgrows what a url can carry
-    filters = read_filters()
-    body = json_body()
-    seen = []
-    #the browser caps its list at 2000, the [-4000:] is the server not
-    #taking its word for it: newest entries win, a hand-rolled megalist
-    #can't make the query chew through millions of uuids
-    for s in body.get("seen", [])[-4000:]:
-        #only real uuids get through to the query, anything else in
-        #localStorage was not put there by us
-        try:
-            seen.append(str(uuid.UUID(str(s))))
-        except ValueError:
-            pass
-
-    where, fparams = filter_sql(filters)
-    #no uniqueness bar: the dealer works from whatever is left rather than from
-    #a number anyone has to learn
-    cond = """
-        FROM cards c
-        WHERE """ + UNIQUE_POOL_SQL + """
-          AND NOT (c.oracle_id = ANY(%s::uuid[]))""" + where
-    params = [seen] + fparams
-    with pool.connection() as conn:
-        remaining = conn.execute("SELECT count(*) AS n" + cond, params).fetchone()["n"]
-        #the shortlist first, ids and scores only. picking from it here rather
-        #than in sql keeps the band rule (see UNIQUE_BAND) in one readable
-        #place, and costs a second round trip for one card's worth of columns
-        shortlist = conn.execute("SELECT c.oracle_id, " + UNIQUE_BLEND_SQL + " AS u" + cond +
-                                 " ORDER BY u DESC LIMIT %s",
-                                 params + [UNIQUE_WINDOW]).fetchall()
-        picked = []
-        if shortlist:
-            best = shortlist[0]["u"]
-            near = [r for r in shortlist if r["u"] >= best - UNIQUE_BAND]
-            if len(near) < UNIQUE_MIN_POOL:
-                #reach further down the list for company, but not past the
-                #point where the extra cards stop being "the most unique
-                #ones left". the best card always clears this itself, so the
-                #pool can never come back empty
-                near = [r for r in shortlist[:UNIQUE_MIN_POOL] if r["u"] >= best - UNIQUE_MAX_DROP]
-            picked = random.sample(near, min(UNIQUE_PAGE, len(near)))
-        rows = []
-        if picked:
-            rows = conn.execute("SELECT " + CARD_FIELDS + ", unique_line, legal_commander, " + UNIQUE_BLEND_SQL +
-                                " AS blended_u FROM cards c WHERE c.oracle_id = ANY(%s)",
-                                [[r["oracle_id"] for r in picked]]).fetchall()
-        standings = [unique_standing(conn, c["blended_u"], filters["illegal"], c["legal_commander"])
-                     for c in rows]
-
-    cur = read_currency()
-    cards = [card_json(c, cur, s) for c, s in zip(rows, standings)]
-    #remaining counts whats left AFTER this deal, so the frontend knows when
-    #the well is dry without another request
-    return {"cards": cards, "remaining": remaining - len(cards)}
-
-
-@app.route("/unique/card")
-def unique_card():
-    #one card the browser has already been dealt, looked up by id for the
-    #back/forward history arrows on /unique. same shape as a fresh deal so
-    #the frontend renders both identically. cards can vanish from the
-    #database between visits (scryfall drops them, filters tighten), so
-    #null just means "this history entry died". a card with no score or no
-    #tags is one the deal would never hand out, and unique_standing cannot
-    #rank None
-    try:
-        oid = str(uuid.UUID(request.args.get("id", "")))
-    except ValueError:
-        return {"card": None}
-    with pool.connection() as conn:
-        c = conn.execute("SELECT " + CARD_FIELDS + ", unique_line, legal_commander, " + UNIQUE_BLEND_SQL +
-                         " AS blended_u FROM cards c WHERE oracle_id = %s AND " + UNIQUE_POOL_SQL,
-                         (oid,)).fetchone()
-        if c is None:
-            return {"card": None}
-        #counted against the pool the page's illegal box names, as a fresh deal is
-        standing = unique_standing(conn, c["blended_u"], request.args.get("illegal") == "1",
-                                   c["legal_commander"])
-    return {"card": card_json(c, read_currency(), standing)}
-
-
-#the load more button on the results page calls this and gets json back. it
-#receives the page's whole query string, so filters and picked lines apply
-@app.route("/more")
-def more():
-    query = request.args.get("q", "")
-    #fail-soft like every other url reader, a doctored offset shouldn't 500
-    try:
-        offset = max(0, int(request.args.get("offset", 0)))
-    except ValueError:
-        offset = 0
-    card = find_card(query)
-    if card is None:
-        return {"results": [], "has_more": False, "next_band": None}
-    card_lines, picked = build_lines(card, read_picked())
-    #which band of weaker matches to page through, absent for the strong tier
-    try:
-        band = int(request.args["band"])
-    except (KeyError, ValueError):
-        band = None
-    filters = read_filters()
-    results, has_more, next_band = find_similar(card["oracle_id"], picked, filters, TIER_CUT, read_sort(), offset,
-                                                band=band, currency=filters["cur"],
-                                                dropped=read_dropped(), forced=read_forced(),
-                                                anchor_price=price_in(card, filters["cur"]),
-                                                anchor_rank=card["edhrec_rank"],
-                                                anchor_salt=card["salt"],
-                                                anchor_released=card["released_at"])
-    return {"results": results, "has_more": has_more, "next_band": next_band}
-
-
 @app.route("/feedback", methods=["POST"])
 def feedback():
     #the page's whole query string rides along like /more's does, so the report is
@@ -1524,72 +1194,15 @@ def admin_act():
         conn.execute("UPDATE feedback SET status = %s WHERE id = %s", (action, fid))
     return redirect("/admin?key=" + ADMIN_KEY)
 
-
-#one query, tiered like find_card: the substring tiers read alphabetically, the
-#fuzzy tier closest-first (its alphabetical CASE key is NULL, which sorts after
-#every real name). the HOTTEST route on the site, firing on every pause in typing
-#SHOW and ROWS differ because the odd card name occurs twice in the pool and the
-#duplicates collapse HERE, every ordering key being derived from the name.
-#asking for exactly the eight shown meant every duplicate cost a row off the end,
-#so this quietly handed back seven suggestions, or six. the spare four are free:
-#the LIMIT is where the index walk stops, and it is the same walk either way
-SUGGEST_SHOW = 8
-
-SUGGEST_ROWS = 12
-
-#the longest name in the table is 61 characters, both faces of Sidequest: Play
-#Blitzball. past this the box only feeds the trigram scan
-SUGGEST_MAX = 100
-
-
-@app.route("/suggest")
-def suggest():
-    q = request.args.get("q", "")[:SUGGEST_MAX].strip()
-    if len(q) < 2:
-        return {"names": []}
-    p, s = q + "%", "%" + q + "%"
-    names = []
-    with pool.connection() as conn:
-        for row in conn.execute("""
-            SELECT name,
-                   CASE WHEN name ILIKE %s THEN 0
-                        WHEN name ILIKE %s THEN 1
-                        ELSE 2 END AS tier
-            FROM cards
-            WHERE name ILIKE %s OR name ILIKE %s OR name %% %s
-            ORDER BY tier, CASE WHEN name ILIKE %s THEN name END, name <-> %s, name
-            LIMIT %s
-        """, (p, s, p, s, q, s, q, SUGGEST_ROWS)):
-            if row["name"] not in names:
-                names.append(row["name"])
-                if len(names) == SUGGEST_SHOW:
-                    break
-    return {"names": names}
-
-
-#---- error pages ----
-#these catch abort() and unmatched paths. a view returning its own (page, 404)
-#does NOT come through here, which is how /search keeps its own miss page
-
-
-@app.errorhandler(404)
-def page_missing(e):
-    return render_template("error.html", heading="That page isn't here",
-                           message="The link may be wrong, or the page may have moved."), 404
-
-
-@app.errorhandler(500)
-def page_broke(e):
-    #safe while the database is the thing that broke: base.html queries nothing
-    return render_template("error.html", heading="Something went wrong",
-                           message="That one is our fault. Try it again in a moment."), 500
-
 app.register_blueprint(assets_bp)
 app.register_blueprint(every_page_bp)
 #after force_canonical_host, so a request about to be redirected is not counted
 visitors.register(app)
 app.register_blueprint(crawlers_bp)
 app.register_blueprint(custom_bp)
+app.register_blueprint(search_bp)
+app.register_blueprint(unique_bp)
+app.register_blueprint(pages_bp)
 
 
 if __name__ == "__main__":
