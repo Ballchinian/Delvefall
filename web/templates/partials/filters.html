@@ -11,8 +11,8 @@
 <details class="adv-filters">
     <summary>Filters{% if ns.count %} <span class="filter-count">{{ ns.count }} on</span>{% endif %}</summary>
     <div class="adv-panel">
-        <p class="adv-group">Prices show in</p>
-        <div class="adv-row">
+        <p class="caps adv-group">Prices show in</p>
+        <div class="row adv-row">
             <select name="cur" aria-label="currency"
                 title="the currency every price shows, filters and sorts in. pounds are approximate: scryfall quotes dollars and euros, the pound figure converts both and takes the middle">
                 <option value="usd">$ dollars</option>
@@ -21,16 +21,16 @@
             </select>
         </div>
 
-        <p class="adv-group">Which cards are eligible</p>
-        <div class="adv-row">
+        <p class="caps adv-group">Which cards are eligible</p>
+        <div class="row adv-row">
             <label title="only legendary creatures, the cards that can lead a commander deck"><input type="checkbox" name="cmdr" value="1" {% if request.args.get('cmdr') %}checked{% endif %}>commanders only</label>
             <label title="hides cards on the official game changer list, for lower-powered brackets"><input type="checkbox" name="gc" value="1" {% if request.args.get('gc') %}checked{% endif %}>hide game changers</label>
             <label title="cards that aren't legal in commander (banned and such) stay hidden unless this is on"><input type="checkbox" name="illegal" value="1" {% if request.args.get('illegal') %}checked{% endif %}>include illegal</label>
         </div>
 
-        <p class="adv-group">Narrowing</p>
+        <p class="caps adv-group">Narrowing</p>
         {# the script below disables a hidden slot, so nothing filters from off screen #}
-        <div class="adv-slot" data-filter="colors" {% if not on_colors %}hidden{% endif %}>
+        <div class="row adv-slot" data-filter="colors" {% if not on_colors %}hidden{% endif %}>
             <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the colors filter">&times;</button><span class="note slot-name">Colors</span></span>
             <span class="filter-colors">
                 <label class="ci-w"><input type="checkbox" name="colors" value="W" {% if 'W' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/W.svg') }}" alt="white" width="26" height="26"></label>
@@ -46,7 +46,7 @@
                 <option value="include" {% if request.args.get('cmode') == 'include' %}selected{% endif %}>including these</option>
             </select>
         </div>
-        <div class="adv-slot" data-filter="price" {% if not on_price %}hidden{% endif %}>
+        <div class="row adv-slot" data-filter="price" {% if not on_price %}hidden{% endif %}>
             <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the price filter">&times;</button><span class="note slot-name">Price</span></span>
             {# no slider: almost every price is under 5 and the rest run to five figures #}
             <span class="filter-prices" title="cards with no listed price are hidden by any price filter">
@@ -54,7 +54,7 @@
                 to <input type="number" name="pmax" min="0" step="0.01" placeholder="any" aria-label="maximum price" value="{{ request.args.get('pmax', '') }}">
             </span>
         </div>
-        <div class="adv-slot" data-filter="mv" {% if not on_mv %}hidden{% endif %}>
+        <div class="row adv-slot" data-filter="mv" {% if not on_mv %}hidden{% endif %}>
             <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the mana value filter">&times;</button><span class="note slot-name">Mana value</span></span>
             {# 0 to 20 are the real bounds in the card pool #}
             <span class="filter-prices">
@@ -63,23 +63,23 @@
             </span>
         </div>
         {# 0 to 3 is the real range of the survey #}
-        <div class="adv-slot" data-filter="salt" {% if not on_salt %}hidden{% endif %}>
+        <div class="row adv-slot" data-filter="salt" {% if not on_salt %}hidden{% endif %}>
             <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the salt filter">&times;</button><span class="note slot-name"><i class="salt-mark" aria-hidden="true"></i>Salt</span></span>
             <span class="filter-prices" title="edhrec's salt survey: how much players dislike facing a card, 0 to about 3. anything over 1 is genuinely disliked, and only 2% of cards get there. cards nobody voted on are hidden by any salt filter">
                 <input type="number" name="smin" min="0" max="4" step="0.1" placeholder="0" aria-label="minimum salt" value="{{ request.args.get('smin', '') }}">
                 to <input type="number" name="smax" min="0" max="4" step="0.1" placeholder="any" aria-label="maximum salt" value="{{ request.args.get('smax', '') }}">
             </span>
         </div>
-        <div class="adv-slot" data-filter="type" {% if not on_type %}hidden{% endif %}>
+        <div class="row adv-slot" data-filter="type" {% if not on_type %}hidden{% endif %}>
             <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the type filter">&times;</button><span class="note slot-name">Type</span></span>
-            <span class="filter-types" role="group" aria-label="card types, any picked type matches">
+            <span class="row filter-types" role="group" aria-label="card types, any picked type matches">
                 {% for t in types %}
                 <label class="type-toggle"><input type="checkbox" name="type" value="{{ t }}" {% if t in request.args.getlist('type') %}checked{% endif %}>{{ t }}</label>
                 {% endfor %}
                 <span class="note type-note" {% if on_type %}hidden{% endif %}>nothing picked, so any type matches</span>
             </span>
         </div>
-        <p class="note adv-add">
+        <p class="note row adv-add">
             <span>Add a filter:</span>
             <button type="button" class="slot-on" data-add="colors" {% if on_colors %}hidden{% endif %}>colors</button>
             <button type="button" class="slot-on" data-add="price" {% if on_price %}hidden{% endif %}>price</button>

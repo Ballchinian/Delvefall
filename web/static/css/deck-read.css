@@ -8,11 +8,7 @@
     margin-top: 4px;
 }
 
-.deck-neighbours {
-    list-style: none;
-    margin: 12px 0 8px;
-    padding: 0;
-}
+.deck-neighbours { margin: 12px 0 8px; }
 
 .deck-neighbour {
     display: flex;
@@ -77,13 +73,7 @@
     color: var(--link);
 }
 
-.deck-standing-of {
-    display: block;
-    font-size: 13px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
+.deck-standing-of { display: block; }
 
 .deck-standing-text {
     font-size: 16px;
@@ -93,9 +83,7 @@
 .deck-section-note { margin: 4px 0 12px; }
 
 .deck-cards {
-    list-style: none;
     margin: 0 0 8px;
-    padding: 0;
     columns: 2;
     column-gap: 24px;
 }
@@ -141,13 +129,7 @@
     margin: 4px 0 10px;
 }
 
-.deck-card-open summary {
-    cursor: pointer;
-    font-size: 15px;
-    color: var(--link);
-}
-
-.deck-card-open summary::marker { color: var(--muted); }
+.deck-card-open summary { font-size: 15px; }
 
 .deck-card-open[open] > summary { margin-bottom: 12px; }
 
@@ -168,13 +150,6 @@
 
 .deck-standing-what { margin-top: 8px; }
 
-.deck-standing-what summary {
-    cursor: pointer;
-    color: var(--link);
-}
-
-.deck-standing-what summary::marker { color: var(--muted); }
-
 .deck-standing-what p {
     margin: 8px 0 0;
     max-width: 62ch;
@@ -184,13 +159,6 @@
 .deck-standing-what strong { color: var(--score); }
 
 .card-legend { margin-top: 18px; }
-
-.card-legend summary {
-    cursor: pointer;
-    color: var(--link);
-}
-
-.card-legend summary::marker { color: var(--muted); }
 
 .card-legend dl {
     margin: 10px 0 0;
@@ -206,8 +174,6 @@
 .card-legend dd { margin: 2px 0 10px; }
 
 .deck-card-more {
-    display: flex;
-    align-items: center;
     gap: 12px;
     margin-top: 14px;
 }

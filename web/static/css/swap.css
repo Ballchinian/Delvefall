@@ -14,13 +14,6 @@
 
 .swap-out-card .searched-card { padding-top: 0; }
 
-.swap-label {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 13px;
-    color: var(--muted);
-}
-
 .swap-grid { margin-bottom: 14px; }
 
 .swap-nothing { margin-top: 22px; }
@@ -32,10 +25,7 @@
 }
 
 .swap-actions {
-    display: flex;
     gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
     margin: 14px 0 4px;
 }
 
@@ -43,11 +33,7 @@
 
 .swap-again-line { margin: 14px 0 0; }
 
-.swap-made {
-    list-style: none;
-    margin: 0 0 10px;
-    padding: 0;
-}
+.swap-made { margin: 0 0 10px; }
 
 .swap-made-row {
     display: flex;
@@ -125,11 +111,7 @@
 .swap-pair-label {
     display: block;
     margin-bottom: 4px;
-    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
 }
 
 .swap-pair-out .swap-pair-label { color: #a32a20; }
@@ -168,8 +150,6 @@
 }
 
 .deck-swap-axis {
-    display: flex;
-    align-items: center;
     gap: 6px;
     margin: 0 0 16px;
 }

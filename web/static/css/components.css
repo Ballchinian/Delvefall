@@ -113,6 +113,51 @@
     text-align: left;
 }
 
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.plain-list { margin: 0; padding: 0; list-style: none; }
+
+.fold > summary {
+    min-height: 24px; /* WCAG 2.5.8: targets at least 24 by 24 css px */
+    color: var(--link);
+    cursor: pointer;
+}
+
+.fold > summary::marker { color: var(--muted); }
+
+.pill {
+    padding: 4px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: none;
+}
+
+button.pill { cursor: pointer; }
+
+.pill:hover { background: var(--wash); }
+
+.pill.on {
+    border-color: var(--text);
+    background: var(--bar);
+    color: var(--paper);
+}
+
+.caps {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
 .note { color: var(--muted); font-size: 14px; }
 
 .note-large { color: var(--muted); font-size: 15px; }

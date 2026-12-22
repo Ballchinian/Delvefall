@@ -2,14 +2,14 @@
 <div id="deck-changes" hidden>
     <h2>Your swaps</h2>
     <p class="note-large deck-section-note" id="deck-changes-note"></p>
-    <ul class="swap-made" id="deck-changes-list"></ul>
+    <ul class="plain-list swap-made" id="deck-changes-list"></ul>
 
-    <details class="deck-card-open swap-pairs-box" id="deck-changes-pics">
+    <details class="fold deck-card-open swap-pairs-box" id="deck-changes-pics">
         <summary>View the swapped card images</summary>
         <div class="swap-pairs" id="deck-changes-pairs"></div>
     </details>
 
-    <div class="deck-card-more" id="deck-changes-more" hidden>
+    <div class="row deck-card-more" id="deck-changes-more" hidden>
         <button type="button" class="button deck-card-more-btn" id="deck-changes-more-btn"></button>
         <span class="note deck-card-more-left" id="deck-changes-left"></span>
     </div>
@@ -23,7 +23,7 @@
     {# a form control does not take its name from the h2 above #}
     <textarea class="field field-text swap-output swap-output-short" id="deck-added" rows="6" readonly
               aria-label="the cards this deck has gained, one per line"></textarea>
-    <div class="swap-actions">
+    <div class="row swap-actions">
         <button type="button" class="button" id="deck-copy-added">Copy the new cards</button>
     </div>
 </div>
@@ -35,7 +35,7 @@
     ready to paste back wherever it came from.</p>
     <textarea class="field field-text swap-output" id="deck-list" rows="10" readonly
               aria-label="the whole decklist, ready to copy">{{ list_text }}</textarea>
-    <div class="swap-actions">
+    <div class="row swap-actions">
         <button type="button" class="button" id="deck-copy-list">Copy the list</button>
     </div>
 </div>

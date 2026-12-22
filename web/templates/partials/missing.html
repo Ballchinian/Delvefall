@@ -1,8 +1,8 @@
 <div class="box box-wash deck-missing" id="deck-missing">
     <strong>{{ missing|length }} line{{ '' if missing|length == 1 else 's' }} didn't match a card:</strong>
-    <ul class="deck-missing-list">
+    <ul class="plain-list deck-missing-list">
         {% for m in missing %}
-        <li class="deck-missing-row">
+        <li class="row deck-missing-row">
             <span class="deck-missing-raw">{{ m }}</span>
             <button type="button" class="button button-small deck-missing-try" data-raw="{{ m }}">Find it</button>
             <span class="deck-missing-fix" hidden>

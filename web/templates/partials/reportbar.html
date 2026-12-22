@@ -2,7 +2,7 @@
 {% set mode = mode | default('search') %}
 <div id="report-bar" class="box" hidden>
     <p id="report-title"></p>
-    <div class="report-controls">
+    <div class="row">
         {% if mode == 'search' %}
         <span class="report-pick" id="report-pick">
             <input id="report-input" class="field" type="text" placeholder="type a card name..." aria-label="the card you expected" autocomplete="off">

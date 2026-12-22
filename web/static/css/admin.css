@@ -66,25 +66,14 @@
     border-radius: 4.75% / 3.5%;
 }
 
-.fb-role {
-    color: var(--muted);
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 4px;
-}
+.fb-role { margin-bottom: 4px; }
 
 .fb-meta {
     margin-top: 8px;
     overflow-wrap: anywhere;
 }
 
-.fb-actions, .fb-done-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 10px;
-}
+.fb-actions, .fb-done-row { margin-top: 10px; }
 
 .fb-accept {
     background: #2c7d4e;

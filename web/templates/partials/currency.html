@@ -1,18 +1,18 @@
 {# a cookie holds the choice, so these links only have to set it #}
 {% if cur_urls %}
-<nav class="precon-eras precon-cur" aria-label="currency">
+<nav class="row pills precon-cur" aria-label="currency">
     <span class="note-large precon-depth-label">Prices in:</span>
     {% for code, label in cur_labels %}
         {% if code == cur %}
-            <span class="precon-era on" aria-current="true">{{ label }}</span>
+            <span class="pill on" aria-current="true">{{ label }}</span>
         {% else %}
-            <a class="precon-era" rel="nofollow" href="{{ cur_urls[code] }}">{{ label }}</a>
+            <a class="pill" rel="nofollow" href="{{ cur_urls[code] }}">{{ label }}</a>
         {% endif %}
     {% endfor %}
 </nav>
 {% elif cur_post %}
 {# a pasted deck has no url. the currency is in the action, because read_currency reads the query string #}
-<form class="precon-eras precon-cur" method="post" action="/deck/read" aria-label="currency">
+<form class="row pills precon-cur" method="post" action="/deck/read" aria-label="currency">
     <input type="hidden" name="list" value="{{ pasted }}">
     <input type="hidden" name="name" value="{{ deck_name }}">
     <input type="hidden" name="commander" value="{{ commander }}">
@@ -23,9 +23,9 @@
     <span class="note-large precon-depth-label">Prices in:</span>
     {% for code, label in cur_labels %}
         {% if code == cur %}
-            <span class="precon-era on" aria-current="true">{{ label }}</span>
+            <span class="pill on" aria-current="true">{{ label }}</span>
         {% else %}
-            <button class="precon-era" type="submit"
+            <button class="pill" type="submit"
                     formaction="/deck/read?cur={{ code }}">{{ label }}</button>
         {% endif %}
     {% endfor %}

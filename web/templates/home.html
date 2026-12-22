@@ -57,7 +57,7 @@
 
     <section class="home-start" aria-labelledby="start-title">
         <h2 id="start-title">Or start from one of these</h2>
-        <ul class="home-bars">
+        <ul class="plain-list home-bars">
             {% for letter, name in [("W", "Swords to Plowshares"), ("U", "Counterspell"),
                                     ("B", "Dark Ritual"), ("R", "Lightning Bolt"),
                                     ("G", "Llanowar Elves")] %}
@@ -80,7 +80,7 @@
         </div>
     </div>
     {% if unique %}
-    <ul class="home-unique-cards">
+    <ul class="plain-list home-unique-cards">
         {% for c in unique %}
         <li>
             {# the name below is the same link #}

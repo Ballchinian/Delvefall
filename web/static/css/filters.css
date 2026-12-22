@@ -183,12 +183,7 @@ body.wide .filter-bar {
     gap: 8px;
 }
 
-.adv-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 14px;
-}
+.adv-row { gap: 6px 14px; }
 
 .adv-group {
     align-self: stretch;
@@ -196,9 +191,6 @@ body.wide .filter-bar {
     padding-top: 9px;
     border-top: 1px solid var(--line);
     font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--muted);
 }
 
 .adv-panel .adv-group:first-child {
@@ -217,9 +209,6 @@ body.wide .filter-bar {
 
 .adv-slot {
     align-self: stretch;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: 6px 10px;
 }
 
@@ -251,9 +240,6 @@ body.wide .filter-bar {
 
 .adv-add {
     margin: 2px 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: 6px;
 }
 
@@ -286,12 +272,7 @@ body.wide .filter-bar {
 
 .adv-panel select { padding-right: 26px; }
 
-.filter-types {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 5px;
-}
+.filter-types { gap: 5px; }
 
 .type-toggle {
     position: relative;

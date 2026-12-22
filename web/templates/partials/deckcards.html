@@ -1,5 +1,5 @@
 {# distinct cards, so a mana base arrives as one Forest #}
-<details class="deck-card-open deck-card-fold">
+<details class="fold deck-card-open deck-card-fold">
     <summary>{{ cards_summary or 'View every card image' }}
         <span class="deck-card-total">{{ cards|length }} cards</span></summary>
     <div class="card-grid deck-card-grid" data-step="{{ section }}" role="list">
@@ -23,7 +23,7 @@
         </div>
         {% endfor %}
     </div>
-    <div class="deck-card-more"{% if cards|length <= section %} hidden{% endif %}>
+    <div class="row deck-card-more"{% if cards|length <= section %} hidden{% endif %}>
         <button type="button" class="button deck-card-more-btn">Load {{ section }} more</button>
         <span class="note deck-card-more-left">{{ cards|length - section }} more</span>
     </div>

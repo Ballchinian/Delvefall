@@ -28,12 +28,7 @@
 
 .custom-fields textarea { margin-bottom: 12px; }
 
-.custom-go {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
+.custom-go { gap: 12px; }
 
 .custom-go button:disabled,
 .custom-go button:disabled:hover {
