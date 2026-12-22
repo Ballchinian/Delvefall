@@ -99,6 +99,8 @@ Numbers were measured between July and December 2026, on about 31,000 cards and 
 
 **Only a 404 or 410 removes a decklist link.** Wizards' site answers 403 to most automated checks, so treating every failure as dead would have hidden 83 working links.
 
+**A download that shrinks too much is refused.** Tags and decks replace everything stored, so an empty or half-finished file would clear them from the site. A drop of more than a tenth fails the step, keeps the old data and is tried again the next night. The steps after it wait for that night too.
+
 **One update at a time.** A lock in the database keeps the daily update and any maintenance script apart. Times of day cannot do that, since a run can start late or by hand.
 
 ## The database

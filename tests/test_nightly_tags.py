@@ -161,3 +161,48 @@ class TestFiles:
         with pytest.raises((Exception, SystemExit)):
             night.run("tags")
         assert tags_of(night, sol_ring) == {"ramp": False}
+
+
+class TestShortFiles:
+    @pytest.fixture
+    def ten(self, night):
+        cards = [night.card("Card %d" % i) for i in range(10)]
+        night.card("Untagged")
+        serve(night, 1, tag("ramp", on=cards))
+        night.run("tags")
+        assert self.tagged(night) == 10
+        return cards
+
+    def tagged(self, night):
+        return night.rows("SELECT count(*) FROM card_tags")[0][0]
+
+    @pytest.mark.parametrize("left", [0, 8])
+    def test_it_fails_the_step_keeps_the_tags_and_is_tried_again(self, night, ten, left):
+        serve(night, 2, *[tag("wipe", on=ten[:left])][:left])
+        with pytest.raises(SystemExit) as stopped:
+            night.run("tags")
+        assert stopped.value.code == 1
+        assert night.rows("SELECT DISTINCT tag FROM card_tags") == [("ramp",)]
+        assert self.tagged(night) == 10
+        assert uniqueness(night, ten[0]) == close(0)
+        serve(night, 2, tag("wipe", on=ten))
+        night.run("tags")
+        assert night.rows("SELECT DISTINCT tag FROM card_tags") == [("wipe",)]
+
+    def test_a_tenth_fewer_is_an_ordinary_night(self, night, ten):
+        serve(night, 2, tag("ramp", on=ten[:9]))
+        night.run("tags")
+        assert self.tagged(night) == 9
+
+    def test_a_real_drop_can_be_accepted_by_hand(self, night, ten, monkeypatch):
+        serve(night, 2, tag("ramp", on=ten[:5]))
+        monkeypatch.setattr("sys.argv", ["tags", "--accept-smaller"])
+        night.run("tags")
+        assert self.tagged(night) == 5
+
+    def test_an_empty_file_is_never_accepted(self, night, ten, monkeypatch):
+        serve(night, 2)
+        monkeypatch.setattr("sys.argv", ["tags", "--accept-smaller"])
+        with pytest.raises(SystemExit):
+            night.run("tags")
+        assert self.tagged(night) == 10

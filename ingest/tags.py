@@ -8,6 +8,7 @@ from collections import Counter
 
 from common.cards import read_bulk
 from ingest.downloads import BULK_URL, get_with_retries, download_bulk
+from ingest.refusal import refuse_if_shrunken
 from ingest.start import open_database
 
 TAGS_FILE = "oracle-tags.jsonl.gz"
@@ -231,6 +232,7 @@ def main():
     links = typed_links(tags, our_cards)
     parents = parents_by_slug(tags)
     rolled = with_parent_tags(links, parents)
+    refuse_if_shrunken(conn, "card_tags", len(rolled))
 
     #counted after the rollup, or a parent tag nobody types gets the highest weight
     count_of = Counter(slug for _, slug in rolled)
