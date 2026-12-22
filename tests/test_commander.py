@@ -1,10 +1,3 @@
-#who leads a deck when the answer is two cards. every text below is a real
-#card's, including the ones that print the keyword with no reminder text, which
-#is what a rule reading the reminder alone gets wrong.
-#
-#the pairing is used to NAME a pasted deck, so a wrong pair is a deck called
-#after a card in its 99. it returns nothing rather than guess.
-
 from logic.commanders import commander_pair, header_pair, leader_picker, partner_kind
 from logic.decklist import parse_commanders
 
@@ -20,18 +13,15 @@ BG = "Choose a Background (You can have a Background as a second commander.)"
 
 
 class TestPartnerKind:
-
     def test_plain_partner(self):
         assert partner_kind(card("Tymna", PARTNER)) == "partner"
 
     def test_a_bare_keyword_with_no_reminder_counts(self):
-        #Jeska, Thrice Reborn and Tevesh Szat print exactly this, and matching
-        #the reminder text alone missed them
+        #Jeska, Thrice Reborn and Tevesh Szat print only this
         assert partner_kind(card("Jeska", "Partner")) == "partner"
         assert partner_kind(card("Volo", "Choose a Background")) == "choose a background"
 
     def test_friends_forever_is_not_partner(self):
-        #it pairs only with itself, and its line contains the word Partner
         assert partner_kind(card("Cecily", FF)) == "friends forever"
 
     def test_partner_with_carries_the_name(self):
@@ -49,15 +39,11 @@ class TestPartnerKind:
         assert partner_kind(card("Someone", "Your partner gains 2 life.")) == ""
 
     def test_the_reminder_alone_catches_a_shape_nobody_has_printed(self):
-        #the half that auto-matches the next mechanic of this family
         assert partner_kind(card("Future", "Crewmate (You can have two commanders "
                                            "if both have crewmate.)")) == "second commander"
 
 
 class TestParseCommanders:
-    #the export's own Commander board. parse_decklist stays blind to boards, so
-    #this is the only thing that reads one
-
     def test_moxfield(self):
         assert parse_commanders(
             "Commander\n1 Tymna the Weaver\n1 Thrasios, Triton Hero\n\n"
@@ -86,8 +72,6 @@ class TestParseCommanders:
 
 
 class TestHeaderPair:
-    #the header names them, we resolve them: our spelling, our order
-
     def rows(self, *names):
         return [{"name": n, "oracle_text": "", "type_line": "Legendary Creature"} for n in names]
 
@@ -96,7 +80,7 @@ class TestHeaderPair:
         assert got == ["Tymna the Weaver"]
 
     def test_a_stranded_collector_number_still_matches(self):
-        #archidekt leaves it behind once the set code is stripped
+        #archidekt leaves the collector number behind
         got = header_pair(["Okaun, Eye of Chaos 1"], self.rows("Okaun, Eye of Chaos"))
         assert got == ["Okaun, Eye of Chaos"]
 
@@ -108,7 +92,6 @@ class TestHeaderPair:
 
 
 class TestCommanderPair:
-
     def test_one_legend_is_the_commander(self):
         assert commander_pair([card("Krenko")]) == ["Krenko"]
 
@@ -138,9 +121,7 @@ class TestCommanderPair:
         assert got == ["Guild Artisan", "Wilson"]
 
     def test_a_third_candidate_stops_any_pair(self):
-        #the failure the precons found: 15 of the 166 hold a partner pair down in
-        #the 99, so a deck with a third card that could lead it is ambiguous and
-        #gets no name rather than the wrong one
+        #15 of 166 precons hold a pair like this in the 99
         assert commander_pair([
             card("Wilson", BG),
             card("Guild Artisan", "", "Legendary Enchantment — Background"),
@@ -154,8 +135,6 @@ class TestCommanderPair:
         assert got == ["Rose Noble", "The Tenth Doctor"]
 
     def test_a_partner_plus_a_random_legend_is_no_pair(self):
-        #the false positive worth refusing: a Tymna deck holding one other legend
-        #in the 99 must not be named after both
         assert commander_pair([card("Tymna", PARTNER), card("Thalia")]) == []
 
     def test_three_partners_is_no_pair(self):
@@ -170,7 +149,6 @@ class TestCommanderPair:
 
 
 class TestTheLeaderPicker:
-
     def test_each_card_offers_the_ones_it_can_sit_beside(self):
         rows = [card("Tymna", PARTNER), card("Thrasios", PARTNER), card("Wyleth", FF),
                 card("Volo", BG), card("Candlekeep Sage", types="Legendary Enchantment — Background")]
@@ -181,8 +159,6 @@ class TestTheLeaderPicker:
         assert mates["Candlekeep Sage"] == ["Volo"]
 
     def test_the_keyword_is_read_once_a_card(self, monkeypatch):
-        #a pasted list of 250 legends is 62,000 pairs, and each asked this up to
-        #four times
         read = []
         real = partner_kind
 

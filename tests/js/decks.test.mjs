@@ -1,10 +1,3 @@
-//the saved deck shelf, which is the only thing on this site that holds work
-//somebody would be upset to lose. it lives entirely in one browser and there is
-//no server copy, so every rule here is the whole rule.
-//
-//localStorage is the memory stub from register.mjs, swapped for a fresh one per
-//test so no test can be affected by what another one left behind.
-
 import test, { beforeEach } from "node:test";
 import assert from "node:assert";
 
@@ -19,7 +12,6 @@ const fill = (n) => {
     for (let i = 0; i < n; i++) create({text: "1 Island", label: "deck " + i});
 };
 
-
 test("a saved deck comes back", () => {
     const id = create({text: "1 Sol Ring", label: "ramp"});
     assert.ok(id);
@@ -29,8 +21,7 @@ test("a saved deck comes back", () => {
 });
 
 test("every deck gets its own id, even saved in the same millisecond", () => {
-    //the clock is frozen, so the time half of an id cannot tell them apart and
-    //only the random half can. two tabs each pasting a deck is the real case
+    //the clock is frozen, so only the random half can differ
     const now = Date.now;
     Date.now = () => 1750000000000;
     try {
@@ -44,12 +35,10 @@ test("every deck gets its own id, even saved in the same millisecond", () => {
 });
 
 test("two imports of the same list are two decks", () => {
-    //deliberate: the person is about to take them in two directions
     create({text: "1 Island"});
     create({text: "1 Island"});
     assert.equal(read().length, 2);
 });
-
 
 test("a full shelf REFUSES rather than dropping the oldest", () => {
     fill(KEEP);
@@ -62,9 +51,6 @@ test("a full shelf REFUSES rather than dropping the oldest", () => {
 });
 
 test("a write never silently drops a deck", () => {
-    //the rule lived in two places and they disagreed: create refused, write
-    //trimmed. nothing reaches write with more than KEEP today, and if anything
-    //ever does, the entries it would cut are the ones the shelf exists to keep
     const over = [];
     for (let i = 0; i < KEEP + 4; i++) over.push({id: "d" + i, text: "1 Island"});
     write(over);
@@ -80,7 +66,6 @@ test("room is reported off the real count", () => {
     assert.ok(full());
 });
 
-
 test("a patch changes only the fields it names", () => {
     const id = create({text: "1 Sol Ring", label: "ramp", commander: "Jhoira"});
     patch(id, {label: "budget ramp"});
@@ -91,12 +76,9 @@ test("a patch changes only the fields it names", () => {
 });
 
 test("a patch reads the shelf again rather than trusting a stale copy", () => {
-    //a swap session holds its deck for twenty minutes. a rename in another tab
-    //in the meantime must survive the session's next write
     const id = create({text: "1 Sol Ring", label: "before"});
     const stale = read();
     patch(id, {label: "renamed in another tab"});
-    //the session writes something it decided long ago, from its own old copy
     stale.find((d) => d.id === id).swaps = [{out: {name: "Fog"}, "in": {name: "Opt"}}];
     patch(id, {swaps: stale.find((d) => d.id === id).swaps});
     const d = find(id);
@@ -126,7 +108,6 @@ test("clear empties the shelf", () => {
     assert.equal(read().length, 0);
 });
 
-
 test("a shelf written before ids existed gets them once and keeps them", () => {
     globalThis.localStorage.setItem(KEY, JSON.stringify([{text: "1 Island", label: "old"}]));
     const first = read();
@@ -144,7 +125,7 @@ test("junk in storage reads as an empty shelf rather than throwing", () => {
 });
 
 test("storage being switched off costs the shelf and nothing else", () => {
-    //private browsing, a full quota. every path has to survive it
+    //private browsing
     globalThis.localStorage = {
         getItem() { throw new Error("denied"); },
         setItem() { throw new Error("denied"); },

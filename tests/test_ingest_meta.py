@@ -1,10 +1,4 @@
-#what ingest/update.py writes into meta at the two ends of a run. the site
-#rereads the calibration maps every five minutes, so a map published before its
-#vectors is live against the wrong ones for the whole reseed. and a model is its
-#weights, not its name: a retrain released under the same repo keeps the name.
-#
-#these functions commit, so each test gets a schema of its own holding only a
-#meta table, dropped afterwards whatever happened
+#these commit, so each test gets its own schema
 
 import json
 
@@ -49,10 +43,7 @@ def embedded_by(conn, model, sha256=None, **more):
 
 @needs_db
 class TestAModelSwapPublishesItsMapsWithItsVectors:
-
     def test_the_old_maps_stay_live_until_the_run_is_recorded(self, conn):
-        #the recall check can still refuse the swap after the reseed, and then the
-        #old vectors stay live, so the new maps must not be out yet
         from ingest import update
         embedded_by(conn, "test/old-model", "f" * 64)
         assert update.swapping_models(conn, RELEASE)
@@ -68,8 +59,6 @@ class TestAModelSwapPublishesItsMapsWithItsVectors:
         assert json.loads(got["concept_calibration"]) == [list(p) for p in update.CONCEPT_CALIBRATION]
 
     def test_the_same_model_refits_its_maps_at_the_start(self, conn):
-        #a nothing-changed run returns at the gate, before record_run, and a map
-        #refitted for the model already in the table still has to reach the site
         from ingest import update
         embedded_by(conn, update.EMBED_MODEL, RELEASE)
         assert not update.swapping_models(conn, RELEASE)
@@ -83,19 +72,14 @@ class TestAModelSwapPublishesItsMapsWithItsVectors:
 
 @needs_db
 class TestAModelIsItsWeights:
-
     def test_a_retrain_under_the_same_name_is_a_swap(self, conn):
-        #the name was all that was compared, so a new release of the same repo
-        #embedded each day's new cards with it, beside every old vector
         from ingest import update
         embedded_by(conn, update.EMBED_MODEL, RELEASE)
         assert update.swapping_models(conn, RETRAIN)
         assert json.loads(meta(conn)["mech_calibration"]) == OLD_MAP
 
     def test_a_database_with_no_weights_recorded_takes_the_release(self, conn):
-        #production before the sha was recorded: the name and nothing else. the
-        #alternative is an 86 minute reseed onto the weights it already has, and
-        #the probe loaded under that name keeps its chips
+        #a database from before the sha was recorded
         from ingest import update
         embedded_by(conn, update.EMBED_MODEL, tag_probe_model=update.EMBED_MODEL)
         assert not update.swapping_models(conn, RELEASE)
@@ -118,9 +102,7 @@ class TestAModelIsItsWeights:
 
 @needs_db
 class TestTheWeightsARunEmbedsWithAreTheRelease:
-    #needs_db for the driver, not the rows: ingest/update.py imports psycopg,
-    #which the pure suite must not
-
+    #for the driver and not the rows, because update.py imports psycopg
     @pytest.fixture
     def release(self, tmp_path, monkeypatch):
         from ingest import update
@@ -144,13 +126,11 @@ class TestTheWeightsARunEmbedsWithAreTheRelease:
         assert release(stamp=RELEASE)["sha256"] == RELEASE
 
     def test_a_folder_holding_other_weights_is_refused(self, release):
-        #the run would record the release's sha over vectors from the folder
         with pytest.raises(SystemExit, match=RETRAIN[:12]):
             release(stamp=RETRAIN)
 
     def test_a_folder_with_no_stamp_is_refused(self, release):
-        #fetch_model.py writes the stamp last, so a folder without one is a
-        #half extracted release or somebody else's weights
+        #the stamp is written last, so none means half a model
         with pytest.raises(SystemExit, match="no .sha256"):
             release()
 

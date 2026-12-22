@@ -1,20 +1,4 @@
-#ranks models on "shown one line, does it put the right tags first".
-#
-#point MODELS at two trained models and it says which one is better at filing a
-#line under the right tag: the tag half of what bakeoff_lines.py does for the
-#line half. the five stock models below are the record of the run that picked the
-#base.
-#
-#the v1 model cannot answer it. v1 was never taught what a tag slug says, so
-#scoring it here measures a thing it was not trained for and reads as a loss
-#that means nothing. exam_tags.py has the fair version of that comparison, the
-#centroid scorer, which needs no model to know the vocabulary.
-#
-#no database, everything comes out of traindata. same held out cards and tag
-#pool as exam_tags.py, so the numbers sit beside it.
-#
-#prompts are not cosmetic, embeddinggemma and bge scoring much lower bare, so
-#each model gets the one it ships with and the prompt prints with the score
+#only fair between models taught the tag names. exam_tags.py compares any two
 
 import os
 import json
@@ -25,9 +9,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "traindata")
 
-#the five from the original bake-off, kept as the record of that run. to use
-#this for its remaining purpose, replace them with two paths under
-#training/models/ and read the table as new against old
+#the five that picked the base. put two paths under training/models/ here to compare new with old
 MODELS = [
     "sentence-transformers/all-MiniLM-L6-v2",
     "BAAI/bge-small-en-v1.5",
@@ -36,17 +18,10 @@ MODELS = [
     "Qwen/Qwen3-Embedding-0.6B",
 ]
 
-#recall @1, @5 and @10: of the tags a held out card really carries, the share
-#the model puts in its top 1, top 5 and top 10 guesses. @10 is the headline,
-#because a card carries a handful of tags and the picker shows more than one
 KS = (1, 5, 10)
 
 
 def load_pool():
-    #make_training.py already applied the AUC and the review before writing
-    #train_tag_pairs.jsonl, so reading it back needs neither tag_learnability.json nor
-    #make_tagreview.py. that keeps this runnable from three data files and two
-    #scripts, which matters when the whole lot has to reach a colab box
     text = {}
     for line in open(os.path.join(DATA_DIR, "train_tag_pairs.jsonl"), encoding="utf-8"):
         p = json.loads(line)["positive"]
@@ -62,10 +37,7 @@ def load_pool():
     return tags, [text[t] for t in tags], rows, golds
 
 
-#some models ship a prompt NAME whose value is the empty string, which is not the
-#same as shipping a prompt. bge-small does exactly that, so trusting the key
-#scores it with no retrieval prefix while reporting that it used its own. these
-#are the documented prefixes, used when the shipped value is blank
+#some models ship a blank prompt, and bge-small scores lower without its documented one
 FALLBACK = {
     "BAAI/bge-small-en-v1.5": ("Represent this sentence for searching relevant passages: ", ""),
     "Qwen/Qwen3-Embedding-0.6B":
@@ -74,8 +46,7 @@ FALLBACK = {
 
 
 def prompts_for(model, name):
-    #the prompt STRINGS, not the names: an empty string is a missing prompt
-    #wearing a name
+    #an empty string is a missing prompt
     have = getattr(model, "prompts", None) or {}
     q = d = ""
     for key in ("query", "search_query", "Retrieval-query"):

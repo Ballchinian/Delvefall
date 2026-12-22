@@ -1,23 +1,4 @@
-#the one reader for every hand-marked exam file in exams/.
-#
-#they all have the same shape, so they all parse the same way and none of them
-#can drift from the code that scores it:
-#
-#    # Title
-#
-#    What it scores. Read at runtime by `some_exam.py`.
-#
-#    ## Section
-#
-#    What passing means, one line.
-#
-#    1.
-#        **Anchor:** Murder - `Destroy target creature.`
-#        **NOT:** Day of Judgment - `Destroy all creatures.`
-#        *one short reason*
-#
-#prose that is not a numbered entry is for people and is skipped, so the files
-#stay readable without the parser caring. sections are returned in file order.
+#an entry: 1. **Anchor:** Murder - `Destroy target creature.` **NOT:** Day of Judgment - `Destroy all creatures.`
 
 import os
 import re
@@ -31,12 +12,10 @@ HEAD = re.compile(r"^##\s+(.+?)\s*$")
 
 
 def path(name):
-    #exams/<name>.md, the file named for the script that owns it
     return os.path.join(EXAMS, name + ".md")
 
 
 def read(name):
-    #{section title: [{"fields": {label: text}, "note": str}]}
     sections, cur, entry = {}, None, None
     with open(path(name), encoding="utf-8") as f:
         for line in f:
@@ -64,14 +43,11 @@ def read(name):
 
 
 def card_lines(value):
-    #"Merfolk Looter - `{T}: Draw a card.` + `Flying`" -> (name, [line, line]).
-    #a candidate card carries every line the engine would see for it, so the
-    #backticks are counted rather than assumed to be one
+    #a card can quote several lines
     name, _, rest = value.partition(" - ")
     lines = re.findall(r"`([^`]*)`", rest)
     return name.strip(), lines
 
 
 def card_only(value):
-    #for the exams that name cards and never quote a line
     return value.split(" - ")[0].strip()

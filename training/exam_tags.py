@@ -1,37 +1,4 @@
-#the exam for the line -> tag objective, and the bar a retrain has to clear.
-#with DATABASE_URL set:
-#    python -m training.exam_tags
-#
-#THE QUESTION: hide some cards from training, then show the model one line of
-#their rules text and the list of every learnable tag in the game. does it rank
-#that line's real tags near the top? recall @10 is the headline.
-#
-#SCORING A TAG NEEDS A VECTOR FOR THE TAG, and there are two ways to make one.
-#they are not interchangeable and mixing them up makes a model look better or
-#worse than it is:
-#
-#  centroid  average the vectors of the cards already carrying the tag. the tag's
-#            meaning comes from its cards, so the model never has to have read
-#            the word "cantrip". works on any model, including one that has never
-#            seen a slug, and runs off the stored vectors with no gpu
-#
-#  text      embed the words "cantrip: cards that let you draw a card as they
-#            resolve" and compare the line to that. only fair on a model taught
-#            to read slugs, which is exactly what v2 was taught. needs the model
-#            loaded, so it wants the gpu box
-#
-#so: CENTROID IS THE ONE THAT COMPARES ACROSS MODELS, and the 47% -> 78% in the
-#README is centroid on both sides. a v2 model should also be run on text, but a
-#good text score cannot rescue a centroid score that went down.
-#
-#WHY NOT JUST SCORE ingest/attribute.py? because it cannot fail. attribute.py
-#hands a card's own tags to that card's own lines, and a held out single-line
-#card has exactly one line, so every tag lands right by construction: 100.0%
-#precision on 4392 hits. the number only drops (to 76.4%) when unlearnable tags
-#are counted, and those are gaps in the answer key rather than mistakes. a
-#harness that scores 100% on a working model and 100% on a broken one measures
-#nothing. exam_attribution.py is the real test of attribute.py, on hand labelled
-#multi-line cards where the split is a genuine question.
+#centroid compares any two models. text is only fair for one taught the tag names
 
 import os
 import sys
@@ -44,22 +11,15 @@ from pgvector.psycopg import register_vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "traindata")
-#both invocation styles work: -m puts the repo root on the path, the direct path
-#puts only training/ there, and the imports here need both
+#works with -m or by path, and each puts a different folder on the path
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 
-#below this the mean is one or two cards' noise, and the tag would be unrankable
-#for reasons that have nothing to do with the model
+#fewer cards than this make a noisy average
 MIN_CENTROID_CARDS = 5
 
-#1 is "is the top answer right at all", 10 is roughly the size of a tag list a
-#human would skim
 KS = (1, 3, 5, 10)
 
-#of the tags a line really is about, what share land in its top ten. that is what
-#the line picker puts in front of a person, which is why this metric and not one
-#of the other three printed. the baseline sits a long way off at 47.0%
 SHIP_METRIC = "recall @10"
 SHIP_BAR = 0.95
 
@@ -78,10 +38,7 @@ def load_testset():
 
 
 def load_learnability():
-    #the candidate pool has to be the set the model was TRAINED on, not the set
-    #the AUC happens to like, or the exam asks for tags nobody taught and marks
-    #down tags it did. trainable_tags is the one place that decides, shared with
-    #make_training.py so the two cannot drift
+    #the tags the model was trained on, from the one place that decides
     from make_tagreview import trainable_tags
     path = os.path.join(DATA_DIR, "tag_learnability.json")
     if not os.path.exists(path):
@@ -97,13 +54,7 @@ def load_learnability():
 
 
 def load_single_line_cards(conn):
-    #the test set is drawn from exactly this population, so the training half of
-    #it is what the centroids are built from.
-    #
-    #the column comes from EMBED_COLUMN, the same switch the site reads: after
-    #backfill_embeddings.py fills embedding_v2,
-    #    EMBED_COLUMN=embedding_v2 python -m training.exam_tags
-    #scores the new model's stored vectors on the same exam as the old one's
+    #EMBED_COLUMN=embedding_v2 scores a trial model on the same exam
     from ingest.attribute import embed_column
     col = embed_column()
     if col != "embedding":
@@ -133,9 +84,7 @@ def normalize(m):
 
 
 def build_centroids(cards, typed, pool, test_texts):
-    #excluded by LINE TEXT, not oracle_id: a functional reprint prints the same
-    #sentence under a different id, and letting one into a centroid leaks the
-    #exam line into the thing being ranked against it
+    #by text, because a reprint has the same line under another id
     members = {}
     for oid, (text, vec) in cards.items():
         if text in test_texts:
@@ -154,7 +103,6 @@ def build_centroids(cards, typed, pool, test_texts):
 
 
 def build_tag_texts(conn, tags, model_name, prompt):
-    #only reachable where the model can actually be loaded
     try:
         from sentence_transformers import SentenceTransformer
     except ImportError:
@@ -169,8 +117,6 @@ def build_tag_texts(conn, tags, model_name, prompt):
 
 
 def evaluate(sims, golds, tags, label):
-    #sims is one row per held out card, one column per candidate tag, already
-    #cosine. golds is the matching gold sets, already cut to the candidate pool
     ix = {t: i for i, t in enumerate(tags)}
     order = np.argsort(-sims, axis=1)
 
@@ -195,8 +141,6 @@ def evaluate(sims, golds, tags, label):
         rprec_sum += len(set(ranked[:n]) & gold) / n
         ap_sum += sum((j + 1) / (r + 1) for j, r in enumerate(gold_ranks)) / n
 
-    #the best a single global cutoff could do, the number that would matter if
-    #attribution ever scored tags directly instead of voting
     flat = sims.reshape(-1)
     truth = np.zeros(sims.shape, dtype=bool)
     for row, gold in enumerate(golds):
@@ -257,8 +201,7 @@ def main():
     print(str(len(tags)) + " of those have at least " + str(MIN_CENTROID_CARDS)
           + " training cards, so they are rankable")
 
-    #a card goes missing when the daily ingest changed its text since the test
-    #set was written: a stale test set rather than a model failure
+    #its text changed after the test set was written
     rows, golds, missing = [], [], 0
     for h in held:
         entry = cards.get(h["oracle_id"])
@@ -283,13 +226,11 @@ def main():
         sims = lines @ centroids.T
         results["centroid"] = evaluate(sims, golds, tags, "centroid: line vs its tag's training cards")
 
-        #a model that knows nothing still scores above zero by guessing the
-        #commonest tags, so the floor prints next to the real number
+        #what guessing the commonest tags scores
         freq = np.array([counts[t] for t in tags], dtype=np.float32)
         base = np.tile(freq / freq.max(), (len(golds), 1))
         evaluate(base, golds, tags, "baseline: guess the commonest tags, no model at all")
 
-        #the raw material for the next round
         order = np.argsort(-sims, axis=1)
         miss, seen = {}, {}
         for row, gold in enumerate(golds):

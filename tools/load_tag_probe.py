@@ -1,25 +1,4 @@
-#fills tag_probe, which is what /custom reads to guess what typed text is about.
-#
-#run it after training/make_tagprobe.py has retrained, or after a verdict changes
-#in training/exams/make_tagreview.md. nothing runs it on a schedule: the
-#probe is trained on line_tags, and line_tags moves slowly. it refuses a probe
-#trained against other weights than the ones that made the vectors.
-#
-#    python tools/load_tag_probe.py
-#    python tools/load_tag_probe.py --probe some/other/tagprobe.npz --dry-run
-#with DATABASE_URL set.
-#
-#two things go in, from two places: the weights from tagprobe.npz, which is
-#gitignored and lives only on the machine that trained it, and the never-a-chip
-#verdicts from make_tagreview.md, which is in the repo. the types column is left
-#at its default: /custom has no type filter.
-#
-#one transaction, and DELETE rather than TRUNCATE: truncating takes ACCESS
-#EXCLUSIVE and every /custom reading the table would queue behind it, where a
-#delete of 1,933 rows blocks nobody
-#
-#SAFE TO RERUN: it replaces every row or writes none, and reads nothing it
-#wrote last time
+#DELETE and not TRUNCATE, which would make /custom wait
 
 import os
 import sys
@@ -38,26 +17,18 @@ from common.connection import KEEPALIVE
 
 PROBE = os.path.join(ROOT, "training", "tagdata", "tagprobe.npz")
 
-#never chips whatever the score, on top of the review's verdicts. it needs the
-#type line, which typed rules text does not carry, and it is deliberately not in
-#make_tagreview.md: dropping it there would drop it from training too, where the
-#model learns it at auc 0.91
+#needs the type line, which typed text lacks
 UNSEEN = ("single-target-instant-sorcery",)
 
 
 def read_probe(path):
-    #model and sha256 are the weights whose vectors it was trained on, which
-    #training/make_tagprobe.py copies out of the frozen meta. an npz without
-    #them is refused
     z = np.load(path, allow_pickle=True)
     trained = (str(z["model"]), str(z["sha256"])) if "sha256" in z.files else (None, None)
     return list(z["tags"]), z["weight"].astype(np.float32), z["bias"].astype(np.float32), trained
 
 
 def mismatch(trained, weights):
-    #why a probe trained against the weights `trained` cannot score vectors made
-    #by `weights`, or "". both are release sha256s. the fix for a stale probe is
-    #a new one, since reloading the same npz stamps the same old weights
+    #loading the same file again stamps the same old weights, so only a new probe helps
     retrain = ("refreeze (training/freeze_tagdata.py), retrain (training/make_tagprobe.py), "
                "then load")
     if not trained:
@@ -77,8 +48,7 @@ def read_banned():
 
 
 def carried(conn):
-    #every tag a card carries, inherited rows included. each gets a row whether
-    #or not it has a probe, since tag_chips reads a chip's description through it
+    #tags with no probe too, because tag_chips reads descriptions through this table
     return {r[0] for r in conn.execute("SELECT DISTINCT tag FROM card_tags")}
 
 
@@ -110,11 +80,7 @@ def main():
     on_cards = carried(conn)
     print("tags on cards: %d" % len(on_cards))
 
-    #the weights are fitted to ONE model's vector space, so they have to be stamped
-    #with the model whose vectors they were trained against. a swap refills
-    #lines.embedding and leaves tag_probe alone, and then every chip is noise that
-    #still scores in [0,1]: views/custom.py's probe_stale is what refuses it, and
-    #these rows are the only thing it has to go on
+    #what views/custom.py checks before it shows a chip
     said = dict(conn.execute("SELECT key, value FROM meta WHERE key IN ('embed_model', 'embed_sha256')"))
     weights = said.get("embed_sha256")
     print("vectors: %s at %s" % (said.get("embed_model") or "no embed_model",
@@ -124,8 +90,6 @@ def main():
     if why:
         print(why)
 
-    #every tag either half of the rule can name, so a tag with no probe still
-    #arrives with its ban verdict
     every = sorted(set(tags) | on_cards | banned)
     probe_of = {t: i for i, t in enumerate(tags)}
     rows = []
@@ -144,38 +108,25 @@ def main():
         conn.close()
         return
 
-    #the table arrives with common/schema.sql, which the ingest runs and web
-    #creates its own copy of at boot. before either has happened against this
-    #database the write below is an UndefinedTable nobody can read, so it says
-    #so instead. checked here and not before the dry run, which is worth having
-    #while the deploy is still waiting
+    #schema.sql or web/ creates the table, and neither may have run yet
     if conn.execute("SELECT to_regclass('tag_probe')").fetchone()[0] is None:
         print("tag_probe is not in this database yet: deploy web, or let the daily "
               "ingest run, and try again")
         conn.close()
         sys.exit(1)
 
-    #a stamp naming weights the probe was not trained against would pass
-    #probe_stale and show noise as chips
+    #or noise would be shown as chips
     if why:
         print("refused, nothing written")
         conn.close()
         sys.exit(1)
 
-    #plain inserts rather than a COPY: 1,933 rows is nothing, and a COPY of a
-    #vector column has to go through binary mode and set_types to say what it
-    #is carrying.
-    #
-    #the commit is the whole of it: everything above ran in the transaction the
-    #first SELECT opened, so the delete and the inserts land together, and
-    #without this line closing the connection throws them away. a conn.transaction()
-    #block here would be a SAVEPOINT inside that same transaction and commit nothing
+    #the first SELECT opened a transaction, so conn.transaction() here would commit nothing
     conn.execute("DELETE FROM tag_probe")
     with conn.cursor() as cur:
         cur.executemany("INSERT INTO tag_probe (tag, w, b, banned) "
                         "VALUES (%s, %s, %s, %s)", rows)
-    #in the SAME transaction as the rows, so the stamp can never name a model the
-    #weights beside it were not trained against
+    #with the rows, so the stamp always names the right weights
     for key, value in (("tag_probe_model", trained_on), ("tag_probe_sha256", trained)):
         conn.execute("INSERT INTO meta (key, value) VALUES (%s, %s) "
                      "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", (key, value))

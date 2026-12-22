@@ -1,32 +1,14 @@
-#what /custom's chips say about cards that already exist.
-#
-#a card's STORED line vectors are exactly what the model answers for that card's
-#text, so this runs the site's own rule over real cards without calling the
-#model service, which has no public address to call from out here anyway. the
-#card itself is excluded from its own neighbours, the way the exam scores a
-#card: otherwise its own lines are the nearest ten and the vote is its own tags
-#read back.
-#
-#    python tools/show_chips.py --cards 20
-#    python tools/show_chips.py --cards 5 --name "Shivan Dragon"
-#with DATABASE_URL set. READ ONLY.
-#
-#WHAT IT CANNOT SAY: the probe was trained on these cards' lines, so the overlap
-#printed at the end is optimistic by construction and is NOT the gate. what it
-#is for is the faults a number would hide: chip lists that come back empty, the
-#same chips on every card, a banned tag leaking through.
+#the probe was trained on these cards, so the overlap printed is too good. this is for spotting odd lists
 
 import os
 import sys
 import argparse
 
-#a windows console writes unicode fine, a redirected stdout goes through the
-#locale codepage instead, and the first card with an accent in its name raises
+#a redirected stdout cannot print an accent on windows
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-#web/ first: its modules import each other by bare name, railway deploying that
-#folder on its own
+#web/ first, because its modules import each other by bare name
 sys.path.insert(0, os.path.join(ROOT, "web"))
 sys.path.insert(0, ROOT)
 
@@ -37,8 +19,6 @@ def cards_to_show(conn, how_many, name):
             SELECT oracle_id, name, type_line FROM cards
             WHERE name ILIKE %s ORDER BY name LIMIT %s
         """, ("%" + name + "%", how_many)).fetchall()
-    #commander legal, the pool the site's own sentence counts over, and only
-    #cards with a line to score
     return conn.execute("""
         SELECT c.oracle_id, c.name, c.type_line FROM cards c
         WHERE c.legal_commander
@@ -60,21 +40,17 @@ def main():
         print("set DATABASE_URL first (the postgres connection string)")
         sys.exit(1)
 
-    #imported down here: web/db.py opens its pool the moment it is imported, so
-    #the check above has to happen first
+    #imported late, because web/db.py connects on import
     import autotags
     from db import pool
     from mirror import EMBED_COL
     from views.custom import line_neighbours, probe_stale, tag_chips
 
     overlaps, counts, leaked = [], [], 0
-    #what the floor is doing: a chip under CHIP_BAR was not chosen, it is what
-    #the top-up to two reached for when nothing cleared the bar
+    #below CHIP_BAR a chip only fills the row up to two
     topped, mute, chips_seen, below_bar = 0, 0, 0, 0
     with pool.connection() as conn:
-        #the page refuses chips when the probe cannot be proved to match the
-        #vectors, and this tool shows what the page shows. said here rather than
-        #printed as 0 chips a card, which reads as a bad rule instead of a stamp
+        #the page hides every chip when this is set
         why = probe_stale(conn)
         if why:
             print("no chips anywhere: " + why)
@@ -88,7 +64,6 @@ def main():
             return
 
         for card in rows:
-            #the column line_neighbours searches
             lines = conn.execute("""
                 SELECT line_text, """ + EMBED_COL + """ AS embedding FROM lines
                 WHERE oracle_id = %s AND NOT whole ORDER BY id
@@ -103,8 +78,6 @@ def main():
                 print("\n== " + card["name"] + "   " + (card["type_line"] or ""))
                 for r in lines:
                     print("   | " + r["line_text"][:96])
-            #the score says which half of the rule put a chip there: at or above
-            #CHIP_BAR it was chosen, below it the top-up to two had nothing better
             shown = ["%s %.2f%s" % (c["tag"], c["score"], "" if c["tag"] in stored else " *")
                      for c in chips]
             if not args.quiet:
@@ -115,8 +88,7 @@ def main():
             chips_seen += len(chips)
             below_bar += len(chips) - len(chose)
             topped += 1 if len(chose) < len(chips) else 0
-            #a card showing nothing today is not a card the floor is speaking for,
-            #so it does not count here however empty it looks
+            #showing nothing is not the floor's doing
             mute += 1 if chips and not chose else 0
             counts.append(len(chips))
             leaked += sum(1 for c in chips if c["tag"] in banned)

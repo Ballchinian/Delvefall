@@ -1,7 +1,3 @@
-#the searched card's panel takes its colour from what the card costs. colour
-#identity also counts the symbols in the rules text, so a green card that taps
-#for red and white would come out multicolour. every cost below is a real card's
-
 import pytest
 
 import app
@@ -20,7 +16,7 @@ def panel(**card):
     ("Druid of the Anima", "{1}{G}", "GRW", "g"),
     ("Boros Charm", "{R}{W}", "RW", "m"),
     ("Swords to Plowshares", "{W}", "W", "w"),
-    #a hybrid symbol is both of its colours, a phyrexian or two-generic one is one
+    #hybrid is both of its colours
     ("Kitchen Finks", "{1}{G/W}{G/W}", "GW", "m"),
     ("Dismember", "{1}{B/P}{B/P}", "B", "b"),
     ("Spectral Procession", "{2/W}{2/W}{2/W}", "W", "w"),
@@ -28,9 +24,8 @@ def panel(**card):
     ("Sol Ring", "{1}", "", "c"),
     ("Kozilek's Return", "{2}{R}", "R", "r"),
     ("Thought-Knot Seer", "{3}{C}", "", "c"),
-    #the front face alone: Fire is red, Ice is blue
+    #the front face: Fire is red
     ("Fire // Ice", "{1}{R} // {1}{U}", "RU", "r"),
-    #no mana cost is colourless, whatever the card makes or is
     ("Boros Garrison", "", "RW", "c"),
     ("Ancestral Vision", "", "U", "c"),
 ])

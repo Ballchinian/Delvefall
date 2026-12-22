@@ -1,5 +1,4 @@
-#unfurls on other sites hold the share picture's address and google holds the
-#logo's, so both have to keep answering from the top of static/
+#link previews on other sites still hold these addresses
 
 import pytest
 
