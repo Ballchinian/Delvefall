@@ -44,7 +44,7 @@ import visitors
 from visitors import client_ip, visitor_token, usage_row, SPLIT_COUNTS, _utc_day
 #the model runs in a service of its own, embed/. this is the client
 import model_client
-from views.meta import bp as meta_bp
+from views.crawlers import bp as crawlers_bp
 from views.custom import bp as custom_bp
 
 #python reads its mime table from the HOST: linux says text/javascript, a
@@ -5401,7 +5401,7 @@ def page_broke(e):
 #ran in before it moved out: a request that is about to be 301'd to the
 #canonical host should not be counted at its wrong-host address
 visitors.register(app)
-app.register_blueprint(meta_bp)
+app.register_blueprint(crawlers_bp)
 #and this one for a third reason: views/custom.py imports TIER_CUT,
 #similar_from_lines and the filter readers back out of here, inside its
 #functions, so the import only closes when a request arrives rather than here

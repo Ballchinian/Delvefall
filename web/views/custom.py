@@ -14,7 +14,7 @@
 #
 #app.py is imported INSIDE the functions, not at the top: it registers this
 #blueprint at the bottom of its own module, so a module-level import closes the
-#circle. views/meta.py does the same for the same reason.
+#circle. views/crawlers.py does the same for the same reason.
 
 import re
 import string
