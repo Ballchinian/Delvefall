@@ -107,6 +107,7 @@ def main():
     from logic.cards import find_card
     from logic.currency import price_in
     from logic.filters import read_filters
+    from logic.similar import TIER_CUT, find_similar
     from logic.sorting import read_sort
     import psycopg
     from psycopg.rows import dict_row
@@ -180,7 +181,7 @@ def main():
             lists = []
             for t in (old, new):
                 use(pools[t])
-                results, _, _ = web.find_similar(card["oracle_id"], [], filters, web.TIER_CUT, read_sort(),
+                results, _, _ = find_similar(card["oracle_id"], [], filters, TIER_CUT, read_sort(),
                                              currency=filters["cur"],
                                              anchor_price=price_in(card, filters["cur"]),
                                              anchor_rank=card["edhrec_rank"], anchor_salt=card["salt"],

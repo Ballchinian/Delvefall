@@ -4,27 +4,31 @@
 #from there. the first class holds it to that
 
 import ast
+import glob
 import os
 import re
 
 import pytest
 
 import app
+from logic.uniqueness import (UNIQUE_BLEND_SQL, UNIQUE_TOP, _unique_top, unique_standing,
+                              unique_top, unique_words)
 from conftest import ROOT, needs_db
 
 
 def owners_of(needle):
     #the top level name each string constant mentioning needle sits under
-    with open(os.path.join(ROOT, "web", "app.py"), encoding="utf-8") as f:
-        tree = ast.parse(f.read())
     owners = []
-    for top in tree.body:
-        for node in ast.walk(top):
-            if isinstance(node, ast.Constant) and isinstance(node.value, str) and needle in node.value:
-                if isinstance(top, ast.Assign):
-                    owners.append(top.targets[0].id)
-                else:
-                    owners.append(getattr(top, "name", type(top).__name__))
+    for path in sorted(glob.glob(os.path.join(ROOT, "web", "**", "*.py"), recursive=True)):
+        with open(path, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        for top in tree.body:
+            for node in ast.walk(top):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str) and needle in node.value:
+                    if isinstance(top, ast.Assign):
+                        owners.append(top.targets[0].id)
+                    else:
+                        owners.append(getattr(top, "name", type(top).__name__))
     return owners
 
 
@@ -40,7 +44,7 @@ def blended(uniqueness, concept_uniqueness):
     #UNIQUE_BLEND_SQL over one row, the stored float4s as the columns hold them
     import db
     with db.pool.connection() as conn:
-        return conn.execute("SELECT " + app.UNIQUE_BLEND_SQL + " AS b FROM (SELECT %s::real AS uniqueness, "
+        return conn.execute("SELECT " + UNIQUE_BLEND_SQL + " AS b FROM (SELECT %s::real AS uniqueness, "
                             "%s::real AS concept_uniqueness) c", (uniqueness, concept_uniqueness)).fetchone()["b"]
 
 
@@ -90,19 +94,19 @@ class TestTheStandingInWords:
     #31,295 is the live count of commander-legal cards with a score
 
     def test_the_top_card_gets_the_superlative(self):
-        assert "the most unique" in app.unique_words(1, 31294, 31295)
+        assert "the most unique" in unique_words(1, 31294, 31295)
 
     def test_the_second_card_does_not(self):
-        words = app.unique_words(2, 31293, 31295)
+        words = unique_words(2, 31293, 31295)
         assert "the most unique" not in words
         assert "#2" in words
 
     def test_named_ranks_stop_where_the_list_does(self):
         #the list under the dealer names the top UNIQUE_TOP, so a card dealt from
         #inside it gets the same number the list gives it
-        last = app.UNIQUE_TOP
-        assert "#%d" % last in app.unique_words(last, 31295 - last, 31295)
-        assert "%" in app.unique_words(last + 1, 31295 - last - 1, 31295)
+        last = UNIQUE_TOP
+        assert "#%d" % last in unique_words(last, 31295 - last, 31295)
+        assert "%" in unique_words(last + 1, 31295 - last - 1, 31295)
 
     def test_the_tie_at_the_bottom_gets_no_rank_on_hover_either(self):
         #the words say no number for it, and the tooltip said "#24,043 of 31,295"
@@ -116,15 +120,15 @@ class TestTheStandingInWords:
     def test_the_tie_at_the_bottom_gets_no_number(self):
         #4,392 legal cards tie there, and "more original than 0%" or a rank
         #shared by thousands says nothing
-        words = app.unique_words(26904, 0, 31295)
+        words = unique_words(26904, 0, 31295)
         assert "%" not in words and "#" not in words
 
     def test_a_percentile_never_claims_more_than_the_count(self):
         #101st of 31,295 beats 99.677% of cards, which rounds up to 99.7
         total = 31295
-        for rank in range(app.UNIQUE_TOP + 1, total):
+        for rank in range(UNIQUE_TOP + 1, total):
             below = total - rank
-            printed = float(re.search(r"([\d.]+)%", app.unique_words(rank, below, total)).group(1))
+            printed = float(re.search(r"([\d.]+)%", unique_words(rank, below, total)).group(1))
             assert printed <= 100 * below / total, rank
 
     def test_a_better_standing_never_reads_worse(self):
@@ -132,7 +136,7 @@ class TestTheStandingInWords:
         total, tied = 1000, 140
         standings = [(rank, total - rank) for rank in range(1, total - tied + 1)]
         standings += [(total - tied + 1, 0)] * tied
-        read = [strength(app.unique_words(rank, below, total)) for rank, below in standings]
+        read = [strength(unique_words(rank, below, total)) for rank, below in standings]
         assert all(a >= b for a, b in zip(read, read[1:]))
 
 
@@ -168,9 +172,9 @@ class TestTheStandingIsCountedFromTheTable:
 
     def standing(self, conn, name, illegal=False):
         #the blend as the dealer reads it back, a float8 off the wire
-        row = conn.execute("SELECT " + app.UNIQUE_BLEND_SQL + " AS b, legal_commander FROM cards c WHERE name = %s",
+        row = conn.execute("SELECT " + UNIQUE_BLEND_SQL + " AS b, legal_commander FROM cards c WHERE name = %s",
                            (name,)).fetchone()
-        return app.unique_standing(conn, row["b"], illegal, row["legal_commander"])
+        return unique_standing(conn, row["b"], illegal, row["legal_commander"])
 
     def test_the_top_legal_card_is_first_among_legal_cards(self, conn):
         assert self.standing(conn, "The Watcher in the Water") == (1, 5, 6)
@@ -235,8 +239,8 @@ class TestAnUntaggedCardIsLeftOutOfUnique:
                          ([oid, seed.STRANGER],))
             conn.commit()
         #the list under the dealer is held an hour
-        monkeypatch.setitem(app._unique_top, "rows", [])
-        monkeypatch.setitem(app._unique_top, "at", 0.0)
+        monkeypatch.setitem(_unique_top, "rows", [])
+        monkeypatch.setitem(_unique_top, "at", 0.0)
         yield oid
         with db.pool.connection() as conn:
             conn.execute("UPDATE cards SET uniqueness = 0.4 WHERE oracle_id = %s", (oid,))
@@ -250,7 +254,7 @@ class TestAnUntaggedCardIsLeftOutOfUnique:
         assert got["cards"][0]["oracle_id"] != untagged
 
     def test_it_is_not_listed(self, untagged):
-        names = [row["name"] for row in app.unique_top()]
+        names = [row["name"] for row in unique_top()]
         assert "Fixture Stranger" in names
         assert "Fixture Filler 000" not in names
 

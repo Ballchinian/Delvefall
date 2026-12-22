@@ -185,12 +185,13 @@ class TestTheReportDiagnosisAgreesWithCommanderSql:
 
     def reasons(self, **card):
         import app
+        from logic.filter_reasons import filter_reasons
         from logic.filters import read_filters
         row = dict(color_identity="", price_usd=None, price_eur=None, cmc=5, salt=None,
                    type_line="", game_changer=False, legal_commander=True, can_command=False)
         row.update(card)
         with app.app.test_request_context("/search?cmdr=1"):
-            return app.filter_reasons(row, read_filters())
+            return filter_reasons(row, read_filters())
 
     def test_a_vehicle_with_a_printed_power_can_command(self):
         #Parhelion II: the type line says Vehicle, and can_command is what the

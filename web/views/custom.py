@@ -11,10 +11,6 @@
 #from typed text was measured and does not survive: rank correlation 0.43
 #against the stored value, because a card's tag-side originality comes from its
 #rare one-off tags and inference only ever finds tags nearby cards already carry.
-#
-#app.py is imported INSIDE the functions, not at the top: it registers this
-#blueprint at the bottom of its own module, so a module-level import closes the
-#circle. views/crawlers.py does the same for the same reason.
 
 import re
 import string
@@ -26,7 +22,9 @@ from db import pool
 from mirror import EMBED_COL, line_weight, split_lines
 from logic.cards import CARD_TYPES
 from logic.filters import read_filters
+from logic.similar import TIER_CUT, similar_from_lines
 from logic.sorting import SORT_FIELDS, focus_class, read_sort, read_sort_parts
+from logic.uniqueness import UNIQUE_NOISE
 
 bp = Blueprint("custom", __name__)
 
@@ -162,8 +160,6 @@ def rules_standing(conn, uniqueness):
     #is printed elsewhere lands a step either side of zero, and without the floor
     #thousands of cards that all "already exist" would sort against each other on
     #rounding error. 7,253 of 31,295 sit in that tie
-    from app import UNIQUE_NOISE
-
     x = uniqueness if uniqueness >= UNIQUE_NOISE else 0.0
     row = conn.execute("""
         SELECT count(*) FILTER (WHERE b < %(x)s) AS below, count(*) AS total
@@ -329,7 +325,6 @@ def custom_score(lines, filters, sort, offset=0, band=None, currency="usd", excl
     #text with that card taken out and compares the answer against the stored
     #cards.uniqueness. no route passes it, because a typed card is not in the
     #table to exclude
-    from app import TIER_CUT, similar_from_lines
     import model_client
 
     vectors = model_client.embed(lines)

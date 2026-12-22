@@ -11,6 +11,8 @@ import pytest
 
 import app
 from logic.cards import CARD_FIELDS
+from logic.concepts import concept_between
+from logic.similar import find_similar
 import seed
 from conftest import needs_db
 
@@ -48,7 +50,7 @@ class TestConceptOnlyCardsSortOnSalt:
     def test_a_concept_only_find_sorts_among_the_salted(self):
         #min_pct 0 puts every candidate in the strong tier, so this is measuring
         #the sort and nothing else
-        results, _, _ = app.find_similar(seed.ANCHOR, [], plain_filters(), 0, "salty", how_many=20)
+        results, _, _ = find_similar(seed.ANCHOR, [], plain_filters(), 0, "salty", how_many=20)
         names = [r["name"] for r in results]
         ghost = next(r for r in results if r["name"] == "Fixture Ghost")
 
@@ -62,7 +64,7 @@ class TestConceptOnlyCardsSortOnSalt:
         assert names[-1] != "Fixture Ghost"
 
     def test_the_mild_direction_agrees(self):
-        results, _, _ = app.find_similar(seed.ANCHOR, [], plain_filters(), 0, "mild", how_many=20)
+        results, _, _ = find_similar(seed.ANCHOR, [], plain_filters(), 0, "mild", how_many=20)
         names = [r["name"] for r in results]
         assert names.index("Fixture Ghost") > names.index("Fixture Stranger")
         #the half that bites: at 2.00 the ghost is milder than the twin's 2.50,
@@ -76,7 +78,7 @@ class TestConceptOnlyCardsSortOnSalt:
         conn.commit()
         try:
             for sort in ("salty", "mild"):
-                results, _, _ = app.find_similar(seed.ANCHOR, [], plain_filters(), 0, sort, how_many=20)
+                results, _, _ = find_similar(seed.ANCHOR, [], plain_filters(), 0, sort, how_many=20)
                 assert results[-1]["name"] == "Fixture Cousin", sort
         finally:
             conn.execute("UPDATE cards SET salt = 0.10 WHERE oracle_id = %s", (seed.COUSIN,))
@@ -126,8 +128,8 @@ class TestFeedbackQuotesThePageNumber:
         #narrowing to one line has to move the number. the assertion the bug
         #failed: handing over the dropped tags alone scored the FULL card either way
         line = "Whenever this card attacks, draw a card."
-        wide = app.concept_between(conn, seed.ANCHOR, seed.TWIN)
-        narrow = app.concept_between(conn, seed.ANCHOR, seed.TWIN, (), [line], ())
+        wide = concept_between(conn, seed.ANCHOR, seed.TWIN)
+        narrow = concept_between(conn, seed.ANCHOR, seed.TWIN, (), [line], ())
         assert wide is not None and narrow is not None
         assert narrow != wide
         #and narrowing to one of two shared concepts can only lose overlap
@@ -137,24 +139,24 @@ class TestFeedbackQuotesThePageNumber:
         #the mirror of the above: a tag the line picker set aside, put back by
         #hand, has to reach the vector the report is scored against
         line = "Whenever this card attacks, draw a card."
-        narrow = app.concept_between(conn, seed.ANCHOR, seed.TWIN, (), [line], ())
-        forced = app.concept_between(conn, seed.ANCHOR, seed.TWIN, (), [line], ["sac-outlet"])
+        narrow = concept_between(conn, seed.ANCHOR, seed.TWIN, (), [line], ())
+        forced = concept_between(conn, seed.ANCHOR, seed.TWIN, (), [line], ["sac-outlet"])
         assert forced > narrow
 
     def test_a_picked_keyword_line_drops_the_axis(self, conn):
         #"Flying" owns no tags, and the attribution HAS run on this card, so an
         #empty answer means the axis sits out rather than falling back
-        assert app.concept_between(conn, seed.ANCHOR, seed.TWIN, (), ["Flying"], ()) is None
+        assert concept_between(conn, seed.ANCHOR, seed.TWIN, (), ["Flying"], ()) is None
 
     def test_none_and_zero_are_different_answers(self, conn):
         #the stranger shares no tags with the anchor, which is a real 0 and must
         #not read as "the axis sat out"
-        assert app.concept_between(conn, seed.ANCHOR, seed.STRANGER) == 0
+        assert concept_between(conn, seed.ANCHOR, seed.STRANGER) == 0
 
     def test_dropping_every_tag_drops_the_axis(self, conn):
         dropped = [t["tag"] for t in conn.execute(
             "SELECT tag FROM card_tags WHERE oracle_id = %s", (seed.ANCHOR,)).fetchall()]
-        assert app.concept_between(conn, seed.ANCHOR, seed.TWIN, dropped) is None
+        assert concept_between(conn, seed.ANCHOR, seed.TWIN, dropped) is None
 
 
 class TestSwapToolAlwaysAnswers:

@@ -79,6 +79,7 @@ def main():
     from db import pool
     from mirror import EMBED_COL
     from logic.filters import read_filters
+    from logic.similar import TIER_CUT, similar_from_lines
     from views.custom import Rejected, custom_score, read_custom
 
     with web.app.test_request_context("/custom"):
@@ -129,8 +130,8 @@ def main():
                 WHERE l.oracle_id = %s AND NOT l.whole
                   AND l.""" + EMBED_COL + """ IS NOT NULL
             """, (c["oracle_id"],)).fetchall()
-        stored = web.similar_from_lines(qlines, ((), (), None), c["oracle_id"], filters,
-                                        web.TIER_CUT, "match")
+        stored = similar_from_lines(qlines, ((), (), None), c["oracle_id"], filters,
+                                    TIER_CUT, "match")
         want = [r["name"] for r in stored[0]]
         got = [r["name"] for r in typed["results"]]
         if len(want) != len(got):

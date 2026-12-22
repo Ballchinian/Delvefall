@@ -7,9 +7,11 @@
 
 import html
 import re
+import time
 
 import app
 from logic.picked import read_picked
+from logic.uniqueness import UNIQUE_RETRY, unique_top
 from conftest import needs_db
 
 
@@ -125,8 +127,8 @@ class TestTheUniqueListHealsAfterABlip:
     def test_a_failed_read_is_asked_again_within_minutes_not_every_request(self, monkeypatch):
         now = [10000.0]
         asked = []
-        monkeypatch.setattr(app.time, "time", lambda: now[0])
-        monkeypatch.setattr(app, "_unique_top", {"at": 0.0, "rows": []})
+        monkeypatch.setattr(time, "time", lambda: now[0])
+        monkeypatch.setattr("logic.uniqueness._unique_top", {"at": 0.0, "rows": []})
 
         class Down:
             def connection(self):
@@ -149,13 +151,13 @@ class TestTheUniqueListHealsAfterABlip:
             def fetchall(self):
                 return [{"name": "Sol Ring"}]
 
-        monkeypatch.setattr(app, "pool", Down())
-        assert app.unique_top() == []
-        assert app.unique_top() == []
+        monkeypatch.setattr("logic.uniqueness.pool", Down())
+        assert unique_top() == []
+        assert unique_top() == []
         assert len(asked) == 1
-        monkeypatch.setattr(app, "pool", Up())
-        now[0] += app.UNIQUE_RETRY + 1
-        assert app.unique_top() == [{"name": "Sol Ring"}]
+        monkeypatch.setattr("logic.uniqueness.pool", Up())
+        now[0] += UNIQUE_RETRY + 1
+        assert unique_top() == [{"name": "Sol Ring"}]
 
 
 class TestTheHomePageShowsUniqueCards:
@@ -163,7 +165,7 @@ class TestTheHomePageShowsUniqueCards:
     def home(self, monkeypatch, count):
         rows = [{"name": "Card %03d" % n, "unique_line": "Line %03d" % n, "image": ""}
                 for n in range(1, count + 1)]
-        monkeypatch.setattr(app, "unique_top", lambda: rows)
+        monkeypatch.setattr("logic.uniqueness.unique_top", lambda: rows)
         return app.app.test_client().get("/")
 
     def test_four_different_cards_each_at_its_own_place(self, monkeypatch):
