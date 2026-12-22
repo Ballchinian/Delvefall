@@ -78,3 +78,15 @@ export function clear() {
         //storage is off, so there was nothing to clear
     }
 }
+
+//a card as the shelf holds it
+export function shelfCard(c) {
+    return {oracle_id: c.oracle_id, name: c.name, image: c.image,
+            image_back: c.image_back || "",
+            sideways: !!c.sideways, flip: !!c.flip,
+            scryfall_uri: c.scryfall_uri, price: c.price,
+            rank: c.rank, salt: c.salt, age: c.age,
+            //only the card coming in is measured against another
+            price_vs: c.price_vs || "", rank_vs: c.rank_vs || "",
+            salt_vs: c.salt_vs || "", age_vs: c.age_vs || ""};
+}
