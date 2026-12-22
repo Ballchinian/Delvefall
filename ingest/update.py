@@ -23,7 +23,7 @@ from pgvector.psycopg import register_vector
 from common import locks
 from common.connection import KEEPALIVE
 from common.cards import (HEADERS, keep_card, split_lines, get_text, get_image, get_back_image,
-                          bulk_uri, bulk_size, read_bulk, can_command)
+                          bulk_uri, bulk_size, read_bulk, can_command, get_mana_cost)
 from common.concept import CALIBRATION as CONCEPT_CALIBRATION
 
 BULK_URL = "https://api.scryfall.com/bulk-data"
@@ -526,7 +526,7 @@ def main():
         eur = low[1] if low[1] is not None else prices.get("eur")
         #same fallback, and the oracle file's date could be a reprint's
         rel = debut.get(c["oracle_id"]) or c.get("released_at")
-        card_rows.append((c["oracle_id"], c["name"], c.get("mana_cost", ""), c.get("type_line", ""),
+        card_rows.append((c["oracle_id"], c["name"], get_mana_cost(c), c.get("type_line", ""),
                           get_text(c), get_image(c), c.get("scryfall_uri", ""), h,
                           "".join(c.get("color_identity", [])), usd, eur,
                           c.get("cmc", 0), c.get("game_changer", False),
