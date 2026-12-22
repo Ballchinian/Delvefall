@@ -78,10 +78,11 @@ def main():
     import app as web
     from db import pool
     from mirror import EMBED_COL
+    from logic.filters import read_filters
     from views.custom import Rejected, custom_score, read_custom
 
     with web.app.test_request_context("/custom"):
-        filters = web.read_filters()
+        filters = read_filters()
 
     with pool.connection() as conn:
         if args.seed is not None:

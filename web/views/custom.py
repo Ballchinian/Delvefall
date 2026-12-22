@@ -25,6 +25,8 @@ import autotags
 from db import pool
 from mirror import EMBED_COL, line_weight, split_lines
 from logic.cards import CARD_TYPES
+from logic.filters import read_filters
+from logic.sorting import SORT_FIELDS, focus_class, read_sort, read_sort_parts
 
 bp = Blueprint("custom", __name__)
 
@@ -465,7 +467,6 @@ def custom():
 
 @bp.route("/custom", methods=["POST"])
 def custom_post():
-    from app import SORT_FIELDS, focus_class, read_filters, read_sort, read_sort_parts
     import model_client
 
     controls_from_form()
@@ -518,7 +519,6 @@ def custom_more():
     #the shape /more returns, so the button on the results grid is the same
     #button. it POSTS because the text has to come with it and there is no card
     #name to send instead
-    from app import read_filters, read_sort
     import model_client
 
     controls_from_form()

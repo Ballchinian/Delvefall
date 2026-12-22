@@ -26,6 +26,7 @@ import re
 
 #conftest's stub stands in for the pool, so this import costs no database
 import app
+from logic.filters import filter_sql, read_filters
 
 
 def filters_for(query):
@@ -33,12 +34,12 @@ def filters_for(query):
     #request. gbp is deliberately never used here: that column is built from the
     #day's exchange rates over the network, and a unit test must not depend on it
     with app.app.test_request_context("/?" + query):
-        return app.read_filters()
+        return read_filters()
 
 
 def sql_for(query):
     f = filters_for(query)
-    return app.filter_sql(f), f
+    return filter_sql(f), f
 
 
 class TestTheNumberBoxesSayWhatTheyIgnored:

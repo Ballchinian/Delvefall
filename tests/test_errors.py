@@ -9,6 +9,7 @@ import html
 import re
 
 import app
+from logic.picked import read_picked
 from conftest import needs_db
 
 
@@ -87,7 +88,7 @@ class TestAPostedBodyCannotTurnIntoA500:
     def test_a_unicode_digit_in_the_picked_lines(self):
         #"²".isdigit() is True and int("²") raises
         with app.app.test_request_context("/search?q=Sol+Ring&lines=%C2%B2,1"):
-            assert app.read_picked() == {1}
+            assert read_picked() == {1}
         client = app.app.test_client()
         assert client.post("/deck/swap/cards", json={"lines": ["²", "1"]}).status_code != 500
         assert client.post("/deck/swap/cards", json={"lines": {"0": 1}}).status_code != 500

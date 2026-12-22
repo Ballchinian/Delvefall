@@ -348,13 +348,13 @@ class TestThePickerAsksForWhatTheIngestStored:
         #app, and at module scope one bad import inside it takes every clean_line
         #test above down with it as a collection error rather than one failure.
         #conftest's stub stands in for the pool, so this costs no database
-        import app
+        from logic.picked import build_lines
 
         #the ingest reads the faces. the web app reads cards.oracle_text, which
         #is get_text's join of those same faces, so it never sees a face name
         stored = [text for text, face in split_lines(card)]
         page = {"name": card["name"], "oracle_text": get_text(card)}
-        _, asked = app.build_lines(page, set(range(len(page["oracle_text"].split("\n")))))
+        _, asked = build_lines(page, set(range(len(page["oracle_text"].split("\n")))))
         return stored, asked
 
     def test_a_split_card_cleans_the_same_on_both_sides(self):

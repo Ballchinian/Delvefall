@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 
 import app
+from logic.filters import read_filters
 import model_client
 from conftest import needs_db
 from views.custom import (MAX_CHARS, MAX_LINES, Rejected, custom_words, read_custom,
@@ -561,7 +562,7 @@ def typed(monkeypatch, seeded):
                             lambda texts: [np.asarray(v, dtype=np.float32) for v in vectors])
         from views.custom import custom_score
         with app.app.test_request_context("/custom"):
-            filters = app.read_filters()
+            filters = read_filters()
         names = ["line %d" % i for i in range(len(vectors))]
         return custom_score(names, kwargs.pop("filters", filters), "match", **kwargs)
 
@@ -814,7 +815,7 @@ class TestScoringTypedTextAgainstTheTable:
         #browsing. the fixture cards are all blue, so filtering to red empties
         #the list while the score behind the sentence has to stay put
         with app.app.test_request_context("/custom?colors=R&cmode=exact"):
-            red = app.read_filters()
+            red = read_filters()
         wide = typed([self.between(2, 5)])
         narrow = typed([self.between(2, 5)], filters=red)
         assert narrow["results"] == []

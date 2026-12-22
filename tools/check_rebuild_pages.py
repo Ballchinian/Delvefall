@@ -106,6 +106,8 @@ def main():
     import app as web
     from logic.cards import find_card
     from logic.currency import price_in
+    from logic.filters import read_filters
+    from logic.sorting import read_sort
     import psycopg
     from psycopg.rows import dict_row
     from psycopg_pool import ConnectionPool
@@ -174,11 +176,11 @@ def main():
             card = find_card(c["name"])
             if card is None or card["oracle_id"] != c["oracle_id"]:
                 continue
-            filters = web.read_filters()
+            filters = read_filters()
             lists = []
             for t in (old, new):
                 use(pools[t])
-                results, _, _ = web.find_similar(card["oracle_id"], [], filters, web.TIER_CUT, web.read_sort(),
+                results, _, _ = web.find_similar(card["oracle_id"], [], filters, web.TIER_CUT, read_sort(),
                                              currency=filters["cur"],
                                              anchor_price=price_in(card, filters["cur"]),
                                              anchor_rank=card["edhrec_rank"], anchor_salt=card["salt"],
