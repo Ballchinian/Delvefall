@@ -6,7 +6,8 @@
 #after a card in its 99. it returns nothing rather than guess.
 
 import app
-from app import commander_pair, header_pair, parse_commanders, partner_kind
+from app import commander_pair, header_pair, partner_kind
+from logic.decklist import parse_commanders
 
 
 def card(name, text="", types="Legendary Creature — Human"):
