@@ -126,7 +126,27 @@ body.home { background: var(--bar); }
 
 .home-bars img { flex: none; }
 
-.home-unique { padding: 72px var(--gutter) 80px; }
+.home-more {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    padding: 0 var(--gutter);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 48px;
+    text-align: center;
+    background: var(--bar);
+}
+
+.home-more span { display: inline-block; margin-left: 10px; }
+
+/* the shared ring sits outside the link, which here is off the screen */
+.home-more:focus-visible { outline-offset: -5px; box-shadow: none; }
+
+/* WCAG 2.4.11: keeps a focused link clear of the bar above */
+html:has(.home-more) { scroll-padding-bottom: 60px; }
+
+.home-unique { padding: 24px var(--gutter) 80px; }
 
 .home-unique-head {
     display: grid;
@@ -138,6 +158,7 @@ body.home { background: var(--bar); }
 
 .home-unique h2 {
     margin: 0;
+    scroll-margin-top: 32px;
     font-size: clamp(44px, 6.4vw, 88px);
     line-height: .96;
 }
@@ -161,7 +182,7 @@ body.home { background: var(--bar); }
 }
 
 @media (max-width: 900px) {
-    .home-unique { padding: 48px var(--gutter) 56px; }
+    .home-unique { padding: 24px var(--gutter) 56px; }
     .home-unique-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
 }
 
