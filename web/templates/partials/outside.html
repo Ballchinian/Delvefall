@@ -1,0 +1,3 @@
+{% macro outside(href, text, about="", cls="") -%}
+<a {% if cls %}class="{{ cls }}" {% endif %}href="{{ href }}" target="_blank" rel="noopener">{{ text }}<span class="sr-only">{{ about }} (opens in a new tab)</span></a>
+{%- endmacro %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/outside.html" import outside %}
 {% import "partials/jsonld.html" as jsonld %}
 {% from "partials/pill.html" import pill %}
 
@@ -109,8 +110,7 @@
         taste, and then it would stop measuring what it says it measures.</p>
         <p><strong>It is an opinion, not a measurement.</strong> Everything else on this
         board is derived from what a card does or costs. This one is how a table feels
-        about facing it, from <a href="https://edhrec.com/top/salt" target="_blank"
-        rel="noopener">EDHREC's salt survey</a>, and no amount of reading rules text
+        about facing it, from {{ outside("https://edhrec.com/top/salt", "EDHREC's salt survey") }}, and no amount of reading rules text
         produces it.</p>
         {% elif sort.metric.key == 'price' %}
         <p><strong>Basic lands DO count here</strong>, unlike the salt tally, and the two
@@ -178,8 +178,7 @@
                         title="published inside the last year, so its salt, price and play rate are all still settling">new</span>{% endif %}
                     {% if r.source %}
                     {# recent sets have one announcement for all their decks, so this only promises a decklist #}
-                    &middot; <a class="precon-source" href="{{ r.source }}" target="_blank" rel="noopener"
-                        aria-label="official decklist for {{ r.name }} (opens in a new tab)">official decklist</a>
+                    &middot; {{ outside(r.source, "official decklist", " for " ~ r.name, "precon-source") }}
                     {% endif %}
                 </div>
                 {% if r.cards %}

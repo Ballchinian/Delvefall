@@ -1,3 +1,4 @@
+{% from "partials/outside.html" import outside -%}
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -85,8 +86,8 @@
         {# the fan content policy and scryfall's terms ask for this on every page with card data #}
         {% block footer %}
         <footer>
-            <p>Card data and images from <a href="https://scryfall.com">Scryfall</a>.
-            The concept tags come from <a href="https://tagger.scryfall.com">Scryfall Tagger</a>,
+            <p>Card data and images from {{ outside("https://scryfall.com", "Scryfall") }}.
+            The concept tags come from {{ outside("https://tagger.scryfall.com", "Scryfall Tagger") }},
             applied by hand by its volunteers.
             Unofficial Fan Content, not approved or endorsed by Wizards of the Coast.</p>
             <p class="footer-links"><a href="/privacy">Privacy</a>
