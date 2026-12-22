@@ -5,6 +5,37 @@
 {% block content %}
     <h1>Feedback review</h1>
 
+    <h2>Nightly update</h2>
+    {% set latest = updates.runs[0] if updates.runs else none %}
+    {% if not latest %}
+    <p class="message">No update has been recorded yet. The first one to run will show here.</p>
+    {% elif updates.overdue %}
+    <p class="message"><strong>No update has started since {{ latest.started|utc_time }}.</strong>
+        One should start every day, so check the schedule on Railway.</p>
+    {% elif latest.state == "failed" %}
+    <p class="message"><strong>The last update failed.</strong> The site keeps working, and the next run tries again.</p>
+    {% elif latest.state == "stopped" %}
+    <p class="message"><strong>The last update never finished.</strong> It was stopped from outside,
+        such as by a deploy or a full memory.</p>
+    {% endif %}
+    <ul class="fb-usage">
+        <li>last good update: <strong>{{ updates.last_good|utc_time if updates.last_good else "none recorded" }}</strong></li>
+        <li>cards are from Scryfall's file of <strong>{{ updates.cards_from|utc_time if updates.cards_from else "an unknown date" }}</strong></li>
+    </ul>
+    {% if latest %}
+    <table class="fb-usage fb-runs">
+        <tr><th scope="col">started</th><th scope="col">took</th><th scope="col">result</th></tr>
+        {% for r in updates.runs %}
+        <tr><td>{{ r.started|utc_time }}</td>
+            <td>{% if r.minutes is none %}-{% elif r.minutes %}{{ r.minutes }} min{% else %}under 1 min{% endif %}</td>
+            <td>{% if r.state == "worked" %}worked
+                {%- elif r.state == "running" %}running now{% if r.step %}, at {{ r.step }}{% endif %}
+                {%- elif r.state == "stopped" %}<strong>never finished</strong>{% if r.step %}, stopped at {{ r.step }}{% endif %}
+                {%- else %}<strong>failed</strong> at {{ r.step }}: {{ r.failure }}{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
     <h2>The model and the column</h2>
     {# a service on other weights makes every percent quietly wrong, and nothing else on the site shows it #}
     <ul class="fb-usage">

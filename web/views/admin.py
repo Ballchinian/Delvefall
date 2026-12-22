@@ -1,11 +1,13 @@
 import os
 import time
 import json
+from datetime import datetime, timezone
 
 from flask import Blueprint, abort, redirect, render_template, request
 
 from common.embedding import EMBED_TYPE
 from db import pool
+from logic.update_runs import read_updates
 from visitors import SPLIT_COUNTS, _utc_day, usage_row
 import model_client
 
@@ -167,6 +169,7 @@ def admin():
                                ORDER BY created_at DESC""").fetchall()
         images, line_texts = reported_cards(conn, rows)
         usage = read_usage(conn)
+        updates = read_updates(conn, datetime.now(timezone.utc))
         embed_type = conn.execute("""SELECT format_type(atttypid, atttypmod) AS t FROM pg_attribute
                                      WHERE attrelid = 'lines'::regclass AND attname = 'embedding'
                                   """).fetchone()["t"]
@@ -181,7 +184,7 @@ def admin():
     return render_template("admin.html", key=ADMIN_KEY,
                            pending=[report_view(r, images) for r in rows if r["status"] == "pending"],
                            accepted=[report_view(r, images) for r in rows if r["status"] == "accepted"],
-                           usage=usage, embed_type=embed_type, declared_type=EMBED_TYPE,
+                           updates=updates, usage=usage, embed_type=embed_type, declared_type=EMBED_TYPE,
                            model=_parity["model"],
                            model_age=round((time.monotonic() - _parity["at"]) / 60),
                            **export_reports(rows, line_texts))

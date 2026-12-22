@@ -111,6 +111,15 @@ CREATE TABLE IF NOT EXISTS meta (
     value text
 );
 
+--one row a run of ingest/daily.py. no finished_at: still going, or killed. no failure: it worked
+CREATE TABLE IF NOT EXISTS update_runs (
+    id          bigserial PRIMARY KEY,
+    started_at  timestamptz NOT NULL DEFAULT now(),
+    finished_at timestamptz,
+    step        text NOT NULL DEFAULT '',
+    failure     text
+);
+
 --deleting a day's salt makes its tokens impossible to trace back
 CREATE TABLE IF NOT EXISTS visit_salt (
     day  date PRIMARY KEY,

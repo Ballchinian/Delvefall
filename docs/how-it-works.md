@@ -101,6 +101,10 @@ Numbers were measured between July and December 2026, on about 31,000 cards and 
 
 **A download that shrinks too much is refused.** Cards missing from Scryfall's file are removed, and tags and decks are replaced whole, so an empty or half-finished file would clear them from the site. A drop of more than a tenth fails the step, keeps the old data and is tried again the next night. The steps after it wait for that night too.
 
+**Every run is written down.** `ingest/daily.py` keeps one row a run in `update_runs`, with the step it stopped at and the last line that step printed, which is its reason. The admin page shows the newest ten. A row that cannot be written never stops the update.
+
+**An outside service notices a missing run.** A job that never starts cannot report itself. When `UPDATE_PING_URL` is set, each run ends by calling that address, with `/fail` added if it failed. The service emails when a call says so or does not come. The reason stays in the database.
+
 **One update at a time.** A lock in the database keeps the daily update and any maintenance script apart. Times of day cannot do that, since a run can start late or by hand.
 
 ## The database

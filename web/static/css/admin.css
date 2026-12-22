@@ -34,6 +34,19 @@
     font-variant-numeric: tabular-nums;
 }
 
+.fb-runs { width: 100%; }
+
+.fb-runs td { vertical-align: top; }
+
+.fb-runs td:last-child {
+    font-variant-numeric: normal;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 700px) {
+    .fb-runs td:first-child { white-space: nowrap; }
+}
+
 .fb-usage .fb-none {
     color: var(--muted);
 }

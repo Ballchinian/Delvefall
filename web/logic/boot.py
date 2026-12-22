@@ -54,6 +54,13 @@ with pool.connection() as _conn:
     boot_column(_conn, "feedback", "tag", "ALTER TABLE feedback ADD COLUMN IF NOT EXISTS tag text NOT NULL DEFAULT ''")
     boot_column(_conn, "decks", "source_ok",
                 "ALTER TABLE decks ADD COLUMN IF NOT EXISTS source_ok boolean NOT NULL DEFAULT true")
+    boot_ddl(_conn, """CREATE TABLE IF NOT EXISTS update_runs (
+        id          bigserial PRIMARY KEY,
+        started_at  timestamptz NOT NULL DEFAULT now(),
+        finished_at timestamptz,
+        step        text NOT NULL DEFAULT '',
+        failure     text
+    )""")
     boot_ddl(_conn, "CREATE TABLE IF NOT EXISTS visit_salt (day date PRIMARY KEY, salt text NOT NULL)")
     boot_ddl(_conn, """CREATE TABLE IF NOT EXISTS visit_seen (
         day   date NOT NULL,
