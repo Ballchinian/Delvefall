@@ -2526,27 +2526,59 @@ body.home { background: var(--bar); }
 
 /* ---- the /unique page ---- */
 
+/* the first screen, less the top bar and the filters under it */
+.unique-top { min-height: calc(100svh - 160px); }
+
 .unique-intro {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     background: var(--plum);
 }
 
 .unique-intro h1 {
     margin: 0 0 20px;
-    font-size: clamp(42px, 5.6vw, 74px);
+    font-size: clamp(42px, 4.4vw, 116px);
     line-height: .96;
 }
 
-.unique-intro p { margin: 0; max-width: 36em; font-size: 18px; }
+.unique-intro p { margin: 0; max-width: 36em; font-size: clamp(18px, .95vw, 26px); }
 
 /* the one dealt card, beside the button that deals it */
-.unique-table { background: #1b1a1f; }
+.unique-table {
+    display: flex;
+    align-items: center;
+    background: #1b1a1f;
+}
 
 .unique-single {
-    max-width: 300px;
+    flex: 1;
+    min-width: 0;
+    max-width: 380px;
     min-height: 420px;
     margin: 0 auto;
+}
+
+/* as tall as the panel allows, up to the 672px the picture is drawn at. the
+   words go beside it, since under it they would take the height it needs */
+@media (min-width: 960px) {
+    .unique-top { grid-template-columns: 2fr 3fr; }
+
+    .unique-single {
+        --dealt: clamp(280px, (100svh - 240px) * .7176, 672px);
+        max-width: calc(var(--dealt) + 28px + 320px);
+    }
+
+    .unique-single .result {
+        display: grid;
+        grid-template-columns: minmax(0, var(--dealt)) minmax(200px, 1fr);
+        align-items: center;
+        gap: 28px;
+    }
+
+    .unique-details .result-name { font-size: clamp(22px, 1.5vw, 38px); }
+
+    .unique-details > :not(.result-name) { font-size: clamp(16px, .85vw, 22px); }
 }
 
 .unique-intro .unique-status {
@@ -2567,10 +2599,8 @@ body.home { background: var(--bar); }
 /* beside or above the card, so it never moves when a new one loads */
 .unique-controls {
     display: flex;
-    flex-wrap: wrap;
     gap: 10px;
-    margin-top: auto;
-    padding-top: 28px;
+    padding-top: 32px;
 }
 
 #unique-again {
@@ -2578,9 +2608,9 @@ body.home { background: var(--bar); }
     color: var(--on-gold);
     border: 0;
     border-radius: var(--radius);
+    flex: 0 1 250px;
     min-height: 60px;
-    min-width: 250px;
-    padding: 0 26px;
+    padding: 0 10px;
     font: 700 19px var(--sans);
     cursor: pointer;
 }

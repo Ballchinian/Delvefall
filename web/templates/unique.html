@@ -28,7 +28,7 @@
 {% block content %}
     {# the h1 carries the query, not the nav label. both names of the game
        appear once between it and the sentence below, never more #}
-    <div class="split on-dark">
+    <div class="split unique-top on-dark">
     <div class="unique-intro">
         <h1>The most unique Magic cards</h1>
         <p>The opposite of a random card generator: this deals you unique MTG cards, ones
@@ -177,7 +177,7 @@ function render(c) {
     frame.className = "card-frame";
     frame.dataset.sideways = c.sideways ? "1" : "";
     frame.dataset.flip = c.flip ? "1" : "";
-    frame.dataset.back = c.image_back || "";
+    frame.dataset.back = (c.image_back || "").replace("/normal/", "/large/");
     var link = document.createElement("a");
     link.href = "/search?q=" + encodeURIComponent(c.name);
     link.title = "search " + c.name + " here. ctrl-click to open it on scryfall";
@@ -188,13 +188,18 @@ function render(c) {
     link.dataset.card = c.name;
     link.dataset.scryfall = c.scryfall_uri;
     var img = document.createElement("img");
-    img.src = c.image;
+    //every stored url is a /normal/ one, 488px wide and soft at this size
+    img.src = c.image.replace("/normal/", "/large/");
     img.alt = "";
-    img.width = 488;   //scryfall's normal size, so the box holds its
-    img.height = 680;  //shape before the picture arrives
+    img.width = 672;   //scryfall's large size, so the box holds its
+    img.height = 936;  //shape before the picture arrives
     link.appendChild(img);
     frame.appendChild(link);
     div.appendChild(frame);
+
+    var details = document.createElement("div");
+    details.className = "unique-details";
+    div.appendChild(details);
 
     var name = document.createElement("h2");
     name.className = "result-name";
@@ -205,13 +210,13 @@ function render(c) {
     who.dataset.scryfall = c.scryfall_uri;
     who.textContent = c.name;
     name.appendChild(who);
-    div.appendChild(name);
+    details.appendChild(name);
 
     var standing = document.createElement("div");
     standing.className = "unique-standing";
     standing.title = c.unique_rank;
     standing.textContent = c.unique_words;
-    div.appendChild(standing);
+    details.appendChild(standing);
 
     if (c.price || c.rank || c.salt || c.age) {
         var price = document.createElement("div");
@@ -254,19 +259,19 @@ function render(c) {
             age.textContent = c.age;
             price.appendChild(age);
         }
-        div.appendChild(price);
+        details.appendChild(price);
     }
 
     var line = document.createElement("div");
     line.className = "match-line";
     manaFill(line, c.unique_line);
     line.title = "its most one-of-a-kind line, the one furthest from anything else in the game";
-    div.appendChild(line);
+    details.appendChild(line);
 
     var closest = document.createElement("div");
     closest.className = "more-lines";
     closest.innerHTML = '<a href="/search?q=' + encodeURIComponent(c.name) + '">what comes closest?</a>';
-    div.appendChild(closest);
+    details.appendChild(closest);
 
     return div;
 }
