@@ -23,9 +23,6 @@ class TestTheResultsGridIsSharedByTwoPages:
         out = render_results(ONE, report=False)
         assert "report-flag" not in out
         assert "Shock" in out and "91%" in out
-
-    def test_a_missing_anchor_card_does_not_break_the_grid(self):
-        out = render_results(ONE, report=False)
         assert "None" not in out
 
 

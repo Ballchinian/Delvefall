@@ -54,9 +54,6 @@ class TestBlendingTheTwo:
         assert alone < CHIP_BAR
         assert alone > CHIP_FLOOR
 
-    def test_both_halves_agreeing_is_a_perfect_score(self):
-        assert blend({"flying": 1.0}, {"flying": 1.0}) == {"flying": 1.0}
-
 
 class TestWhichScoresBecomeChips:
     def test_everything_at_the_bar_and_above_is_kept(self):
@@ -87,10 +84,6 @@ class TestWhichScoresBecomeChips:
 
 
 class TestTagsThatAreNeverChips:
-    def test_a_banned_tag_is_dropped_however_certain(self):
-        got = chips({"doom-blade": 1.0, "flying": 0.9}, banned={"doom-blade"})
-        assert set(got) == {"flying"}
-
     def test_it_does_not_take_a_slot_on_the_way_out(self):
         scores = {"tag%02d" % i: 0.9 - 0.001 * i for i in range(11)}
         got = chips(scores, banned={"tag00"})

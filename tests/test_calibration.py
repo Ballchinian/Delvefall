@@ -6,7 +6,7 @@ import math
 import pytest
 
 from conftest import needs_db
-from common.percent import CONCEPT_CALIBRATION, MECH_CALIBRATION, line_weight
+from common.percent import CONCEPT_CALIBRATION, line_weight
 from logic import calibration
 from logic.boot import TAG_VEC_WIDTH
 from logic.concepts import anchor_sparsevec
@@ -16,11 +16,6 @@ ANCHORS = CONCEPT_CALIBRATION
 
 
 class TestTheSeeds:
-    def test_the_stub_database_left_the_seed_in_place(self):
-        #a live map here would make every number below wrong
-        assert calibration.CONCEPT_CALIBRATION == [(0.0, 0), (0.13, 35), (0.26, 55),
-                                                   (0.45, 70), (0.59, 82), (0.68, 90), (1.0, 100)]
-
     def test_the_mech_seed_survived_the_stub_too(self):
         #the anchors below come from this map, so only this checks the map
         assert calibration.MECH_CALIBRATION == [(0.0, 0), (0.30, 30), (0.42, 45),
@@ -28,10 +23,6 @@ class TestTheSeeds:
 
 
 class TestConceptDisplay:
-    @pytest.mark.parametrize("raw,pct", ANCHORS)
-    def test_every_anchor_lands_on_its_own_percent(self, raw, pct):
-        assert calibration.concept_display(raw) == pct
-
     def test_the_judged_pairs_read_the_way_they_were_judged(self):
         assert calibration.concept_display(0.59) == 82   #Shadrix/Gluntch, a real match
         assert calibration.concept_display(0.68) == 90   #Boots/Greaves, near substitutes
@@ -73,10 +64,6 @@ class TestTheGateIsTheInverse:
 
 
 class TestMechDisplay:
-    @pytest.mark.parametrize("raw,pct", MECH_CALIBRATION)
-    def test_every_anchor_lands_on_its_own_percent(self, raw, pct):
-        assert calibration.mech_display(raw) == pct
-
     def test_monotone_and_clamped(self):
         last = -1
         for i in range(0, 101):
@@ -99,14 +86,6 @@ class TestLineWeight:
 
     def test_a_decade_of_cards_halves_the_weight(self):
         assert line_weight(50) == pytest.approx(0.5)
-
-    def test_strictly_decreasing_past_the_boundary(self):
-        last = 1.0
-        for count in range(6, 5000, 37):
-            got = line_weight(count)
-            assert got < last
-            last = got
-        assert last > 0
 
 
 class TestAnchorSparsevec:

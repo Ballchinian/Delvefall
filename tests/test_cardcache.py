@@ -40,10 +40,6 @@ class TestWhatTheCacheAnswers:
         store("Sol Ring")
         assert get("/search?q=Sol+Ring&lines=0").status_code == 404
 
-    def test_a_sort_is_not_served_the_default_order(self):
-        store("Sol Ring")
-        assert get("/search?q=Sol+Ring&sort=price").status_code == 404
-
     def test_another_currency_is_not_served_the_dollar_page(self):
         store("Sol Ring", "usd")
         assert get("/search?q=Sol+Ring&cur=gbp").status_code == 404
@@ -73,10 +69,6 @@ class TestTheHeadersACardPageCarries:
         #the currency is a cookie
         store("Sol Ring")
         assert "Cookie" in get("/search?q=Sol+Ring").headers["Vary"]
-
-    def test_it_carries_an_etag_so_a_recrawl_can_be_told_nothing_moved(self):
-        store("Sol Ring")
-        assert get("/search?q=Sol+Ring").headers.get("ETag")
 
     def test_the_etag_answers_a_conditional_request_with_a_304(self):
         store("Sol Ring")

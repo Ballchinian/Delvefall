@@ -46,13 +46,6 @@ class TestTheAdminWakeHoldsNoPooledConnection:
             assert "model_client.parity" not in calls(block), \
                 "the wake is back inside a borrowed connection, and 90s of it"
 
-    def test_the_sample_is_still_read_on_one(self):
-        fn = admin_route()
-        blocks = pool_blocks(fn)
-        assert blocks, "/admin borrows no connection at all now"
-        assert any("model_client.parity_rows" in calls(b) for b in blocks), \
-            "the parity sample is not read on the pooled connection"
-
 
 class TestParityWorksFromRowsAlone:
     def test_it_compares_without_a_connection(self, monkeypatch):

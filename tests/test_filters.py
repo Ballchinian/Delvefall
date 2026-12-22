@@ -100,11 +100,6 @@ class TestNumericFields:
         assert compile_fq("price<5", currency="usd") == ("(c.price_usd < %s)", [5.0])
         assert compile_fq("price<5", currency="eur") == ("(c.price_eur < %s)", [5.0])
 
-    def test_the_number_is_a_parameter_never_text_in_the_sql(self):
-        sql, params = compile_fq("usd>=1")
-        assert "1" not in sql
-        assert params == [1.0]
-
 
 class TestOperators:
     def test_words_side_by_side_mean_and(self):

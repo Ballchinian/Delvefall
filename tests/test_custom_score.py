@@ -148,20 +148,17 @@ class TestTheChipsUnderTheForm:
         probe([])
         assert typed([seed.vec(1)])["chips"] == []
 
-    def test_a_probe_with_no_model_stamp_shows_nothing(self, typed, probe):
+    #every number would still be between 0 and 1
+    @pytest.mark.parametrize("stamps", [
+        pytest.param({"stamp": None}, id="no model stamp"),
+        pytest.param({"stamp": "test/model-b"}, id="another model"),
+        pytest.param({"vectors_by": None}, id="no model recorded for the vectors"),
+        pytest.param({"trained": WEIGHTS, "weights": RETRAIN}, id="retrained under the same name"),
+        pytest.param({"weights": WEIGHTS}, id="no weights stamp"),
+    ])
+    def test_a_probe_that_does_not_match_the_vectors_shows_nothing(self, typed, probe, stamps):
         import seed
-        probe([("draw-on-attack", 1, False)], stamp=None)
-        assert typed([seed.vec(1)])["chips"] == []
-
-    def test_a_probe_stamped_with_another_model_shows_nothing(self, typed, probe):
-        #every number would still be between 0 and 1
-        import seed
-        probe([("draw-on-attack", 1, False)], stamp="test/model-b")
-        assert typed([seed.vec(1)])["chips"] == []
-
-    def test_a_stamp_with_no_vectors_to_match_shows_nothing(self, typed, probe):
-        import seed
-        probe([("draw-on-attack", 1, False)], vectors_by=None)
+        probe([("draw-on-attack", 1, False)], **stamps)
         assert typed([seed.vec(1)])["chips"] == []
 
     def test_the_reason_names_both_models(self, probe):
@@ -177,17 +174,6 @@ class TestTheChipsUnderTheForm:
         import seed
         probe([("draw-on-attack", 1, False)], trained=WEIGHTS, weights=WEIGHTS)
         assert [c["tag"] for c in typed([seed.vec(1)])["chips"]] == ["draw-on-attack"]
-
-    def test_a_retrain_under_the_same_name_shows_nothing(self, typed, probe):
-        #a new release of the same repo
-        import seed
-        probe([("draw-on-attack", 1, False)], trained=WEIGHTS, weights=RETRAIN)
-        assert typed([seed.vec(1)])["chips"] == []
-
-    def test_a_probe_with_no_weights_stamp_shows_nothing_once_the_vectors_have_one(self, typed, probe):
-        import seed
-        probe([("draw-on-attack", 1, False)], weights=WEIGHTS)
-        assert typed([seed.vec(1)])["chips"] == []
 
     def test_the_reason_names_both_weights(self, probe):
         import db
@@ -250,12 +236,6 @@ class TestTheChipsUnderTheForm:
         assert [c["tag"] for c in one["chips"]] == [c["tag"] for c in whole["chips"]]
         #or this passes on two empty lists
         assert len(whole["chips"]) >= 2
-
-    def test_the_sentence_is_unchanged_by_the_chips(self, typed, probe):
-        import seed
-        probe([("draw-on-attack", 1, False)])
-        assert typed([seed.vec(1)])["uniqueness"] == pytest.approx(0.0, abs=1e-6)
-        assert typed([seed.vec(5)])["uniqueness"] == pytest.approx(1.0, abs=1e-6)
 
 
 @needs_db

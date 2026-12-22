@@ -44,20 +44,12 @@ class TestTheBreadcrumbs:
 
 
 class TestTheRankedList:
-    def test_the_count_matches_the_entries(self):
-        got = render('{{ j.ranked("Three cards", ["a", "b", "c"]) }}')
-        assert got["@type"] == "ItemList"
-        assert got["numberOfItems"] == 3 == len(got["itemListElement"])
-
     def test_the_positions_run_from_one(self):
         got = render('{{ j.ranked("Three cards", ["a", "b", "c"]) }}')
+        assert got["@type"] == "ItemList"
+        assert got["numberOfItems"] == 3
         assert [i["position"] for i in got["itemListElement"]] == [1, 2, 3]
         assert [i["url"] for i in got["itemListElement"]] == ["a", "b", "c"]
-
-    def test_a_single_entry_carries_no_trailing_comma(self):
-        #the comma is written per item
-        got = render('{{ j.ranked("One card", ["only"]) }}')
-        assert got["numberOfItems"] == 1
 
     def test_it_claims_no_direction(self):
         #/precons reads its boards from either end

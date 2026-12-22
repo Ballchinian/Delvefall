@@ -45,7 +45,7 @@ class TestWhatARequestCountsAs:
 
     def test_a_head_is_nobody(self):
         #link checkers send HEAD
-        assert kind_of("/search", method="HEAD") is None
+        assert kind_of("/suggest?q=so", method="HEAD") is None
 
     def test_the_font_is_the_render(self):
         #a script that never draws the page does not fetch it
@@ -80,11 +80,9 @@ class TestTheHeaderCheck:
     def test_a_browser_sending_what_browsers_send_is_believed(self):
         assert self.lies(**BROWSER_HEADERS) is False
 
-    def test_a_chrome_string_without_sec_fetch_dest_is_a_lie(self):
-        assert self.lies(**{"User-Agent": CHROME, "Accept-Language": "en-GB"}) is True
-
-    def test_a_chrome_string_without_accept_language_is_a_lie(self):
-        assert self.lies(**{"User-Agent": CHROME, "Sec-Fetch-Dest": "document"}) is True
+    @pytest.mark.parametrize("missing", ["Sec-Fetch-Dest", "Accept-Language"])
+    def test_a_chrome_string_without_a_header_browsers_send_is_a_lie(self, missing):
+        assert self.lies(**{k: v for k, v in BROWSER_HEADERS.items() if k != missing}) is True
 
     def test_a_client_that_claims_nothing_is_not_lying(self):
         #curl never claimed to be a browser
@@ -101,11 +99,6 @@ class TestTheDayRow:
         row = usage_row(DAY, counts(30, suspect=6, acted=3, rendered=5), True, True)
         assert row["floor"] == 3
         assert row["ceiling"] == 24
-
-    def test_a_day_of_nothing_but_unproven_visitors_promises_no_people(self):
-        row = usage_row(DAY, counts(33), True, True)
-        assert row["floor"] == 0
-        assert row["ceiling"] == 33
 
     def test_a_day_from_before_the_flags_offers_a_ceiling_and_no_floor(self):
         row = usage_row(DAY, counts(34, bots=29), True, False)

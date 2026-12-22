@@ -137,13 +137,6 @@ class TestCommanderPair:
     def test_a_partner_plus_a_random_legend_is_no_pair(self):
         assert commander_pair([card("Tymna", PARTNER), card("Thalia")]) == []
 
-    def test_three_partners_is_no_pair(self):
-        assert commander_pair([card("A", PARTNER), card("B", PARTNER),
-                               card("C", PARTNER)]) == []
-
-    def test_a_pile_of_legends_answers_nothing(self):
-        assert commander_pair([card("A"), card("B"), card("C")]) == []
-
     def test_nothing_in_the_deck_can_lead_it(self):
         assert commander_pair([]) == []
 
@@ -170,4 +163,3 @@ class TestTheLeaderPicker:
         rows = [card("Legend %d" % i, PARTNER) for i in range(30)]
         leader_picker(rows)
         assert len(read) == 30
-

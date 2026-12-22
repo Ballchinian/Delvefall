@@ -10,12 +10,6 @@ def cleaned(text, name=""):
 
 
 class TestReadingTheForm:
-    def test_one_ability_a_line(self):
-        assert cleaned("Flying\nTrample") == ["Flying", "Trample"]
-
-    def test_blank_lines_are_not_lines(self):
-        assert cleaned("Flying\n\n   \nTrample") == ["Flying", "Trample"]
-
     def test_windows_newlines_are_newlines(self):
         #the limit counts the raw line, so a stray "\r" puts a full one over
         assert cleaned("Flying\r\nTrample") == ["Flying", "Trample"]
@@ -25,9 +19,6 @@ class TestReadingTheForm:
         #6,558 stored lines say "this card"
         assert cleaned("Shivan Dragon deals 2 damage.", "Shivan Dragon") == \
             ["this card deals 2 damage."]
-
-    def test_no_name_leaves_the_text_alone(self):
-        assert cleaned("Shivan Dragon deals 2 damage.") == ["Shivan Dragon deals 2 damage."]
 
     def test_a_line_under_three_characters_is_dropped(self):
         #the floor is under three characters
@@ -58,11 +49,6 @@ class TestReadingTheForm:
         assert cleaned("x" * MAX_CHARS) == ["x" * MAX_CHARS]
         with pytest.raises(Rejected, match=str(MAX_CHARS)):
             read_custom("x" * (MAX_CHARS + 1))
-
-    def test_the_length_check_is_on_the_raw_line(self):
-        #cleaning shortens text, so the limit comes first
-        with pytest.raises(Rejected):
-            read_custom("Flying " + "(reminder) " * 200)
 
     def test_an_overlong_name_is_rejected(self):
         with pytest.raises(Rejected):

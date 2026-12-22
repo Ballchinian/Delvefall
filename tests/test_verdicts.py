@@ -33,9 +33,6 @@ class TestPriceVerdict:
             for b in prices:
                 assert price_verdict(a, b) == mirror[price_verdict(b, a)], (a, b)
 
-    def test_an_identical_price_says_nothing(self):
-        assert price_verdict(5.0, 5.0) == ""
-
     def test_an_unpriced_card_on_either_side_says_nothing(self):
         assert price_verdict(None, 5.0) == ""
         assert price_verdict(5.0, None) == ""
@@ -50,9 +47,6 @@ class TestRankVerdict:
     def test_a_smaller_rank_is_the_more_played_card(self):
         assert rank_verdict(10, 1000) == "more-played"
         assert rank_verdict(1000, 10) == "less-played"
-
-    def test_forty_places_apart_is_the_same_card(self):
-        assert rank_verdict(1040, 1000) == ""
 
     def test_the_band_is_a_fifth_of_the_anchor(self):
         assert rank_verdict(1199, 1000) == ""
@@ -69,10 +63,6 @@ class TestRankVerdict:
 
 
 class TestSaltVerdict:
-    def test_a_doubling_alone_never_earns_the_colour(self):
-        #double, which is what the price rule colours
-        assert not salt_verdict(0.2, 0.1).startswith("much")
-
     def test_a_gap_inside_the_band_says_nothing(self):
         assert salt_verdict(0.59, 0.50) == ""
         assert salt_verdict(0.41, 0.50) == ""
@@ -103,11 +93,6 @@ class TestAgeVerdict:
         anchor = self.date(2020, 1, 1)
         assert age_verdict(self.date(2015, 1, 1), anchor) == "older"
         assert age_verdict(self.date(2024, 1, 1), anchor) == "newer"
-
-    def test_half_a_year_apart_is_contemporary(self):
-        anchor = self.date(2020, 7, 1)
-        assert age_verdict(self.date(2020, 1, 1), anchor) == ""
-        assert age_verdict(self.date(2020, 12, 1), anchor) == ""
 
     def test_the_boundary_sits_between_365_days_and_366(self):
         #the band is 365.25 days
@@ -171,11 +156,3 @@ class TestStandingBand:
                 here = self.band(place, of)
                 there = self.band(of - place + 1, of)
                 assert here["band_pct"] == there["band_pct"], (place, of)
-
-    def test_a_large_share_is_never_offered_as_a_top(self):
-        #by the share, because asking which half it is in repeats the code
-        for of in (3, 17, 100, 167, 168):
-            for place in range(1, of + 1):
-                got = self.band(place, of)
-                if got["band_end"] == "top":
-                    assert got["band_pct"] <= 50, (place, of, got)

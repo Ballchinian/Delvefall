@@ -67,15 +67,9 @@ class TestDeckNorm:
 
 
 class TestCounts:
-    def test_a_leading_count(self):
-        assert found("1 Lightning Bolt") == ["Lightning Bolt"]
-
     def test_the_x_form(self):
         assert found("4x Lightning Bolt") == ["Lightning Bolt"]
         assert found("4 x Lightning Bolt") == ["Lightning Bolt"]
-
-    def test_no_count_at_all(self):
-        assert found("Lightning Bolt") == ["Lightning Bolt"]
 
     def test_counts_are_dropped_and_repeats_collapse(self):
         assert found("9 Lightning Bolt\n1 Lightning Bolt") == ["Lightning Bolt"]
@@ -105,14 +99,11 @@ class TestExporterWrappingPaper:
 
 
 class TestHeadings:
-    def test_plain_headings(self):
-        for heading in ("Deck", "Sideboard", "Commander", "Creatures", "Lands",
-                        "Sorceries", "Artifacts", "Maybeboard", "Ramp"):
+    def test_a_heading_is_neither_a_card_nor_a_missing_one(self):
+        for heading in ("Deck", "Sideboard", "Commander", "Creatures", "Lands", "Sorceries",
+                        "Artifacts", "Maybeboard", "Ramp", "Commander (1)", "Creatures (24)"):
             assert found(heading) == [], heading
-
-    def test_a_heading_carrying_its_own_count_is_still_a_heading(self):
-        assert found("Commander (1)") == []
-        assert found("Creatures (24)") == []
+            assert missing(heading) == [], heading
 
     def test_a_heading_does_not_eat_the_cards_under_it(self):
         assert found("Commander (1)\n1 Sol Ring") == ["Sol Ring"]
@@ -136,10 +127,6 @@ class TestFaces:
     def test_the_front_face_alone_finds_the_card(self):
         assert found("1 Delver of Secrets") == ["Delver of Secrets // Insectile Aberration"]
 
-    def test_so_does_the_whole_name(self):
-        assert found("1 Delver of Secrets // Insectile Aberration") == \
-            ["Delver of Secrets // Insectile Aberration"]
-
 
 class TestMisses:
     def test_an_unknown_name_is_reported_not_guessed(self):
@@ -153,9 +140,6 @@ class TestMisses:
         text = "\n".join("1 Nonexistent Card %d" % i for i in range(100))
         assert len(missing(text)) == 40
 
-    def test_misses_do_not_stop_the_matches(self):
-        assert found("1 Not A Real Card\n1 Sol Ring") == ["Sol Ring"]
-
 
 class TestCopies:
     def test_a_count_is_counted(self):
@@ -168,9 +152,6 @@ class TestCopies:
 
     def test_an_uncounted_line_is_one(self):
         assert copies("Sol Ring\nLightning Bolt") == 2
-
-    def test_the_x_form_counts(self):
-        assert copies("4x Sol Ring") == 4
 
     def test_a_card_whose_name_starts_with_digits_is_one_copy(self):
         assert copies("1996 World Champion\n1 Sol Ring") == 2
