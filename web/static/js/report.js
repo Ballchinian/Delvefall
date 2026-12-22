@@ -16,10 +16,12 @@ export function wireReports(opts) {
     var suggest = document.getElementById("report-suggest");
     var tagPick = document.getElementById("report-tag-pick");
     var kind = "";
+    var opener = null;   //what opened the bar, which takes the focus back
     var flagged = null;  //{id, name, el} of the card a misplaced report is about
 
     function open(want, flag) {
         if (flagged) flagged.el.classList.remove("flagged");
+        opener = document.activeElement;
         kind = want;
         flagged = flag || null;
         if (kind === "tag") {
@@ -53,7 +55,15 @@ export function wireReports(opts) {
         kind = "";
         bar.hidden = true;
         if (suggest) suggest.style.display = "none";
+        if (opener) opener.focus({preventScroll: true});
     }
+
+    //captured, so an open suggestion list is still open here and takes the first
+    //escape for itself
+    bar.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" || (suggest && suggest.style.display === "block")) return;
+        close();
+    }, true);
 
     function say(text, good) {
         msg.textContent = text;

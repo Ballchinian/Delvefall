@@ -128,11 +128,11 @@
                     <option value="asc" {% if sort_dir == 'asc' %}selected{% endif %}>{{ spec.asc[1] if spec.asc }}</option>
                     <option value="desc" {% if sort_dir == 'desc' %}selected{% endif %}>{{ spec.desc[1] if spec.desc }}</option>
                 </select>
-                <select name="sort" aria-label="sort results by">
+                <label class="sort-by">Sorted by <select name="sort">
                     {% for key, spec in sort_fields.items() %}
                     <option value="{{ key }}" {% if key == sort_field %}selected{% endif %}>{{ spec.label }}</option>
                     {% endfor %}
-                </select>
+                </select></label>
                 <button type="submit">Apply</button>
             </span>
         </div>

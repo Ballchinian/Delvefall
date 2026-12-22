@@ -68,6 +68,7 @@ import { el, pairCard } from "dom";
         if (!tile) return;
         var fresh = pairCard(s.out);
         fresh.dataset.oid = s.out.oracle_id || "";
+        fresh.setAttribute("role", "listitem");
         /* is-over is a fact about POSITION, which has not changed */
         if (tile.classList.contains("is-over")) fresh.classList.add("is-over");
         tile.replaceWith(fresh);

@@ -1,18 +1,9 @@
 {# the shared filter controls, included inside a <form> by /search and /unique.
-   the box up front takes scryfall style syntax, the widgets live in the fold
-   behind it.
+   the box takes scryfall style syntax, the widgets live in the fold before it.
 
    a narrowing filter is not on the page until you add it, so a widget you can
    see is a widget that applies. the eligibility toggles are the exception,
    they are there from the start #}
-{# not a duplicate of the placeholder: a placeholder is only the accessible
-   name until somebody types, and then it is gone #}
-<input class="filter-query" type="text" name="fq" aria-label="narrow these results"
-    placeholder='Narrow these results, e.g. o:draw -t:creature usd&lt;=5'
-    title="scryfall syntax, applied to the results: o: rules text, t: type, id: color identity, otag: community tags, usd/eur/gbp and mv bounds. minus negates anything, or/and and parentheses work. the full syntax is on the guide"
-    value="{{ request.args.get('fq', '') }}">
-{# under the box it explains, not inside the fold #}
-<p class="adv-help"><a href="/guide#filters">what syntax from scryfall do we use</a></p>
 {# the ones that arrive already added are the ones the url carries a value for #}
 {% set on_colors = request.args.getlist('colors') | length > 0 %}
 {% set on_price = request.args.get('pmin') or request.args.get('pmax') %}
@@ -229,3 +220,11 @@
     });
 })();
 </script>
+<div class="filter-narrow">
+    <label for="filter-query">Narrow</label>
+    <input class="filter-query" id="filter-query" type="text" name="fq"
+        placeholder='o:draw -t:creature usd&lt;=5'
+        title="scryfall syntax, applied to the results: o: rules text, t: type, id: color identity, otag: community tags, usd/eur/gbp and mv bounds. minus negates anything, or/and and parentheses work. the full syntax is on the guide"
+        value="{{ request.args.get('fq', '') }}">
+    <p class="adv-help"><a href="/guide#filters">what syntax from scryfall do we use</a></p>
+</div>

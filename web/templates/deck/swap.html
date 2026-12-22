@@ -50,7 +50,6 @@
                 {%- if pair == (axis, direction) %} selected{% endif %}>{{ spec.goal }}</option>
             {% endfor %}
         </select>
-        {# no-js fallback, hidden once the script can submit on change #}
         <button type="submit" id="swap-axis-go">Walk it again</button>
     </form>
 
@@ -104,7 +103,7 @@
         {% with mode = 'swap' %}{% include "partials/reportbar.html" %}{% endwith %}
 
         {# every figure carries its verdict against the card leaving #}
-        <div class="card-grid swap-grid" id="swap-options"></div>
+        <div class="card-grid swap-grid" id="swap-options" role="list"></div>
         {# already in the page: the server sends the whole list and the browser
            reveals a batch, so this costs no round trip #}
         <div class="load-more-wrap">
@@ -130,7 +129,7 @@
     </div>
 
     {# the deliverable: without a list to paste back, the session evaporates #}
-    <div id="swap-done" hidden>
+    <div id="swap-done" tabindex="-1" hidden>
         {# was a second copy here with its own ids, which is how this page and
            /deck/view came to disagree about the heading and about whether a
            card could be put back.

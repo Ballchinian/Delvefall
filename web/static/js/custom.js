@@ -6,11 +6,14 @@
 //in it belongs to a printed card: the reports, the line picker, the tag chips
 //and the recent-search list, none of which a card somebody typed has.
 
-import { el, resultCard } from "dom";
-import { hold, keep } from "place";
+import { announce, announceMore, announceResults, el, resultCard } from "dom";
+import { hold, holdFilters, keep } from "place";
+import { wireSort } from "sort";
 
 //before anything below can change the page height under it
-keep();
+if (keep()) {
+    announceResults();
+}
 
 var form = document.querySelector(".custom-form");
 var text = document.getElementById("custom-text");
@@ -123,15 +126,15 @@ previewRules.addEventListener("click", function(e) {
     }));
     //the answer is the same page with the card where it was, as /search keeps its
     //anchor card, not the top of it
-    hold("#preview-rules");
+    hold("#preview-rules", '.oracle-line[data-idx="' + idx + '"]');
     form.requestSubmit();
 });
 
 /*
     one question at a time. every submit parks a server thread for as long as
     the matcher takes, up to 90s on a cold wake, and a wake measures 7 to 13s
-    with nothing else on screen. the line clicks, the sort and apply all
-    submit through here
+    with nothing else on screen. the line clicks and apply submit
+    through here
 */
 var go = form.querySelector(".custom-go button");
 var goLabel = go.textContent;
@@ -144,6 +147,10 @@ form.addEventListener("submit", function(e) {
         return;
     }
     submitting = true;
+    if ((e.submitter || document.activeElement).closest(".filter-bar") ||
+        document.activeElement.closest(".filter-bar")) {
+        holdFilters();
+    }
     go.disabled = true;
     go.textContent = "Finding the closest cards...";
     if (!waiting) {
@@ -168,40 +175,9 @@ window.addEventListener("pageshow", function(e) {
 nameBox.addEventListener("input", paint);
 text.addEventListener("input", paint);
 
-/*
-    the sort applies itself, for the reason it does on /search: it sits outside
-    the filters panel, and people changed it, saw nothing happen and reported it
-    broken.
-
-    the direction's wording belongs to whichever field is picked, so changing
-    the field rewrites its options and resets it to that field's own end. without
-    the reset the old value rides along with the submit, and moving from price
-    to salt would ask for the least salty first
-*/
-var sortSel = form.querySelector('select[name="sort"]');
-var dirSel = form.querySelector('select[name="dir"]');
-
-if (sortSel && window.SORT_DIRS) {
-    sortSel.onchange = function() {
-        var spec = window.SORT_DIRS[this.value] || {};
-        if (!spec.asc) {
-            //no direction to offer, and disabled so it stays out of the post
-            dirSel.hidden = true;
-            dirSel.disabled = true;
-        } else {
-            dirSel.options[0].textContent = spec.asc[1];
-            dirSel.options[1].textContent = spec.desc[1];
-            dirSel.value = spec["default"] || "desc";
-            dirSel.hidden = false;
-            dirSel.disabled = false;
-        }
-        hold(".filter-bar");
-        form.requestSubmit();
-    };
-    dirSel.onchange = function() {
-        hold(".filter-bar");
-        form.requestSubmit();
-    };
+var bar = form.querySelector(".filter-bar");
+if (bar) {
+    wireSort(bar);
 }
 
 /* a box inside a shut panel cannot be focused, so the browser refuses to submit
@@ -262,13 +238,15 @@ function loadNext() {
                 offset = 0;
                 //a labelled divider per band, so the drop is never silent
                 if (data.results.length) {
-                    el("div", "weak-divider", grid, words);
+                    el("div", "weak-divider", grid, words).setAttribute("role", "listitem");
                 }
             }
-            data.results.forEach(function(r) {
+            var added = data.results.map(function(r) {
                 //no anchor and no flag: there is no searched card for a price to
                 //be cheaper than, and none to report a bad match against
-                grid.appendChild(resultCard(r, "", {flag: false}));
+                var card = resultCard(r, "", {flag: false});
+                card.setAttribute("role", "listitem");
+                return grid.appendChild(card);
             });
             //the fresh frames need their rotate/flip/transform buttons
             enhanceCardFrames(grid);
@@ -285,12 +263,14 @@ function loadNext() {
                 //truly nothing left, no point keeping the button around
                 btn.remove();
             }
+            announceMore(added, btn);
             return data;
         })
         .catch(function() {
             //a sleeping model or a network hiccup shouldn't strand the button
             //on "Loading...", and pressing it again is the right next move
             btn.textContent = resting;
+            announce("Couldn't load more cards. Try again.");
             return null;
         })
         .finally(function() {

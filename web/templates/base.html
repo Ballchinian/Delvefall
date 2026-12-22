@@ -64,7 +64,8 @@
             "decks": "{{ static_url('js/decks.js') }}",
             "report": "{{ static_url('js/report.js') }}",
             "changes": "{{ static_url('js/changes.js') }}",
-            "place": "{{ static_url('js/place.js') }}"
+            "place": "{{ static_url('js/place.js') }}",
+            "sort": "{{ static_url('js/sort.js') }}"
         }}
         </script>
     </head>
@@ -74,21 +75,21 @@
            so without it every page starts with the same six stops #}
         <a class="skip-link" href="#main">Skip to the content</a>
 
-        {# the home page swaps this whole strip out for its big centered search #}
         {% block header %}
         <header>
             <div class="header-inner">
-                {# the outline variant: the plain tray is the header's own ink #}
-                <img class="logo" src="{{ static_url('DelvefallLogoOutline.png') }}" alt="Delvefall logo" width="50" height="50">
                 <a class="site-name" href="/">Delvefall</a>
+                {# the home page empties this block, its own search is the page #}
+                {% block headersearch %}
                 {# no autofocus on purpose: on a results page space and the
                    arrow keys would type instead of scroll, and phones would pop
-                   the keyboard over the results. press / to focus it #}
+                   the keyboard over the results #}
                 <form action="/search" method="get" class="search-form" autocomplete="off">
                     <input type="text" name="q" placeholder="Search for a card by name..." aria-label="card name" value="{{ query or '' }}">
                     <button type="submit">Search</button>
                     <div id="suggestions"></div>
                 </form>
+                {% endblock %}
                 {# once here, rendered twice below: the desktop row and the
                    collapsed menu. only one is ever displayed, so screen readers
                    meet one nav and a new link lands in both #}
@@ -102,10 +103,10 @@
                     <a href="/precons">Precons</a>
                     <a href="/guide">How it works</a>
                 {% endset %}
-                <nav class="header-links">{{ nav_items }}</nav>
+                <nav class="header-links" aria-label="Main">{{ nav_items }}</nav>
                 <details class="nav-menu">
-                    <summary aria-label="site menu">Menu</summary>
-                    <nav class="nav-menu-panel">{{ nav_items }}</nav>
+                    <summary>Menu</summary>
+                    <nav class="nav-menu-panel" aria-label="Main">{{ nav_items }}</nav>
                 </details>
             </div>
         </header>
@@ -115,17 +116,17 @@
             {% block content %}{% endblock %}
         </main>
 
+        {# WCAG 4.1.3: scripts write here what changed, dom.js announce() #}
+        <p class="sr-only" id="live" role="status"></p>
+
         {# every page that shows card data carries this, which is what the fan
-           content policy and scryfall's terms ask for. the home page overrides
-           the block empty, it shows none #}
+           content policy and scryfall's terms ask for #}
         {% block footer %}
         <footer>
             <p>Card data and images from <a href="https://scryfall.com">Scryfall</a>.
             The concept tags come from <a href="https://tagger.scryfall.com">Scryfall Tagger</a>,
             applied by hand by its volunteers.
             Unofficial Fan Content, not approved or endorsed by Wizards of the Coast.</p>
-            {# the ask sits here and at the foot of a read deck, never on the
-               landing page, where nobody has been given anything yet #}
             <p class="footer-links"><a href="/privacy">Privacy</a>
             <a href="/support">Support</a></p>
         </footer>

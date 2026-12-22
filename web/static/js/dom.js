@@ -13,6 +13,30 @@ export function el(tag, cls, parent, text) {
     return node;
 }
 
+export function announce(text) {
+    document.getElementById("live").textContent = text;
+}
+
+//what a reload brought back: the page's own complaint, or how many cards. late,
+//because a live region filled while the page loads is not read out
+export function announceResults() {
+    var said = Array.prototype.map.call(document.querySelectorAll(".message"), function (m) {
+        return m.textContent.trim();
+    });
+    var n = document.querySelectorAll(".results-grid .result").length;
+    setTimeout(function () {
+        announce(said.join(" ") || n + (n === 1 ? " card" : " cards") + " shown");
+    }, 500);
+}
+
+//the cards load more added, and the focus moved on when its button is gone
+export function announceMore(cards, btn) {
+    var n = document.querySelectorAll(".results-grid .result").length;
+    announce(cards.length + " more" + (cards.length === 1 ? " card" : " cards") +
+             " loaded, " + n + " shown");
+    if (!btn.isConnected && cards.length) cards[0].querySelector(".card-name").focus();
+}
+
 //data-card is what base.html reads to wire the ctrl-click out to scryfall.
 //parent is OPTIONAL: leaving it out hands back a detached link rather than
 //throwing, which is what one of the two callers wants
@@ -24,6 +48,17 @@ export function cardLink(name, cls, parent) {
     a.textContent = name;
     if (parent) parent.appendChild(a);
     return a;
+}
+
+//a figure's meaning in words, for whoever cannot see its icon, arrow or tooltip
+function spoken(parent, text) {
+    el("span", "sr-only", parent, text);
+}
+
+function arrow(cls, parent, up) {
+    var mark = el("span", cls, parent, up ? "↑" : "↓");
+    mark.setAttribute("aria-hidden", "true");
+    return mark;
 }
 
 //ONE result card, for every page that draws one out of json.
@@ -52,9 +87,12 @@ export function resultCard(c, against, opts) {
     a.dataset.card = c.name;
     if (c.scryfall_uri) a.dataset.scryfall = c.scryfall_uri;
     a.title = "search " + c.name + " here. ctrl-click to open it on scryfall";
+    //the name under it is the same link, so the picture is not a second stop
+    a.tabIndex = -1;
+    a.setAttribute("aria-hidden", "true");
     var img = el("img", "", a);
     img.src = c.image;
-    img.alt = c.name;
+    img.alt = "";
     img.width = 488;   //scryfall's normal size, same as the
     img.height = 680;  //server-rendered cards declare
     img.loading = "lazy";
@@ -67,13 +105,12 @@ export function resultCard(c, against, opts) {
         flag.dataset.name = c.name;
     }
 
-    var name = el("div", "result-name", div);
-    el("span", "card-name", name, c.name).title = c.name;
+    var head = el("div", "result-head", div);
     //`percent` on a search result, `match` on a swap candidate: two names for
     //the badge, and a saved pair has neither
     var pct = c.percent !== undefined ? c.percent : c.match;
     if (pct !== undefined) {
-        var badge = el("span", "percent" + (c.concept_only ? " concept" : ""), name, pct + "%");
+        var badge = el("span", "percent" + (c.concept_only ? " concept" : ""), head, pct + "% match");
         if (c.blended) {
             badge.title = "rules text " + c.mech_pct + "%, concepts " + c.concept_pct +
                 "%, evenly blended";
@@ -86,34 +123,44 @@ export function resultCard(c, against, opts) {
         return figure ? " at " + figure : "";
     }
 
-    if (c.price || c.rank || c.salt || c.age) {
-        var row = el("div", "result-price", div);
-        if (c.price) {
-            var price = el("span", "price-figure " + (against && c.price_vs || ""), row, c.price);
-            if (against && c.price_vs) {
-                price.title = c.price_vs.replace("-", " ") + " than " + against + at(anchor.price);
-                el("span", "price-vs", price, c.price_vs.indexOf("cheaper") > -1 ? "↓" : "↑");
-            }
+    if (c.price) {
+        var price = el("span", "price-figure " + (against && c.price_vs || ""), head, c.price);
+        if (against && c.price_vs) {
+            price.title = c.price_vs.replace("-", " ") + " than " + against + at(anchor.price);
+            arrow("price-vs", price, c.price_vs.indexOf("cheaper") === -1);
+            spoken(price, ", " + c.price_vs.replace("-", " "));
         }
+    }
+
+    var title = cardLink(c.name, "card-name", el("h3", "result-name", div));
+    if (c.scryfall_uri) title.dataset.scryfall = c.scryfall_uri;
+
+    if (c.rank || c.salt || c.age) {
+        var row = el("div", "result-price", div);
         if (c.rank) {
-            var rank = el("span", "result-rank", row, c.rank);
+            var rank = el("span", "result-rank", row);
+            spoken(rank, "play rank ");
+            rank.appendChild(document.createTextNode(c.rank));
             rank.title = "play rate: edhrec's rank for how often this card is played in " +
                 "commander, where #1 is the most played card in the format";
             if (against && c.rank_vs) {
-                el("span", "rank-vs", rank, c.rank_vs === "more-played" ? "↑" : "↓")
+                arrow("rank-vs", rank, c.rank_vs === "more-played")
                     .title = (c.rank_vs === "more-played" ? "more" : "less") + " played than " +
                         against + at(anchor.rank);
+                spoken(rank, ", " + c.rank_vs.replace("-", " "));
             }
         }
         //empty means the card has no score at all, not that it is mild
         if (c.salt) {
             var salt = el("span", "result-salt " + (against && c.salt_vs || ""), row);
             el("i", "salt-mark", salt).setAttribute("aria-hidden", "true");
+            spoken(salt, "salt ");
             salt.appendChild(document.createTextNode(c.salt));
             if (against && c.salt_vs) {
-                salt.title = c.salt_vs.replace("-", " ").replace("milder", "less salty") +
-                    " than " + against + at(anchor.salt);
-                el("span", "salt-vs", salt, c.salt_vs.indexOf("milder") > -1 ? "↓" : "↑");
+                var verdict = c.salt_vs.replace("-", " ").replace("milder", "less salty");
+                salt.title = verdict + " than " + against + at(anchor.salt);
+                arrow("salt-vs", salt, c.salt_vs.indexOf("milder") === -1);
+                spoken(salt, ", " + verdict);
             } else {
                 salt.title = "salt " + c.salt + " out of about 3, from edhrec's salt survey, " +
                     "where players vote on the cards they least enjoy facing";
@@ -122,10 +169,13 @@ export function resultCard(c, against, opts) {
         //an arrow and NEVER a colour: older and newer are not better and worse,
         //so there is a direction to point and no verdict to spend red on
         if (c.age) {
-            var age = el("span", "result-age", row, c.age);
+            var age = el("span", "result-age", row);
+            spoken(age, "age ");
+            age.appendChild(document.createTextNode(c.age));
             if (against && c.age_vs) {
                 age.title = c.age_vs + " than " + against + at(anchor.age);
-                el("span", "age-vs", age, c.age_vs === "older" ? "↑" : "↓");
+                arrow("age-vs", age, c.age_vs === "older");
+                spoken(age, ", " + c.age_vs);
             } else {
                 age.title = "card age: how long ago this card was first printed, counted " +
                     "from its earliest printing, so a reprint does not make an old card new";
@@ -135,13 +185,15 @@ export function resultCard(c, against, opts) {
 
     if (c.their_line) {
         var ml = el("div", "match-line", div);
-        manaFill(ml, '"' + c.their_line + '"');
+        manaFill(ml, c.their_line);
         ml.title = (against ? "matches " + against + "'s line: " : "matches your card's line: ") +
             c.our_line + (c.matched_back ? " (printed on the back face, shown here)" : "");
     }
     if (c.more_count) {
-        el("div", "more-lines", div, "+" + c.more_count + " more matching " +
-            (c.more_count === 1 ? "line" : "lines")).title = c.more_text;
+        var more = el("details", "more-lines", div);
+        el("summary", "", more, "+" + c.more_count + " more matching " +
+            (c.more_count === 1 ? "line" : "lines"));
+        el("p", "", more, c.more_text);
     }
     if (c.concept_tags) {
         //no percentage alongside: the card already prints its match on the badge

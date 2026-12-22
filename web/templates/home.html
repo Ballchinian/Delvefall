@@ -11,7 +11,7 @@
    to 220 and was cut mid-sentence #}
 {% block metadesc %}Type a Magic card name and get every similar MTG card, ranked by how close. Plus the game's most unique cards, and your Commander deck against every precon.{% endblock %}
 
-{% block bodyclass %}home{% endblock %}
+{% block bodyclass %}wide home on-dark{% endblock %}
 
 {# json-ld only claims what the page itself backs up #}
 {% block head_extra %}
@@ -44,95 +44,85 @@
 </script>
 {% endblock %}
 
-{# no header strip, the hero below is the search and the logo would be twice #}
-{% block header %}{% endblock %}
-
-{# no attribution footer, this page shows no card data #}
-{% block footer %}{% endblock %}
+{% block headersearch %}{% endblock %}
 
 {% block content %}
-    <div class="home-hero">
-        {# REAL anchors, not built by the script: this page is the front door and
-           the chips are the only thing on it that links to a card, so a crawler
-           that runs no javascript met a landing page pointing at nothing. the
-           script at the foot relabels them, it never creates them.
-           the slots live here rather than in the script for the same reason #}
-        <div id="recent-floats">
-            {% for slot in [
-                {"top": "12%", "left": "6%"},
-                {"top": "18%", "right": "6%"},
-                {"top": "30%", "left": "12%"},
-                {"top": "9%", "right": "26%"},
-                {"top": "72%", "left": "9%"},
-                {"top": "76%", "right": "9%"},
-                {"top": "88%", "left": "28%"},
-                {"top": "85%", "right": "30%"}
-            ] %}{% if loop.index0 < seeds | length %}{% set name = seeds[loop.index0] %}
-            <a class="float-chip" href="/search?q={{ name | urlencode }}" title="try {{ name }}"
-               style="top: {{ slot.top }}; {% if slot.left %}left: {{ slot.left }}{% else %}right: {{ slot.right }}{% endif %}">{{ name }}</a>
-            {% endif %}{% endfor %}
-        </div>
-
-        {# the outline variant: the plain logo's tray is the same ink as the
-           hero and the silhouette drowned in it #}
-        <img class="home-logo" src="{{ static_url('DelvefallLogoOutline.png') }}" alt="Delvefall logo" width="90" height="90" fetchpriority="high">
-        {# the h1 is the TAGLINE, not the brand. google rewrites titles off the
-           h1, and a one word brand h1 invites it to throw away a descriptive
-           title and print "Delvefall". only the tags swapped, the classes carry
-           the look, and style-ink.css holds the font weights that used to come
-           from the elements #}
-        <div class="home-title">Delvefall</div>
-        <h1 class="home-tag">Type a Magic card name and get every card that does the same thing.
-        No syntax to learn, nothing to look up.</h1>
-
+<div class="split home-top">
+    <div class="home-find">
+        {# the h1 is what the page does and not the brand. google rewrites titles
+           off the h1, and a one word brand h1 invites it to print "Delvefall" #}
+        <h1>Find Magic cards that do the same thing.</h1>
         <form action="/search" method="get" class="search-form home-search" autocomplete="off">
-            <input type="text" name="q" placeholder="Search for a card by name..." aria-label="card name" autofocus>
-            <button type="submit">Search</button>
-            <div id="suggestions"></div>
+            <div class="home-field">
+                <label for="home-q">Card name</label>
+                <input id="home-q" type="text" name="q" autofocus>
+                <div id="suggestions"></div>
+            </div>
+            <button type="submit">Find similar cards</button>
         </form>
+        <p>Delvefall compares the rules text of every card, so you can find a cheaper copy,
+        a spare, or one your group hasn't seen.</p>
+        {# filled by the script below from this browser's own history #}
+        <p class="home-recent" id="home-recent" hidden>You looked up: </p>
+    </div>
 
-        {# this page hides the header, so this row is the whole of its
-           navigation: a link missing here is missing from the landing page
-           entirely. same order as the header's links #}
-        <div class="home-buttons">
-            <a href="/unique">Unique Cards</a>
-            <a href="/deck">Deck lens</a>
-            <a href="/precons">Precons</a>
-            <a href="/guide">How it works</a>
+    <section class="home-start" aria-labelledby="start-title">
+        <h2 id="start-title">Or start from one of these</h2>
+        <ul class="home-bars">
+            {% for letter, name in [("W", "Swords to Plowshares"), ("U", "Counterspell"),
+                                    ("B", "Dark Ritual"), ("R", "Lightning Bolt"),
+                                    ("G", "Llanowar Elves")] %}
+            <li><a class="bar-{{ letter | lower }}" href="/search?q={{ name | urlencode }}">
+                <span class="bar-face">
+                    <img src="{{ static_url('symbols/' ~ letter ~ '.svg') }}" alt="" width="52" height="52">
+                    {{ name }}</span></a></li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+
+<section class="home-unique" aria-labelledby="unique-title">
+    <div class="home-unique-head">
+        <h2 id="unique-title">Cards nothing else comes close to.</h2>
+        <div>
+            <p>The same comparison, turned around: every Magic card ranked by how little the
+            rest of the game resembles it. Get dealt one at a time, the strangest first.</p>
+            <a class="home-deal" href="/unique">Deal me a unique card</a>
         </div>
     </div>
+    {% if unique %}
+    <ul class="home-unique-cards">
+        {% for c in unique %}
+        <li>
+            {# the name below is the same link, so the picture is not a second stop #}
+            <a href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ c.image }}" alt="" width="488" height="680" loading="lazy"></a>
+            <p class="home-place">#{{ c.place }} most unique</p>
+            <h3 class="result-name"><a class="card-name" href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}">{{ c.name }}</a></h3>
+            <p>{{ c.unique_line | mana }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
 {% endblock %}
 
 {% block scripts %}
 <script>
-/*
-    /search writes recent_searches, this reads it back as clickable ghosts.
-    the chips are already in the html carrying much-played cards, so this
-    overwrites the ones history claims and leaves the rest standing
-*/
+//search.js writes recent_searches
 var recent = [];
 try {
     recent = JSON.parse(localStorage.getItem("recent_searches") || "[]");
 } catch (e) {}
-
-//shuffled so every visit scatters a different handful
-var seeds = {{ seeds | tojson }}.filter(function(n) { return recent.indexOf(n) == -1; });
-for (var i = seeds.length - 1; i > 0; i--) {
-    var j = Math.floor(Math.random() * (i + 1));
-    var t = seeds[i]; seeds[i] = seeds[j]; seeds[j] = t;
+if (recent.length) {
+    var row = document.getElementById("home-recent");
+    recent.slice(0, 4).forEach(function(name) {
+        var a = document.createElement("a");
+        a.href = "/search?q=" + encodeURIComponent(name);
+        a.textContent = name;
+        row.append(a, " ");
+    });
+    row.hidden = false;
 }
-
-var chips = document.querySelectorAll("#recent-floats .float-chip");
-var shown = recent.slice(0, chips.length);
-var fromHistory = shown.length;
-while (shown.length < chips.length && seeds.length) {
-    shown.push(seeds.pop());
-}
-shown.forEach(function(name, i) {
-    var a = chips[i];
-    a.textContent = name;
-    a.href = "/search?q=" + encodeURIComponent(name);
-    a.title = i < fromHistory ? "search " + name + " again" : "try " + name;
-});
 </script>
 {% endblock %}

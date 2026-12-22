@@ -4,7 +4,7 @@
 
 //bare specifiers, resolved by base.html's import map, so these arrive
 //content-hashed rather than frozen unstamped in the year-long static cache
-import { el, cardLink, resultCard } from "dom";
+import { announce, el, cardLink, resultCard } from "dom";
 import { wireReports } from "report";
 //the end of a session is /deck/view's change blocks, so /deck/view's painter
 //draws them. rebuild goes the other way, /deck/view needs it to put a card back
@@ -17,16 +17,6 @@ import { find, patch } from "decks";
     if (!dataEl) return;
     var D = JSON.parse(dataEl.textContent);
 
-    /* wired before the empty-queue bail below, so a deck with nothing to move
-       can still pick another metric. the submit button is the no-js fallback */
-    var axisForm = document.querySelector(".deck-swap-axis");
-    if (axisForm) {
-        var axisGo = document.getElementById("swap-axis-go");
-        if (axisGo) axisGo.hidden = true;
-        document.getElementById("swap-axis-pick").addEventListener("change", function () {
-            axisForm.requestSubmit();
-        });
-    }
     if (!D.queue.length) return;
 
     /*
@@ -265,6 +255,25 @@ import { find, patch } from "decks";
             load(at);
         }
         prefetch();
+        land();
+    }
+
+    /* a decision redraws or hides the button that made it. the focus goes to the
+       next card's first control, or to the review once the batch is over */
+    var acted = false, announced = "";
+    document.addEventListener("click", function () { acted = true; }, true);
+
+    function land() {
+        if (!acted) return;
+        var over = $("swap-live").hidden;
+        var words = over ? "No more cards in this batch" : "Now replacing " + queue[at].name;
+        if (words !== announced) {
+            announced = words;
+            announce(words);
+        }
+        var now = document.activeElement;
+        if (now && now !== document.body && now.getClientRects().length) return;
+        (over ? $("swap-done") : skipBtn).focus({preventScroll: true});
     }
 
     /* what a reload does on /search: a click re-asks for this card's
@@ -276,7 +285,7 @@ import { find, patch } from "decks";
                 var idx = line.dataset.idx;
                 var i = picks.lines.indexOf(idx);
                 if (i === -1) picks.lines.push(idx); else picks.lines.splice(i, 1);
-                repick();
+                repick('.oracle-line[data-idx="' + idx + '"]');
             };
         });
         /* two lists because they answer two questions: notags is "ignore this",
@@ -288,7 +297,7 @@ import { find, patch } from "decks";
                 var list = picks[key];
                 var i = list.indexOf(chip.dataset.tag);
                 if (i === -1) list.push(chip.dataset.tag); else list.splice(i, 1);
-                repick();
+                repick('.tag-chip[data-tag="' + chip.dataset.tag + '"]');
             };
         });
         /* rewired every time and not once at load: the panel is redrawn on
@@ -303,11 +312,17 @@ import { find, patch } from "decks";
         }
     }
 
-    function repick() {
+    //`control` is the selector of the line or tag used: the panel is redrawn
+    //under it, so it is found again to keep the focus
+    function repick(control) {
         note.textContent = "Looking for replacements…";
         options.innerHTML = "";
         if (moreBtn) moreBtn.hidden = true;
-        load(at, true).then(function () { show(); });
+        load(at, true).then(function () {
+            show();
+            var again = $("swap-out-card").querySelector(control);
+            if (again) again.focus({preventScroll: true});
+        });
     }
 
     /*
@@ -351,6 +366,7 @@ import { find, patch } from "decks";
         for (var i = options.children.length; i < Math.min(shown, cards.length); i++) {
             var c = cards[i];
             var card = build(c, outName);
+            card.setAttribute("role", "listitem");
             /* its own button rather than making the whole card a target, which
                would fight the card link inside it */
             var take_btn = el("button", "swap-take", card, "Swap this in");
@@ -644,6 +660,7 @@ import { find, patch } from "decks";
         carryList(built);
 
         remember();
+        land();
     }
 
     /* only what the review needs to draw a card, picking being over by now */

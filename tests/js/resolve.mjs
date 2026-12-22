@@ -21,6 +21,7 @@ const MAP = {
     report: "report.js",
     changes: "changes.js",
     place: "place.js",
+    sort: "sort.js",
 };
 
 //format is not optional here. these are .js files in a tree with no

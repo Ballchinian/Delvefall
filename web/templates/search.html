@@ -10,7 +10,7 @@
    it is also 23 characters around the name against 29, so the longest split
    names ("Rakdos, Lord of Riots // Nothing") now land inside the ~60 google
    prints instead of a character over #}
-{% block title %}{% if card %}Cards like {{ card.name }} - Delvefall{% else %}Delvefall{% endif %}{% endblock %}
+{% block title %}{% if card %}Cards like {{ card.name }} - Delvefall{% else %}Card not found - Delvefall{% endif %}{% endblock %}
 
 {# 124 characters BEFORE the name, so it clears google's ~155 for every real
    card: 27 characters of name lands on 151, and only the longest split names
@@ -56,9 +56,12 @@
     {% endif %}
 {% endblock %}
 
+{% block bodyclass %}wide{% endblock %}
+
 {% block content %}
     {% if not_found %}
-        <p class="message">Couldn't find a card called "{{ query }}", maybe check the spelling?</p>
+        <div class="band"><h1>Card not found</h1>
+        <p class="message">Couldn't find a card called "{{ query }}", maybe check the spelling?</p></div>
     {% elif card %}
         {# shared with /deck/swap, which asks the same question about the card
            it is offering to replace #}
@@ -96,14 +99,15 @@
                     <option value="asc" {% if sort_dir == 'asc' %}selected{% endif %}>{{ spec.asc[1] if spec.asc }}</option>
                     <option value="desc" {% if sort_dir == 'desc' %}selected{% endif %}>{{ spec.desc[1] if spec.desc }}</option>
                 </select>
-                <select name="sort" aria-label="sort results by">
+                <label class="sort-by">Sorted by <select name="sort">
                     {% for key, spec in sort_fields.items() %}
                     <option value="{{ key }}" {% if key == sort_field %}selected{% endif %}>{{ spec.label }}</option>
                     {% endfor %}
-                </select>
+                </select></label>
                 <button type="submit">Apply</button>
             </span>
         </form>
+        <div class="band">
         {# an inverted range or a non-number in a number box, said out loud
            rather than handed back as an empty grid #}
         {% for e in errors %}
@@ -114,8 +118,10 @@
            the far commoner search and it has the title, but "cards similar to
            X" is a real one too, so the page carries both rather than spending
            every slot on the same phrase #}
-        <h2>Cards similar to {{ card.name }}
-            <a href="#" id="report-missing" class="report-open">expected a card that isn't here?</a></h2>
+        <div class="results-head">
+            <h2>Cards similar to {{ card.name }}</h2>
+            <a href="#" id="report-missing" class="report-open">expected a card that isn't here?</a>
+        </div>
 
         {# hidden until one of three things opens it: the "expected a card" link
            above, a flag on a result, or the tag link in the panel. posts to
@@ -127,6 +133,7 @@
         <p class="message">Nothing matched with these filters.</p>
         {% endif %}
         {% include "partials/results.html" %}
+        </div>
     {% endif %}
 {% endblock %}
 

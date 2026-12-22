@@ -418,7 +418,7 @@ KOFI_URL = "https://ko-fi.com/ballchinian"
 RUNNING_COST = "about £10 a month"
 
 #the display columns the frontend needs, so every query grabs the same set
-CARD_FIELDS = "oracle_id, name, mana_cost, type_line, oracle_text, image, scryfall_uri, price_usd, price_eur, layout, image_back, edhrec_rank, salt, released_at"
+CARD_FIELDS = "oracle_id, name, mana_cost, type_line, oracle_text, color_identity, image, scryfall_uri, price_usd, price_eur, layout, image_back, edhrec_rank, salt, released_at"
 
 #the choices in the type filter dropdown. also acts as a whitelist so
 #nothing weird from the url ends up inside a LIKE pattern
@@ -1895,32 +1895,14 @@ def similar_from_lines(qlines, anchor, exclude_id, filters, min_pct, sort, offse
     return results, has_more, next_band
 
 
-#the pool of much-played cards the home page scatters as ghost chips when
-#the visitor has no search history yet. lands sit out (searching one is a
-#dull first impression), one query an hour, and a database hiccup just
-#means an empty pool, the landing page never 500s over garnish.
-#
-#a failed read is asked again after SEED_RETRY rather than the hour: a blip at
-#boot otherwise left the chips empty until then. not every request either, each
-#of which would wait on the pool while the database is down
-SEED_RETRY = 60
-_seed_cache = {"at": 0.0, "names": []}
+#how many of the most unique cards the home page draws, out of the UNIQUE_TOP
+#ranked ones, and a different handful on every visit
+HOME_UNIQUE = 4
 
 
-def chip_seeds():
-    if time.time() - _seed_cache["at"] > 3600:
-        try:
-            with pool.connection() as conn:
-                rows = conn.execute("""
-                    SELECT name FROM cards
-                    WHERE edhrec_rank IS NOT NULL AND type_line NOT LIKE '%%Land%%'
-                    ORDER BY edhrec_rank LIMIT 40
-                """).fetchall()
-            _seed_cache["names"] = [r["name"] for r in rows]
-            _seed_cache["at"] = time.time()
-        except Exception:
-            _seed_cache["at"] = time.time() - 3600 + SEED_RETRY
-    return _seed_cache["names"]
+def home_unique():
+    ranked = [dict(c, place=i) for i, c in enumerate(unique_top(), 1)]
+    return sorted(random.sample(ranked, min(HOME_UNIQUE, len(ranked))), key=lambda c: c["place"])
 
 
 @app.route("/")
@@ -1930,7 +1912,7 @@ def home():
     #gets forwarded there with its whole query string intact
     if request.args.get("q"):
         return redirect("/search?" + request.query_string.decode(), code=301)
-    return render_template("home.html", seeds=chip_seeds())
+    return render_template("home.html", unique=home_unique())
 
 
 #the rendered card page, kept an hour like the precon board and the unique list,
@@ -2073,6 +2055,11 @@ def guide():
 #internal links to matter, without turning the page into a table nobody reads
 UNIQUE_TOP = 100
 
+#a failed read is asked again after this rather than on the next request: the home
+#page reads the list too, and each request would wait on the pool while the
+#database is down
+UNIQUE_RETRY = 60
+
 _unique_top = {"at": 0.0, "rows": []}
 
 
@@ -2087,7 +2074,7 @@ def unique_top():
     #
     #a card's place in this list is the rank unique_standing prints when it is
     #dealt, so the two pools have to stay the same
-    if _unique_top["rows"] and time.time() - _unique_top["at"] < 3600:
+    if time.time() - _unique_top["at"] < 3600:
         return _unique_top["rows"]
     try:
         with pool.connection() as conn:
@@ -2100,9 +2087,8 @@ def unique_top():
                 LIMIT %s
             """, (UNIQUE_TOP,)).fetchall()]
     except Exception:
-        #whatever was there last stays, and the clock is not touched, so the
-        #next visitor tries again rather than being served an empty list for
-        #an hour
+        #whatever was there last stays
+        _unique_top["at"] = time.time() - 3600 + UNIQUE_RETRY
         return _unique_top["rows"]
     _unique_top["at"] = time.time()
     _unique_top["rows"] = rows
