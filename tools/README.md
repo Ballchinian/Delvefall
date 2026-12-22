@@ -8,7 +8,7 @@ These are run by hand from the top of the repository. GitHub also runs `check_sy
 
 | Command | What it answers | Writes to the database |
 | --- | --- | --- |
-| `python tools/check_sync.py` | are the copies in `web/` still the same as the originals? | no |
+| `python tools/check_sync.py` | do `embed/` and `ingest/` still use the same prompt and library versions? | no |
 | `python tools/check_size.py` | is any code file over 500 lines? | no |
 | `python tools/check_custom.py` | does /custom score a printed card as the daily update did? Needs `EMBED_URL`, the address of a model service running from `embed/` | no |
 | `python tools/check_embed_parity.py --model <folder>` | do these model weights still give the stored vectors? | no |

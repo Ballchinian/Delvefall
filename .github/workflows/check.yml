@@ -1,5 +1,5 @@
 #railway deploys main on push, so this is the last check before the site is live
-name: check web copies
+name: check
 
 on:
     push:
@@ -65,3 +65,11 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/delvefall_test
         run: python -m pytest tests -q
+
+      #the tests never run gunicorn or the image, and railway sends visitors to whatever starts
+      - name: build the site's image and load a page
+        run: |
+          docker build --quiet -f web/Dockerfile -t site .
+          docker run -d --name site --network host -e PORT=8099 -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/delvefall_test site
+          curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-all-errors --output /dev/null http://localhost:8099/ || { docker logs site; exit 1; }
+          curl --silent --show-error --fail http://localhost:8099/static/css/site.css --output /dev/null || { docker logs site; exit 1; }

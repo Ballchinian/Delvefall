@@ -43,7 +43,7 @@ def main():
     #imported late, because web/db.py connects on import
     import autotags
     from db import pool
-    from mirror import EMBED_COL
+    from common.embedding import EMBED_COL
     from views.custom import line_neighbours, probe_stale, tag_chips
 
     overlaps, counts, leaked = [], [], 0

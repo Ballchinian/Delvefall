@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 
-import mirror
+from logic import calibration
 from logic.concepts import LINE_TAGS
 from logic.currency import CURRENCY_SIGNS
 from logic.deck_standing import DECK_MIN_FOR_RANK
@@ -23,7 +23,7 @@ def feature_flags():
 @bp.before_app_request
 def refresh_calibration():
     #also catches a new model's maps, which arrive without a deploy
-    mirror.refresh_calibration()
+    calibration.refresh_calibration()
 
 
 @bp.after_app_request

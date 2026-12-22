@@ -6,18 +6,13 @@ import time
 
 import psycopg
 
-from common.concept import CALIBRATION as CONCEPT_CALIBRATION
+from common.percent import CONCEPT_CALIBRATION, MECH_CALIBRATION
 from ingest.line_scores import line_counts
 
 #the name. embed/model_release.json pins the weights, and a change in either embeds every line again
 EMBED_MODEL = "BallchinianMan/mtg-tagtuned-embeddinggemma-300m"
 EMBED_PROMPT = "task: sentence similarity | query: "
 RELEASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "embed", "model_release.json")
-#must match schema.sql, because a model swap builds the column from this
-EMBED_TYPE = "halfvec(768)"
-
-#belongs to this model: a new one needs its anchors fitted again
-MECH_CALIBRATION = [(0.0, 0), (0.30, 30), (0.42, 45), (0.62, 65), (0.76, 80), (0.90, 92), (1.0, 100)]
 
 
 def set_meta(conn, key, value):

@@ -154,10 +154,10 @@ class TestAFullPoolDoesNotHoldStaticFiles:
         import time
 
         import db
-        import mirror
         import visitors
+        from logic import calibration
         #the worst request of a day: the maps are due and today's salt is unread
-        monkeypatch.setattr(mirror, "RELOAD_EVERY", 0.0)
+        monkeypatch.setattr(calibration, "RELOAD_EVERY", 0.0)
         monkeypatch.setitem(visitors._visit, "salt", None)
         held = [db.pool.getconn() for _ in range(db.pool.max_size)]
         try:

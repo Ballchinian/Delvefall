@@ -45,7 +45,7 @@ def main():
     visitors.register = lambda app: None
     import app as web
     from db import pool
-    from mirror import EMBED_COL
+    from common.embedding import EMBED_COL
     from logic.filters import read_filters
     from logic.similar import TIER_CUT, similar_from_lines
     from views.custom import Rejected, custom_score, read_custom

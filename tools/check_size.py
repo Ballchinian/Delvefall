@@ -5,7 +5,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LIMIT = 500
 CODE = (".py", ".js", ".mjs", ".css", ".html")
-GENERATED = {"common/prefix_words.py", "web/prefix_words.py"}
+GENERATED = {"common/prefix_words.py"}
 
 tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True,
                          check=True).stdout.splitlines()

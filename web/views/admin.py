@@ -4,8 +4,8 @@ import json
 
 from flask import Blueprint, abort, redirect, render_template, request
 
+from common.embedding import EMBED_TYPE
 from db import pool
-from mirror import EMBED_TYPE
 from visitors import SPLIT_COUNTS, _utc_day, usage_row
 import model_client
 

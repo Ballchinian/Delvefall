@@ -5,9 +5,8 @@ import sys
 import pytest
 
 import app
-import mirror
 from conftest import TEST_DB
-from logic import similar
+from logic import calibration, similar
 
 #with TEST_DATABASE_URL a real driver is expected
 no_db_only = pytest.mark.skipif(bool(TEST_DB),
@@ -24,7 +23,7 @@ def test_the_database_driver_was_never_imported():
 def test_the_stub_is_what_the_app_is_holding():
     assert sys.modules["db"].__name__ == "db"
     assert type(similar.pool).__name__ == "_NullPool"
-    assert similar.pool is mirror.pool
+    assert similar.pool is calibration.pool
 
 
 @no_db_only
@@ -34,5 +33,5 @@ def test_the_stub_answers_with_nothing_rather_than_raising():
         assert conn.execute("SELECT 1").fetchall() == []
 
 
-def test_the_app_and_the_mirror_share_one_pool_either_way():
-    assert similar.pool is mirror.pool
+def test_every_module_shares_one_pool_either_way():
+    assert similar.pool is calibration.pool

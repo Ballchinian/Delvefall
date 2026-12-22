@@ -10,7 +10,7 @@ import urllib.request
 
 import numpy as np
 
-from mirror import EMBED_COL
+from common.embedding import EMBED_COL
 
 EMBED_URL = os.environ.get("EMBED_URL", "").strip().rstrip("/")
 

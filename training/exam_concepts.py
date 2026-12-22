@@ -4,7 +4,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 import psycopg
-from common.concept import raw_sim, to_display, MIN_CONCEPT
+from common.concept import raw_sim, MIN_CONCEPT
+from common.percent import CONCEPT_CALIBRATION, to_percent
 
 #works with -m or by path, and each puts a different folder on the path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,7 +39,7 @@ def main():
     print("pairs (gate: displayed >= " + str(MIN_CONCEPT) + ")")
     for a, b in PAIRS:
         raw = raw_sim(conn, oid(a), oid(b))
-        shown = to_display(raw)
+        shown = to_percent(raw, CONCEPT_CALIBRATION)
         ok = shown >= MIN_CONCEPT
         total += 1
         score += ok
@@ -52,12 +53,12 @@ def main():
         total += 1
         score += ok
         tag = "PASS" if ok else ("known FAIL" if known_fail else "FAIL")
-        print("  %s %s: %s %d%% vs %s %d%%" % (tag, name, closer, to_display(rc), further, to_display(rf)))
+        print("  %s %s: %s %d%% vs %s %d%%" % (tag, name, closer, to_percent(rc, CONCEPT_CALIBRATION), further, to_percent(rf, CONCEPT_CALIBRATION)))
 
     print("separation (should sit well under the gate)")
     for a, b in SEPARATION:
         raw = raw_sim(conn, oid(a), oid(b))
-        print("  %s vs %s: raw %.2f -> %d%%" % (a, b, raw, to_display(raw)))
+        print("  %s vs %s: raw %.2f -> %d%%" % (a, b, raw, to_percent(raw, CONCEPT_CALIBRATION)))
 
     conn.close()
     print(str(score) + "/" + str(total))

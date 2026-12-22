@@ -79,6 +79,12 @@ Numbers were measured between July and December 2026, on about 31,000 cards and 
 
 **An imported link is never opened directly.** The site takes the deck's id from it and builds its own address, so the link cannot point the server anywhere else. Imports are also capped across all visitors, because Archidekt sees every import as coming from one machine.
 
+## Building the site
+
+**The site is built from the top of the repository.** It shares code with the daily update through `common/`, such as the rules that clean a card's text, so both always read a card the same way. On Railway the service has no root directory and sets `RAILWAY_DOCKERFILE_PATH=web/Dockerfile`.
+
+**The model service keeps its own copies.** It is built from `embed/` alone, so `tools/check_sync.py` compares its prompt and library versions with the daily update's on every push.
+
 ## The daily update
 
 **It runs at 11:00 UTC.** Scryfall publishes just after 10:00 and 22:00 UTC. The service's schedule lives in Railway's dashboard (`0 11 * * *`), with `RAILWAY_DOCKERFILE_PATH=ingest/Dockerfile`, built from the top of the repository and never restarted on failure.

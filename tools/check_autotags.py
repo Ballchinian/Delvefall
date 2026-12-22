@@ -29,7 +29,7 @@ def both_sides(conn, card, known):
 
     import autotags
     import autotag_rules
-    from mirror import EMBED_COL
+    from common.embedding import EMBED_COL
     from views.custom import line_neighbours, probe_rows
 
     #must be the column line_neighbours searches

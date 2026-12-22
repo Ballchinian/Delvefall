@@ -1,4 +1,6 @@
-from mirror import EMBED_COL, line_weight, mech_display
+from common.embedding import EMBED_COL
+from common.percent import line_weight
+from logic.calibration import mech_display
 from logic.currency import price_in, price_label
 from logic.figures import salt_label
 
