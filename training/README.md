@@ -49,6 +49,18 @@ Three models have shown results on the site. Only two were trained here.
 | `exam_pairs.py` | neither | axis 1 as displayed, from `exams/exam_pairs.md` |
 | `exam_concepts.py` | neither | axis 2, from `exams/exam_concepts.md` |
 | `exam_attribution.py` | neither | `ingest/attribute.py`, from `exams/exam_attribution.md` |
+| `freeze_tagdata.py` | v2 | copies what the tag scripts read out of the database into `tagdata/`, about 250MB |
+| `make_tagprobe.py` | v2 | reads `tagdata/`, writes the weights behind the tag chips on /custom |
+| `exam_autotags.py` | v2 | the tag chips, from `tagdata/` |
+
+Run any of them from the top of the repository, such as `python -m training.exam_pairs`. The exams, `make_training.py`, `make_tagreview.py` and `freeze_tagdata.py` need `DATABASE_URL`, and none of them writes to the database.
+
+The tag chips are made and tested in this order. Only `freeze_tagdata.py` touches the database:
+
+1. `python training/freeze_tagdata.py`
+2. `python training/make_tagprobe.py --crossfit`, the version for the exam
+3. `python training/exam_autotags.py`. Add `--half test` for the final numbers only
+4. `python training/make_tagprobe.py`, the version for the site. [tools/README.md](../tools/README.md) says how to load it
 
 `bakeoff_lines.py` is the one whose name reads wrong. It is v1's bake-off and it still runs, as step 4 of shipping a v2 model: a regression guard rather than a target.
 
