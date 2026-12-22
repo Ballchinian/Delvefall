@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "partials/jsonld.html" as jsonld %}
+{% from "partials/pill.html" import pill %}
 
 {% block title %}{{ sort.h1 }} - Delvefall{% endblock %}
 
@@ -42,11 +43,7 @@
         <span class="note-large precon-depth-label">Rank by:</span>
         {% for m in metrics %}
             {% set to = m[sort.dir] %}
-            {% if m.key == sort.metric.key %}
-                <span class="pill on" aria-current="true">{{ m.label }}</span>
-            {% else %}
-                <a class="pill" href="{{ board_url(to.key, era, hide_new)|trim }}">{{ m.label }}</a>
-            {% endif %}
+            {{ pill(m.label, board_url(to.key, era, hide_new)|trim, m.key == sort.metric.key) }}
         {% endfor %}
     </nav>
 
@@ -54,22 +51,14 @@
         <span class="note-large precon-depth-label">From the:</span>
         {% for d in ['desc', 'asc'] %}
             {% set reading = sort.metric[d] %}
-            {% if d == sort.dir %}
-                <span class="pill on" aria-current="true">{{ reading.label }}</span>
-            {% else %}
-                <a class="pill" href="{{ board_url(reading.key, era, hide_new)|trim }}">{{ reading.label }}</a>
-            {% endif %}
+            {{ pill(reading.label, board_url(reading.key, era, hide_new)|trim, d == sort.dir) }}
         {% endfor %}
     </nav>
 
     <nav class="row pills" aria-label="filter by era">
         <span class="note-large precon-depth-label">Era:</span>
         {% for key, label, lo, hi in eras %}
-            {% if key == era %}
-                <span class="pill on" aria-current="true">{{ label }}</span>
-            {% else %}
-                <a class="pill" href="{{ board_url(sort.key, key, hide_new)|trim }}">{{ label }}</a>
-            {% endif %}
+            {{ pill(label, board_url(sort.key, key, hide_new)|trim, key == era) }}
         {% endfor %}
         {% if new_here or hide_new %}
         <a class="pill{{ ' on' if hide_new }}" rel="nofollow"

@@ -20,11 +20,7 @@
 {% if eras %}
 <form class="row pills deck-cut" method="post" action="/deck/read"
       aria-label="which precons to rank against">
-    <input type="hidden" name="list" value="{{ pasted }}">
-    <input type="hidden" name="name" value="{{ deck_name }}">
-    <input type="hidden" name="commander" value="{{ commander }}">
-    {# without it the swap page cannot find the deck on the shelf #}
-    <input type="hidden" name="did" value="{{ did }}">
+    {% include "partials/deckfields.html" %}
     <span class="note-large precon-depth-label">Era:</span>
     {% for key, label, lo, hi in eras %}
         {% if key == era %}

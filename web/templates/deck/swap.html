@@ -7,16 +7,7 @@
 
 {% block content %}
 <div class="guide precons deck-detail deck-swap {{ focus }}">
-    {# a link would lose the deck and its name #}
-    <form class="precon-back deck-back" method="post" action="/deck/open">
-        <input type="hidden" name="list" value="{{ pasted }}">
-        <input type="hidden" name="did" value="{{ did }}">
-        <input type="hidden" name="name" value="{{ deck_name }}">
-        <input type="hidden" name="commander" value="{{ commander }}">
-        <input type="hidden" name="seen" value="1">
-        <button type="submit" class="button-link">&larr; Back to this deck</button>
-        <a href="/deck">Read another deck</a>
-    </form>
+    {% include "partials/deckback.html" %}
 
     <h1>Making {{ deck_name or 'this deck' }} {{ goal }}</h1>
     {# cards with no replacement are skipped, so the position can jump #}
@@ -28,10 +19,7 @@
 
     {# a new metric is a new walk, so this posts again #}
     <form class="note-large row deck-swap-axis" method="post" action="/deck/swap">
-        <input type="hidden" name="list" value="{{ pasted }}">
-        <input type="hidden" name="did" value="{{ did }}">
-        <input type="hidden" name="name" value="{{ deck_name }}">
-        <input type="hidden" name="commander" value="{{ commander }}">
+        {% include "partials/deckfields.html" %}
         <input type="hidden" name="seen" value="1">
         <label for="swap-axis-pick">Make it</label>
         <select class="field field-small" name="goal" id="swap-axis-pick">
