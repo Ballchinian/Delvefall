@@ -139,7 +139,7 @@ def static_url(filename):
 
 
 #the wire copy of every stylesheet and script. the source files keep every
-#comment: style-ink.css is 25kb gzipped, over half of that is comment prose, and
+#comment: site.css is 25kb gzipped, over half of that is comment prose, and
 #it loads on every page.
 #
 #rcssmin and rjsmin remove comments and whitespace and NOTHING else. no
