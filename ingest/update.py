@@ -21,7 +21,7 @@ import psycopg
 from pgvector.psycopg import register_vector
 
 from common import locks
-from common.db import KEEPALIVE
+from common.connection import KEEPALIVE
 from common.cards import (HEADERS, keep_card, split_lines, get_text, get_image, get_back_image,
                           bulk_uri, bulk_size, read_bulk, can_command)
 from common.concept import CALIBRATION as CONCEPT_CALIBRATION

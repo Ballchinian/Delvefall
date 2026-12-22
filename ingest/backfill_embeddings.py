@@ -29,7 +29,7 @@ import psycopg
 from pgvector.psycopg import register_vector
 
 from common import locks
-from common.db import KEEPALIVE
+from common.connection import KEEPALIVE
 
 from ingest.update import EMBED_MODEL, EMBED_PROMPT, EMBED_TYPE
 

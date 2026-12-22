@@ -34,7 +34,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "training"))
 
 from common import locks
-from common.db import KEEPALIVE
+from common.connection import KEEPALIVE
 
 PROBE = os.path.join(ROOT, "training", "tagdata", "tagprobe.npz")
 
