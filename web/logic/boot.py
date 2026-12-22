@@ -52,6 +52,7 @@ with pool.connection() as _conn:
         )
     """)
     boot_column(_conn, "feedback", "tag", "ALTER TABLE feedback ADD COLUMN IF NOT EXISTS tag text NOT NULL DEFAULT ''")
+    boot_column(_conn, "feedback", "decided_at", "ALTER TABLE feedback ADD COLUMN IF NOT EXISTS decided_at timestamptz")
     boot_column(_conn, "decks", "source_ok",
                 "ALTER TABLE decks ADD COLUMN IF NOT EXISTS source_ok boolean NOT NULL DEFAULT true")
     boot_ddl(_conn, """CREATE TABLE IF NOT EXISTS update_runs (

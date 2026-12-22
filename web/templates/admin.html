@@ -124,6 +124,16 @@
     </div>
     {% endfor %}
 
+    {% if decided %}
+    <h2>Recently decided</h2>
+    {% for r in decided %}
+    <div class="box row fb-done-row">
+        <span>#{{ r.id }} · {{ r.kind }} · {{ what(r) }} · <strong>{{ r.status }}</strong></span>
+        {{ decide(r, "accepted" if r.status == "archived" else "pending", "Put back") }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
     <h2>Daily visitors</h2>
     {# every visitor sits in one column, so a day adds up. a dash is a day before that column existed #}
     <div class="fb-scroll" role="region" aria-label="Daily visitors" tabindex="0">

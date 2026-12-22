@@ -41,6 +41,47 @@ def page(owner):
     return owner.get("/admin", base_url=HTTPS).get_data(as_text=True)
 
 
+def act(owner, fid, action):
+    assert owner.post("/admin/act", base_url=HTTPS, data={"id": fid, "action": action}).status_code == 302
+
+
+def section(html, title):
+    parts = re.split(r"<h2[^>]*>", html)
+    return next((p for p in parts if p.startswith(title)), "")
+
+
+def order(text, names):
+    return sorted((n for n in names if n in text), key=text.index)
+
+
+@pytest.mark.parametrize("status, action, home", [
+    ("pending", "rejected", "Pending"), ("accepted", "archived", "Accepted")])
+def test_a_report_taken_off_the_page_can_be_put_back_where_it_was(owner, report, status, action, home):
+    fid = report("Mistaken Click", status)
+    act(owner, fid, action)
+    decided = section(page(owner), "Recently decided")
+    assert "Mistaken Click" not in section(page(owner), home)
+    assert "Mistaken Click" in decided and action in decided
+    form = next(f for f in re.findall(r"<form.*?</form>", decided, re.S) if 'value="%d"' % fid in f)
+    act(owner, fid, re.search(r'name="action" value="(\w+)"', form).group(1))
+    assert "Mistaken Click" in section(page(owner), home)
+    assert "Mistaken Click" not in section(page(owner), "Recently decided")
+
+
+def test_the_ten_latest_decisions_are_listed_newest_decision_first(owner, report):
+    ids = {"Card %02d." % n: report("Card %02d." % n) for n in range(11)}
+    decided = ["Card %02d." % n for n in (5, 3, 9, 0, 7, 1, 10, 2, 8, 4, 6)]
+    for name in decided:
+        act(owner, ids[name], "rejected")
+    assert order(section(page(owner), "Recently decided"), ids) == decided[:0:-1]
+
+
+def test_a_report_decided_before_dates_were_kept_comes_after_dated_ones(owner, report):
+    report("Undated", "rejected")
+    act(owner, report("Dated"), "rejected")
+    assert order(section(page(owner), "Recently decided"), ["Undated", "Dated"]) == ["Dated", "Undated"]
+
+
 def test_reports_come_before_the_visitor_table(owner, report):
     report("Waiting Card")
     html = page(owner)
@@ -48,8 +89,8 @@ def test_reports_come_before_the_visitor_table(owner, report):
 
 
 def test_every_report_button_names_its_report(owner, report):
-    ids = [report("Same Card"), report("Same Card"), report("Same Card", "accepted")]
+    ids = [report("Same Card"), report("Same Card"), report("Same Card", "accepted"), report("Same Card", "rejected")]
     forms = re.findall(r'<form method="post" action="/admin/act".*?</form>', page(owner), re.S)
     named = [re.sub(r"<[^>]+>", "", f).split() for f in forms if any('value="%d"' % i in f for i in ids)]
-    assert len(named) == 6
-    assert len({" ".join(words) for words in named}) == 6
+    assert len(named) == 7
+    assert len({" ".join(words) for words in named}) == 7

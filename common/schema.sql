@@ -260,5 +260,8 @@ CREATE TABLE IF NOT EXISTS feedback (
 
 SELECT pg_temp.add_column('feedback', 'tag', $$text NOT NULL DEFAULT ''$$);
 
+--NULL: still waiting, or decided before this was kept
+SELECT pg_temp.add_column('feedback', 'decided_at', $$timestamptz$$);
+
 --a token is 64 characters and no address is, so this clears any stored address
 UPDATE feedback SET ip = '' WHERE ip <> '' AND length(ip) <> 64;
