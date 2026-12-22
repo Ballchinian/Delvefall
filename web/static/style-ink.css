@@ -3037,7 +3037,6 @@ body.home { background: var(--bar); }
     .result-head, .result-name { font-size: 16px; }
     .match-line { font-size: 16px; }
 }
-}
 
 /* ---- the standing list under the unique dealer ----
    not reusing .deck-card: those rows are a two column glance at twelve names,
