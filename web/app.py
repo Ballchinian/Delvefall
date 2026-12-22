@@ -1,9 +1,13 @@
 import os
+import sys
 import mimetypes
 
 from flask import Flask, redirect, request
 from flask_compress import Compress
 from werkzeug.middleware.proxy_fix import ProxyFix
+
+#common/ is beside web/, and starting the site puts only web/ on the path
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import visitors
 #creates any missing table as it loads

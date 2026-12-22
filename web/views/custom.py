@@ -4,8 +4,10 @@ import string
 from flask import Blueprint, render_template, request
 
 import autotags
+from common.cards import split_lines
+from common.embedding import EMBED_COL
+from common.percent import line_weight
 from db import pool
-from mirror import EMBED_COL, line_weight, split_lines
 from logic.cards import CARD_TYPES
 from logic.filters import read_filters
 from logic.similar import TIER_CUT, similar_from_lines

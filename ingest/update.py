@@ -6,7 +6,8 @@ from common.cards import (keep_card, split_lines, get_text, get_image, get_back_
                           can_command, get_mana_cost)
 from ingest import rebuild_lines
 from ingest.downloads import BULK_URL, cheapest_prices, download_bulk, get_with_retries
-from ingest.embed_model import (EMBED_MODEL, EMBED_PROMPT, EMBED_TYPE, build_aside, model_release,
+from common.embedding import EMBED_TYPE
+from ingest.embed_model import (EMBED_MODEL, EMBED_PROMPT, build_aside, model_release,
                                 record_run, swap_in, swapping_models)
 from ingest.line_scores import recompute_uniqueness, recount_line_stats
 from ingest.start import open_database

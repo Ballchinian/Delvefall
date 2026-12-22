@@ -103,7 +103,7 @@ class TestReadingTheForm:
 
     def test_only_a_newline_ends_a_line(self):
         #split_lines only breaks on "\n"
-        from mirror import split_lines
+        from common.cards import split_lines
         text = "Flying\u2028Trample\x0bMenace\nHaste"
         assert len(read_custom(text)) == len(split_lines({"oracle_text": text, "name": ""})) == 2
         assert len(typed_lines(text)) == 2
@@ -175,7 +175,7 @@ class TestTypedLinesPairWithWhatTheModelReads:
              "ab", "Menace"]
 
     def test_the_splitter_is_per_line_so_the_pairing_holds(self):
-        from mirror import split_lines
+        from common.cards import split_lines
         text = "\n".join(self.LINES)
         whole = split_lines({"oracle_text": text, "name": "Test"})
         one_at_a_time = []

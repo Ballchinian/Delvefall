@@ -1,23 +1,4 @@
-#fitted by hand to eight judged pairs, over the rolled up vectors ingest/tags.py builds
-CALIBRATION = [(0.0, 0), (0.13, 35), (0.26, 55), (0.45, 70), (0.59, 82), (0.68, 90), (1.0, 100)]
 MIN_CONCEPT = 80
-
-
-def to_display(raw):
-    raw = max(0.0, min(1.0, raw))
-    for (x0, y0), (x1, y1) in zip(CALIBRATION, CALIBRATION[1:]):
-        if raw <= x1:
-            return round(y0 + (y1 - y0) * (raw - x0) / (x1 - x0))
-    return 100
-
-
-def from_display(pct):
-    #a shown percent back to a raw cutoff for sql
-    pct = max(0, min(100, pct))
-    for (x0, y0), (x1, y1) in zip(CALIBRATION, CALIBRATION[1:]):
-        if pct <= y1:
-            return x0 + (x1 - x0) * (pct - y0) / (y1 - y0)
-    return 1.0
 
 
 def raw_sim(conn, oracle_a, oracle_b):

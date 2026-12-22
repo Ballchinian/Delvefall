@@ -28,7 +28,7 @@ def boot_column(conn, table, column, sql):
         boot_ddl(conn, sql)
 
 
-#these also live in common/schema.sql, but web/ deploys alone and before the next ingest
+#these also live in common/schema.sql, which only the daily update runs, and the site can deploy before it
 with pool.connection() as _conn:
     boot_ddl(_conn, """
         CREATE TABLE IF NOT EXISTS feedback (

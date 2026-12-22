@@ -55,8 +55,7 @@ def load_learnability():
 
 def load_single_line_cards(conn):
     #EMBED_COLUMN=embedding_v2 scores a trial model on the same exam
-    from ingest.attribute import embed_column
-    col = embed_column()
+    from common.embedding import EMBED_COL as col
     if col != "embedding":
         print("reading " + col + " rather than the live column")
     rows = conn.execute("""

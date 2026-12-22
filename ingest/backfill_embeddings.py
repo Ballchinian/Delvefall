@@ -3,7 +3,8 @@
 import sys
 import argparse
 
-from ingest.embed_model import EMBED_MODEL, EMBED_PROMPT, EMBED_TYPE
+from common.embedding import EMBED_TYPE
+from ingest.embed_model import EMBED_MODEL, EMBED_PROMPT
 from ingest.start import open_database
 
 TARGET = "embedding_v2"

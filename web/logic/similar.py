@@ -2,8 +2,10 @@ from collections import namedtuple
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
+from common.embedding import EMBED_COL
+from common.percent import line_weight
 from db import pool
-from mirror import EMBED_COL, concept_display, concept_raw_gate, line_weight, mech_display
+from logic.calibration import concept_display, concept_raw_gate, mech_display
 from logic.cards import CARD_FIELDS, sideways
 from logic.concepts import BLEND, anchor_vector
 from logic.currency import price_col, price_in, price_label

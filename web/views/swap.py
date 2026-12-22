@@ -2,8 +2,8 @@ import uuid
 
 from flask import Blueprint, abort, render_template, request
 
+from common.cards import clean_line
 from db import pool
-from mirror import clean_line
 from logic.cards import CARD_FIELDS
 from logic.currency import price_col, read_currency
 from logic.decklist import DECK_MAX_CARDS, DECK_MAX_CHARS, parse_decklist

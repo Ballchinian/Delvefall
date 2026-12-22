@@ -2,14 +2,13 @@ import os
 import re
 import sys
 import json
-import math
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 import psycopg
 
 from common.cards import clean_line
-from ingest.embed_model import MECH_CALIBRATION as SEED_CALIBRATION
+from common.percent import MECH_CALIBRATION as SEED_CALIBRATION, line_weight, to_percent
 
 #80 and not the site's 70, because this is one score and not an average of two
 GATE = 80
@@ -21,22 +20,8 @@ import examfile
 
 PAIRS_MD = examfile.path("exam_pairs")
 
-#filled in main: the database's map wins, as in web/mirror.py
+#filled in main: the database's map wins, as in web/logic/calibration.py
 MECH_CALIBRATION = None
-
-#a copy of web/mirror.py's, compared by tools/check_sync.py
-def line_weight(count):
-    if count <= 5:
-        return 1.0
-    return 1.0 / (1.0 + math.log10(count / 5.0))
-
-
-def mech_display(raw):
-    raw = max(0.0, min(1.0, raw))
-    for (x0, y0), (x1, y1) in zip(MECH_CALIBRATION, MECH_CALIBRATION[1:]):
-        if raw <= x1:
-            return round(y0 + (y1 - y0) * (raw - x0) / (x1 - x0))
-    return 100
 
 
 def parse_reports(path=None):
@@ -122,7 +107,7 @@ def main():
         if raw is None:
             print("  ???? %s vs %s: no scorable lines" % (a_name, o_name))
             continue
-        shown = mech_display(raw)
+        shown = to_percent(raw, MECH_CALIBRATION)
         ok = shown >= GATE if section == "Should match" else shown < GATE
         score += ok
         note = "" if pinned else "  (anchor line not in db, scored all its lines)"

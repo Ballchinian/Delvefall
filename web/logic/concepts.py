@@ -1,8 +1,8 @@
 import os
 import math
 
-from mirror import concept_display
 from logic.boot import TAG_VEC_WIDTH
+from logic.calibration import concept_display
 
 BLEND = 0.5
 

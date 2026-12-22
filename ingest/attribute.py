@@ -1,7 +1,6 @@
-import os
-
 import numpy as np
 
+from common.embedding import EMBED_COL
 from common.vectors import unit_rows
 from ingest.start import open_database
 
@@ -16,16 +15,6 @@ NOISE = 1.15
 
 #tuned for precision: 93% against 88% at 0.4, on a hand labelled card
 RATIO = 0.6
-
-#a copy of web/mirror.py's, compared by tools/check_sync.py
-EMBED_COLUMNS = ("embedding", "embedding_v2")
-
-
-def embed_column():
-    col = os.environ.get("EMBED_COLUMN", "").strip() or "embedding"
-    if col not in EMBED_COLUMNS:
-        raise ValueError("EMBED_COLUMN must be one of " + ", ".join(EMBED_COLUMNS))
-    return col
 
 
 def read_tags(conn):
@@ -46,12 +35,11 @@ def read_lines(conn):
     ids = []
     owners = []
     vecs = []
-    col = embed_column()
-    if col != "embedding":
-        print("  reading " + col + " rather than the live column")
+    if EMBED_COL != "embedding":
+        print("  reading " + EMBED_COL + " rather than the live column")
     for lid, oid, vec in conn.execute(
-            "SELECT id, oracle_id, " + col + " FROM lines WHERE NOT whole AND "
-            + col + " IS NOT NULL ORDER BY id"):
+            "SELECT id, oracle_id, " + EMBED_COL + " FROM lines WHERE NOT whole AND "
+            + EMBED_COL + " IS NOT NULL ORDER BY id"):
         ids.append(lid)
         owners.append(str(oid))
         vecs.append(vec.to_numpy())  #pgvector returns its own Vector class

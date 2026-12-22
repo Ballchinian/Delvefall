@@ -1,6 +1,6 @@
 from flask import request
 
-from mirror import clean_line
+from common.cards import clean_line
 
 
 def json_body():

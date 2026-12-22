@@ -1,4 +1,6 @@
-from mirror import EMBED_COL, concept_display, line_weight, mech_display
+from common.embedding import EMBED_COL
+from common.percent import line_weight
+from logic.calibration import concept_display, mech_display
 from logic.cards import is_basic_land, sideways
 from logic.concepts import LINE_TAGS, anchor_chips, anchor_vector
 from logic.currency import CURRENCY_SIGNS, price_col, price_in, price_label

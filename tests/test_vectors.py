@@ -1,10 +1,10 @@
-import ast
 import os
 import re
 
 import numpy as np
 
 from logic.uniqueness import UNIQUE_NOISE
+from common.embedding import EMBED_TYPE
 from common.vectors import unit_rows
 from conftest import ROOT, TEST_DB, needs_db
 
@@ -16,13 +16,10 @@ def read(*path):
 
 class TestAModelSwapRebuildsTheColumnSchemaSqlDeclares:
     def test_the_column_it_declares_is_the_one_a_swap_alters_to(self):
-        #read and not imported, because embed_model.py imports psycopg
-        embed_type = next(ast.literal_eval(node.value) for node in ast.parse(read("ingest", "embed_model.py")).body
-                          if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "EMBED_TYPE")
         sql = read("common", "schema.sql")
         table = re.search(r"CREATE TABLE IF NOT EXISTS lines \((.*?)\n\);", sql, re.S).group(1)
         declared = re.search(r"^\s*embedding\s+(\S+)\s+NOT NULL", table, re.M).group(1)
-        assert embed_type == declared
+        assert EMBED_TYPE == declared
 
     def test_the_index_takes_its_operator_class_from_the_column(self):
         index = re.search(r"lines_embedding_hnsw ON lines USING hnsw \(embedding (\S+)\)", read("common", "schema.sql"))
