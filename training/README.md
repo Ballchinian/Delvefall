@@ -20,12 +20,11 @@ Scripts sit at the top, named for what they do: `bakeoff_` picks a base model, `
 
 | Folder | What is in it |
 | --- | --- |
-| `traindata/` | generated training data and the held-out test set, for the objective that is live |
+| `traindata/` | generated training data and the held-out test set |
 | `exams/` | the hand-marked files. Scripts read these, people write them, and **nothing can rebuild them** |
 | `results/` | the bake-off scores, `bakeoff_results.csv`. `bakeoff_lines.py` writes them again |
 | `out/` | other run output, ignored by git and safe to delete |
 | `models/` | trained model folders, a gigabyte each. `train.py` saves here and the bake-offs load from here |
-| `legacy/` | the same shape again, holding what no longer runs |
 
 `exams/` against `results/` is the split that matters. Both look like results; only one is regenerable. A verdict in `make_tagreview.md` took an evening and no script can produce it a second time.
 
@@ -36,30 +35,30 @@ Three models have shown results on the site. Only two were trained here.
 | | What it is | Status |
 | --- | --- | --- |
 | stock `all-MiniLM-L6-v2` | off the shelf, never trained here | ran at launch. The "old model" the v1 sanity report scores against |
-| **v1**, `--objective lines` | tuned EmbeddingGemma. Two lines mean the same thing | retired 2026-07-22, vectors kept in `lines.embedding_v1` |
-| **v2**, `--objective tags` | tuned EmbeddingGemma. What a line is ABOUT | live |
+| **v1** | tuned EmbeddingGemma. Two lines mean the same thing | retired 2026-07-22, vectors kept in `lines.embedding_v1` |
+| **v2** | tuned EmbeddingGemma. What a line is ABOUT | live |
 
 | File | Era | Reads / writes |
 | --- | --- | --- |
-| `train.py` | both | `--objective` picks which |
-| `make_training.py` | both | v2's files into `traindata/`, v1's into `legacy/traindata/` |
+| `train.py` | v2 | trains on `traindata/`, saves into `models/` |
+| `make_training.py` | v2 | writes `traindata/` |
 | `bakeoff_lines.py` | v1 | the exam, from `exams/bakeoff_lines.md` |
 | `exam_tags.py` | v2 | `traindata/tag_testset.jsonl` |
 | `make_tagreview.py` | v2 | reads and rewrites `exams/make_tagreview.md` |
-| `legacy/bakeoff_tags.py` | v2 | ranks models on the tag objective. Waiting for a second v2 model to compare against |
-| `legacy/make_keywords.py` | v1 | writes `legacy/traindata/train_keywords.jsonl` |
-| `legacy/exam_neighbours.py` | v1 | writes `legacy/exam_neighbours.txt` |
+| `bakeoff_tags.py` | v2 | ranks models on the tag objective. Waiting for a second v2 model to compare against |
 | `exam_pairs.py` | neither | axis 1 as displayed, from `exams/exam_pairs.md` |
 | `exam_concepts.py` | neither | axis 2, from `exams/exam_concepts.md` |
 | `exam_attribution.py` | neither | `ingest/attribute.py`, from `exams/exam_attribution.md` |
 
-`bakeoff_lines.py` is the one whose name reads wrong. It is v1's bake-off and it still runs: `train.py` prints it as step 4 of a v2 run, a regression guard rather than a target. So `legacy/` means "no longer runs", not "v1 era".
+`bakeoff_lines.py` is the one whose name reads wrong. It is v1's bake-off and it still runs, as step 4 of shipping a v2 model: a regression guard rather than a target.
+
+The scripts and data that trained v1 are in git history only, up to commit `aeb279a`. The numbers in the v1 section below come from them.
 
 Every hand-marked file is parsed at runtime, so the file people edit is the file that scores and none of them can drift from the code. The four exams share one layout and one reader, `examfile.py`: an H1 saying what it scores and which script reads it, then `## Section` headings each stating what passing means, then numbered entries of `**Field:** value` lines and one italic reason. `make_tagreview.md` keeps its own shape because it is a verdict worksheet rather than an exam.
 
 ## What is published here
 
-All of it, scripts and data both. Enough to rebuild every number below against your own database, and enough to argue with the judgement calls, which are the part that took the longest. Two exceptions, neither of them interesting: `models/` is 1.2GB, past what GitHub takes, and `legacy/exam_neighbours.txt` is a run's printed output that rerunning the script writes again.
+All of it, scripts and data both. Enough to rebuild the v2 numbers below against your own database, and enough to argue with the judgement calls, which are the part that took the longest. The exception is `models/`, which is 1.2GB, past what GitHub takes.
 
 # v1: teaching a model that two lines mean the same thing
 
@@ -108,7 +107,7 @@ Both impossible questions fell: tap vs untap by +35 points, the reanimate reword
 
 ## The sanity check
 
-25/26 could still hide a model that went weird everywhere else, so `legacy/exam_neighbours.py` embeds the entire database with both the tuned and the old model and prints the top matches for 14 ordinary searches side by side. The neighborhoods are sane, and the report catches the old model doing the launch day complaint in the wild: its #1 match for Merfolk Looter's ability is the rummage line, at 98.2%. The tuned model's top matches are all true looting variants. Same story for lifegain, reanimation and discard.
+25/26 could still hide a model that went weird everywhere else, so one more script embedded the entire database with both the tuned and the old model and printed the top matches for 14 ordinary searches side by side. The neighborhoods are sane, and the report catches the old model doing the launch day complaint in the wild: its #1 match for Merfolk Looter's ability is the rummage line, at 98.2%. The tuned model's top matches are all true looting variants. Same story for lifegain, reanimation and discard.
 
 # v2: teaching a model what a line is about
 
@@ -128,12 +127,10 @@ That 94% was measured on `exam_attribution.py` when it held three hand-labelled 
 
 **Leave `EMBED_MODEL` alone.** Swapping it makes the ingest overwrite `lines.embedding` in place, and the old vectors cannot be recovered without rerunning the old model over the whole corpus. The second column exists precisely so a new model can be judged without touching what the site is serving.
 
-Under `--objective tags`, in this order:
+In this order:
 
 1. Upload to a **new** Hugging Face repo from the same Colab session, before the runtime dies. The old repo is the rollback, so leave it alone: `m = SentenceTransformer(out_dir)` then `m.push_to_hub('you/mtg-tagtuned-embeddinggemma-300m', private=True)`.
 2. On a machine with `DATABASE_URL`, fill the second column: `python -m ingest.backfill_embeddings --model <the new repo> --index`. This leaves `lines.embedding` exactly as the site is serving it.
 3. Judge it against that column: `EMBED_COLUMN=embedding_v2 python -m training.exam_tags`. Compare like with like. The headline is the **centroid** recall @10, which is what the 47% and 78% above are. The `tags_cosine_recall@10` that `train.py` prints during training is text retrieval and is a different number.
 4. `python training/bakeoff_lines.py` as a regression guard, not a target. A drop here is the umbrella tags teaching structure over meaning.
 5. Only if all of that holds: set `EMBED_COLUMN=embedding_v2` on the web service to browse real searches. Unset it to revert instantly.
-
-Under `--objective lines`, there is no column dance: copy the saved folder into `models/`, add it to `MODELS` in `bakeoff_lines.py`, and rerun that for the per-triplet exam.
