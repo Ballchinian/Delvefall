@@ -22,7 +22,7 @@ RETRAIN = "e17a3c90" + "0" * 56
 
 
 def npz(tmp_path, **trained):
-    #the arrays finetune/make_tagprobe.py saves, the model and sha256 as it writes them
+    #the arrays training/make_tagprobe.py saves, the model and sha256 as it writes them
     path = tmp_path / "tagprobe.npz"
     np.savez(path, tags=np.array(["draw-on-attack"]), weight=np.zeros((1, 768)), bias=np.zeros(1),
              **{k: np.array(v) for k, v in trained.items()})

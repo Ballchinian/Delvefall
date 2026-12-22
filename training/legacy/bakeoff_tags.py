@@ -32,13 +32,13 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 #the tag objective's data lives in the live folder, one level up from legacy/
-FINETUNE = os.path.dirname(HERE)
-DATA_DIR = os.path.join(FINETUNE, "traindata")
-sys.path.insert(0, FINETUNE)
+TRAINING = os.path.dirname(HERE)
+DATA_DIR = os.path.join(TRAINING, "traindata")
+sys.path.insert(0, TRAINING)
 
 #the five from the original bake-off, kept as the record of that run. to use
 #this for its remaining purpose, replace them with two paths under
-#finetune/models/ and read the table as new against old
+#training/models/ and read the table as new against old
 MODELS = [
     "sentence-transformers/all-MiniLM-L6-v2",
     "BAAI/bge-small-en-v1.5",

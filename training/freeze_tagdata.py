@@ -1,7 +1,7 @@
 #a frozen local copy of everything tag inference reads, so exam_autotags.py runs
 #offline and never touches production. read-only connection.
-#    python finetune/freeze_tagdata.py
-#with DATABASE_URL set, or in .env. writes finetune/tagdata/, about 250mb
+#    python training/freeze_tagdata.py
+#with DATABASE_URL set, or in .env. writes training/tagdata/, about 250mb
 
 import os
 import sys

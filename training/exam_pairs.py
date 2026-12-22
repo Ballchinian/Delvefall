@@ -3,7 +3,7 @@
 #pair chosen by idf-weighted similarity (best_sim in web/app.py), and the
 #calibration map the ingest wrote into meta. should-match passes at or above the
 #gate, should-not below it.
-#    python -m finetune.exam_pairs
+#    python -m training.exam_pairs
 #with DATABASE_URL set
 
 import os
@@ -25,7 +25,7 @@ from ingest.update import MECH_CALIBRATION as SEED_CALIBRATION
 GATE = 80
 
 #both invocation styles work: -m puts the repo root on the path, a direct path
-#puts only finetune/ there, and examfile has to be importable either way
+#puts only training/ there, and examfile has to be importable either way
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import examfile

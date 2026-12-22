@@ -5,7 +5,7 @@
 #
 #source is a sentence-transformers folder, normally the hugging face cache
 #snapshot: ~/.cache/huggingface/hub/models--BallchinianMan--mtg-tagtuned-embeddinggemma-300m/snapshots/<revision>
-#NOT finetune/models/, which holds v1, the wrong model.
+#NOT training/models/, which holds v1, the wrong model.
 #
 #run tools/check_embed_parity.py against the same folder FIRST. this script
 #checks that the files are there and the tar unpacks; it cannot tell one set of

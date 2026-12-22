@@ -16,7 +16,7 @@
 #--objective tags a regression guard rather than a target.
 #
 #the judge is recall @10 on the held out cards, printed as training goes and
-#measured properly by python -m finetune.exam_tags
+#measured properly by python -m training.exam_tags
 
 import os
 import sys
@@ -146,7 +146,7 @@ def main():
         tag_pairs = load_tag_pairs()
         if not tag_pairs:
             print("no train_tag_pairs.jsonl. build it with:")
-            print("  python finetune/make_training.py --tags-only")
+            print("  python training/make_training.py --tags-only")
             sys.exit(1)
         train_sets["tags"] = Dataset.from_dict({
             "anchor": [prefix + r["anchor"] for r in tag_pairs],
@@ -290,11 +290,11 @@ def main():
         print("tags after training:", tag_ir(model))
     model.save_pretrained(out_dir)
     print("\nsaved to " + out_dir)
-    #the shipping steps are in finetune/README.md rather than printed here: they
+    #the shipping steps are in training/README.md rather than printed here: they
     #are the same every run, and the one that can destroy data (swapping
     #EMBED_MODEL overwrites the live vectors in place) needs more room to explain
     #than a colab log gives it
-    print("next: finetune/README.md, the section for this objective")
+    print("next: training/README.md, the section for this objective")
 
 
 if __name__ == "__main__":

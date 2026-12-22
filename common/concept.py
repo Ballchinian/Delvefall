@@ -15,7 +15,7 @@
 #  0.45 Shadrix/Font of Mythos   close but generic (selective vs blanket hug)
 #  0.26 Bolt/Murder              same family, different everything else
 #  0.13 and below                shared-tag noise, the one anchor not measured
-#eight judged pairs is a thin seed, so finetune/exam_concepts.py keeps the map
+#eight judged pairs is a thin seed, so training/exam_concepts.py keeps the map
 #honest as axis-2 reports accumulate
 CALIBRATION = [(0.0, 0), (0.13, 35), (0.26, 55), (0.45, 70), (0.59, 82), (0.68, 90), (1.0, 100)]
 MIN_CONCEPT = 80

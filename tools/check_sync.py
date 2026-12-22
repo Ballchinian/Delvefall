@@ -143,17 +143,17 @@ for package in ("sentence-transformers", "transformers", "tokenizers", "numpy"):
          pinned("ingest/requirements.txt", package),
          "between embed/requirements.txt and ingest/requirements.txt")
 
-#guarded on the file EXISTING, because finetune/ ships its scripts but not its
+#guarded on the file EXISTING, because training/ ships its scripts but not its
 #data: a checkout without it has nothing to compare, which must not read as a
 #failure
-if os.path.exists(os.path.join(ROOT, "finetune", "exam_pairs.py")):
+if os.path.exists(os.path.join(ROOT, "training", "exam_pairs.py")):
     for fn in ("line_weight", "mech_display"):
-        same(fn, func_dump("finetune/exam_pairs.py", fn), func_dump(MIRROR, fn),
-             "between finetune/exam_pairs.py and web/mirror.py")
+        same(fn, func_dump("training/exam_pairs.py", fn), func_dump(MIRROR, fn),
+             "between training/exam_pairs.py and web/mirror.py")
 else:
     #a missing folder is not a drift, so this passes. it does mean renaming
     #exam_pairs.py DISABLES the guard rather than failing loudly
-    print("no finetune/ here, skipping the exam_pairs drift check")
+    print("no training/ here, skipping the exam_pairs drift check")
 
 if problems:
     for p in problems:

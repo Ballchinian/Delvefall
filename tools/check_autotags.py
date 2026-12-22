@@ -1,4 +1,4 @@
-#does web/autotags.py still do what finetune/exam_autotags.py does?
+#does web/autotags.py still do what training/exam_autotags.py does?
 #
 #the chip rule was PORTED, and the numbers behind it (98% marked precision at 5
 #chips, list overlap 0.71) belong to the exam's copy. a constant nudged on one
@@ -25,7 +25,7 @@ import argparse
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 #web/ first, its modules importing each other by bare name
 sys.path.insert(0, os.path.join(ROOT, "web"))
-sys.path.insert(0, os.path.join(ROOT, "finetune"))
+sys.path.insert(0, os.path.join(ROOT, "training"))
 sys.path.insert(0, ROOT)
 
 #the exam is numbered in ints: lines and tags are indexes into its frozen

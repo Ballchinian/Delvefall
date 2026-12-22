@@ -315,7 +315,7 @@ CREATE TABLE IF NOT EXISTS tags (
 SELECT pg_temp.add_column('tags', 'idf', $$real NOT NULL DEFAULT 0$$);
 
 --each card's tag vector length. the scoring queries read card_tag_vecs below
---instead, so this is left for common/concept.py, which the finetune scripts run
+--instead, so this is left for common/concept.py, which the training scripts run
 --a pair at a time
 CREATE TABLE IF NOT EXISTS card_tag_norms (
     oracle_id uuid PRIMARY KEY REFERENCES cards(oracle_id) ON DELETE CASCADE,
@@ -337,7 +337,7 @@ CREATE TABLE IF NOT EXISTS tag_dims (
 
 --everything /custom needs to know about a tag, and the only table the site reads
 --that no ingest step writes: tools/load_tag_probe.py fills it, because two of
---the three things in it are trained and reviewed in finetune/ rather than
+--the three things in it are trained and reviewed in training/ rather than
 --derived from scryfall.
 --
 --w and b are a linear probe, one per tag: sigmoid(w . v + b) is how likely a
@@ -486,7 +486,7 @@ CREATE TABLE IF NOT EXISTS feedback (
 --a third kind of report, 'tag': the picker set aside a tag the line is about, or
 --kept one it is not. a complaint about ingest/attribute.py rather than the
 --model's ranking, and the only feedback that can grow
---finetune/attribution_eval.py, which has three hand labelled cards.
+--training/exam_attribution.py, which has three hand labelled cards.
 --
 --which DIRECTION the complaint runs is read off the attribution at review time
 --rather than trusted from the form, so a report stays readable even if the

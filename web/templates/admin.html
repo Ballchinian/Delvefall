@@ -120,11 +120,11 @@
     <p class="message">Nothing accepted yet.</p>
     {% endif %}
     {% if triplet_md %}
-    <h3>misplaced reports, for finetune/triplets.md</h3>
+    <h3>misplaced reports, for training/triplets.md</h3>
     <div class="fb-export"><pre>{{ triplet_md }}</pre></div>
     {% endif %}
     {% if pair_md %}
-    <h3>missing reports, for finetune/pairs.md</h3>
+    <h3>missing reports, for training/pairs.md</h3>
     <div class="fb-export"><pre>{{ pair_md }}</pre></div>
     {% endif %}
     {% if deck_md %}
@@ -135,9 +135,9 @@
     {% endif %}
     {% if tag_md %}
     {# not an md file: these belong in the LABELS dict in
-       finetune/exam_attribution.py, the only exam testing which line a tag
+       training/exam_attribution.py, the only exam testing which line a tag
        lands on #}
-    <h3>tag reports, for the LABELS dict in finetune/exam_attribution.py</h3>
+    <h3>tag reports, for the LABELS dict in training/exam_attribution.py</h3>
     <div class="fb-export"><pre>{{ tag_md }}</pre></div>
     {% endif %}
     {% for r in accepted %}

@@ -131,8 +131,8 @@ Under `--objective tags`, in this order:
 
 1. Upload to a **new** Hugging Face repo from the same Colab session, before the runtime dies. The old repo is the rollback, so leave it alone: `m = SentenceTransformer(out_dir)` then `m.push_to_hub('you/mtg-tagtuned-embeddinggemma-300m', private=True)`.
 2. On a machine with `DATABASE_URL`, fill the second column: `python -m ingest.backfill_embeddings --model <the new repo> --index`. This leaves `lines.embedding` exactly as the site is serving it.
-3. Judge it against that column: `EMBED_COLUMN=embedding_v2 python -m finetune.exam_tags`. Compare like with like. The headline is the **centroid** recall @10, which is what the 47% and 78% above are. The `tags_cosine_recall@10` that `train.py` prints during training is text retrieval and is a different number.
-4. `python finetune/bakeoff_lines.py` as a regression guard, not a target. A drop here is the umbrella tags teaching structure over meaning.
+3. Judge it against that column: `EMBED_COLUMN=embedding_v2 python -m training.exam_tags`. Compare like with like. The headline is the **centroid** recall @10, which is what the 47% and 78% above are. The `tags_cosine_recall@10` that `train.py` prints during training is text retrieval and is a different number.
+4. `python training/bakeoff_lines.py` as a regression guard, not a target. A drop here is the umbrella tags teaching structure over meaning.
 5. Only if all of that holds: set `EMBED_COLUMN=embedding_v2` on the web service to browse real searches. Unset it to revert instantly.
 
 Under `--objective lines`, there is no column dance: copy the saved folder into `models/`, add it to `MODELS` in `bakeoff_lines.py`, and rerun that for the per-triplet exam.

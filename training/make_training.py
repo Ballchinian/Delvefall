@@ -6,7 +6,7 @@
 #anything in bakeoff_lines.py's triplets is EXCLUDED: the model must never train
 #on its own exam.
 #
-#    python finetune/make_training.py
+#    python training/make_training.py
 #reads DATABASE_URL or the repo .env, falling back to the scryfall bulk file.
 #writes train_pairs.jsonl, train_negatives.jsonl and train_triplets.jsonl
 

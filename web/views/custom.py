@@ -222,8 +222,8 @@ def probe_stale(conn):
     said = {r["key"]: r["value"] for r in conn.execute(
         "SELECT key, value FROM meta WHERE key IN "
         "('embed_model', 'embed_sha256', 'tag_probe_model', 'tag_probe_sha256')")}
-    retrain = ("retrain it on these vectors (finetune/freeze_tagdata.py, then "
-               "finetune/make_tagprobe.py) and load it with tools/load_tag_probe.py")
+    retrain = ("retrain it on these vectors (training/freeze_tagdata.py, then "
+               "training/make_tagprobe.py) and load it with tools/load_tag_probe.py")
     weights, trained = said.get("embed_sha256"), said.get("tag_probe_sha256")
     if weights or trained:
         if not trained:

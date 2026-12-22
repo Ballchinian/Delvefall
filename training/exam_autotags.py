@@ -1,7 +1,7 @@
 #the exam for inferring community tags from typed rules text, the concepts axis
 #on /custom. offline, over the copy freeze_tagdata.py writes.
-#    python finetune/exam_autotags.py --rule plan
-#    python finetune/exam_autotags.py --rule <name> --half test
+#    python training/exam_autotags.py --rule plan
+#    python training/exam_autotags.py --rule <name> --half test
 #
 #a card's own stored line vectors stand in for typed text, with the card taken
 #out of its own neighbours and out of the concept comparison. every commander

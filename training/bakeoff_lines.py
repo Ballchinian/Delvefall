@@ -19,14 +19,14 @@ MODELS = [
     ("gte-modernbert-base", "Alibaba-NLP/gte-modernbert-base", None),
     ("EmbeddingGemma-300m", "google/embeddinggemma-300m", "task: sentence similarity | query: "),
     ("Qwen3-Embedding-0.6B", "Qwen/Qwen3-Embedding-0.6B", "Instruct: Retrieve semantically similar text.\nQuery: "),
-    #trained by finetune/train.py. it learned with the sentence similarity
+    #trained by training/train.py. it learned with the sentence similarity
     #prompt, so it must always be used with the same one
     ("mtg-tuned EmbeddingGemma", os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "mtg-tuned-embeddinggemma-300m"),
      "task: sentence similarity | query: "),
 ]
 
 #both invocation styles work: -m puts the repo root on the path, a direct path
-#puts only finetune/ there, and examfile has to be importable either way
+#puts only training/ there, and examfile has to be importable either way
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import examfile
