@@ -63,7 +63,7 @@ class TestWhatARequestCountsAs:
     def test_the_font_is_the_render(self):
         #a woff2 is fetched once layout needs the face, which is deeper into a
         #browser than parsing the html or running its javascript
-        assert kind_of("/static/fonts/Fraunces.woff2?v=1a2b3c4d") == "font"
+        assert kind_of("/static/fonts/YoungSerif.woff2?v=1a2b3c4d") == "font"
 
     def test_the_stylesheet_says_nothing(self):
         #its url carries a content hash, so every deploy makes returning
@@ -229,7 +229,7 @@ class TestTheRollup:
         #the page and the font arrive as separate requests minutes apart, and a
         #flag already set never goes out again
         headers = dict(BROWSER_HEADERS, **{"X-Forwarded-For": "203.0.113.9"})
-        for path in ("/search?q=Sol+Ring", "/static/fonts/Fraunces.woff2", "/suggest?q=so"):
+        for path in ("/search?q=Sol+Ring", "/static/fonts/YoungSerif.woff2", "/suggest?q=so"):
             with app.app.test_request_context(path, headers=headers):
                 visitors.count_visit()
         token = visitors.visitor_token("203.0.113.9")

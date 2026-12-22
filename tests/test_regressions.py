@@ -209,7 +209,7 @@ class TestAFullPoolDoesNotHoldStaticFiles:
         held = [db.pool.getconn() for _ in range(db.pool.max_size)]
         try:
             client = app.app.test_client()
-            for path in ("/static/fonts/Fraunces.woff2", "/robots.txt", "/static/style-ink.css"):
+            for path in ("/static/fonts/YoungSerif.woff2", "/robots.txt", "/static/style-ink.css"):
                 started = time.perf_counter()
                 assert client.get(path).status_code == 200, path
                 assert time.perf_counter() - started < 1.5, path
