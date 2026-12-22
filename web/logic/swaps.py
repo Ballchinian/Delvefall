@@ -154,51 +154,75 @@ def anchor_panel(conn, card, currency, picked=(), dropped=(), forced=(), mode="s
 
 def swap_candidates(conn, card, deck_ids, colors, field, direction, currency="usd",
                     picked=(), dropped=(), forced=()):
-    axis = SWAP_AXES[(field, direction)]
-    col = swap_column(field, currency)
+    qlines = lines_to_match(conn, card, picked)
+    here = card.get("price" if field == "price" else SWAP_COLUMNS[field])
+    if not qlines or here is None:
+        return [], 0, (None, None)
+    where, params = swap_filter(card, deck_ids, colors)
+    #a filter and not a sort, because cards like a salty card are salty too
+    better = SWAP_AXES[(field, direction)]["better"]
+    where += " AND " + swap_column(field, currency) + (" < %s" if better == "lower" else " > %s")
+    params.append(here)
+
+    pairs_by_card, cards = match_lines(conn, card, qlines, where, params, currency)
+    blending, concept_raw, shared = compare_tags(conn, card, list(pairs_by_card), dropped, picked, forced)
+
+    mv_lo, mv_hi = swap_mv_range(card["cmc"]) if card.get("cmc") is not None else (None, None)
+    out = []
+    offband = 0
+    for oid, pairs in pairs_by_card.items():
+        mech_pct = mech_display(pairs[0][1])
+        concept_pct = concept_display(concept_raw.get(oid, 0.0)) if blending else 0
+        pct = int(round((1 - SWAP_BLEND) * mech_pct + SWAP_BLEND * concept_pct)) if blending else mech_pct
+        if pct < SWAP_GATE or pairs[0][0] < SWAP_PAIR_CUT:
+            continue
+        #filtered after scoring, so the page can say how many matches cost the wrong amount
+        cmc = cards[oid]["cmc"]
+        if mv_lo is not None and cmc is not None and not (mv_lo <= cmc <= mv_hi):
+            offband += 1
+            continue
+        more = more_matches(pairs)
+        row = swap_card_json(cards[oid], currency, anchor=card)
+        row.update({"match": pct, "their_line": pairs[0][3], "our_line": pairs[0][2],
+                    "blended": blending, "mech_pct": mech_pct, "concept_pct": concept_pct,
+                    "concept_tags": ", ".join(shared.get(oid, [])[:3]),
+                    "more_count": len(more), "more_text": "\n".join(more)})
+        out.append(row)
+    out.sort(key=lambda c: -c["match"])
+    return out[:SWAP_OFFER_DEEP], offband, (mv_lo, mv_hi)
+
+
+def lines_to_match(conn, card, picked):
     qlines = conn.execute("""
         SELECT l.line_text, l.""" + EMBED_COL + """ AS embedding, coalesce(s.count, 1) AS count
         FROM lines l LEFT JOIN line_stats s ON s.line_text = l.line_text
         WHERE l.oracle_id = %s AND NOT l.whole AND l.""" + EMBED_COL + """ IS NOT NULL
     """, (card["oracle_id"],)).fetchall()
-    #three parts even when empty, because the caller unpacks them
-    if not qlines:
-        return [], 0, (None, None)
-
+    chosen = [ql for ql in qlines if ql["line_text"] in picked]
+    if chosen or not qlines:
+        return chosen
     #relative to the card's own rarest line: Sol Ring is one common line and an absolute bar leaves nothing
-    chosen = [ql for ql in qlines if ql["line_text"] in picked] if picked else []
-    if chosen:
-        qlines = chosen
-    else:
-        top_w = max(line_weight(ql["count"]) for ql in qlines)
-        qlines = [ql for ql in qlines if line_weight(ql["count"]) >= SWAP_ANCHOR_FRAC * top_w]
+    top_w = max(line_weight(ql["count"]) for ql in qlines)
+    return [ql for ql in qlines if line_weight(ql["count"]) >= SWAP_ANCHOR_FRAC * top_w]
 
-    where = ""
-    params = []
-    where += " AND c.oracle_id <> ALL(%s::uuid[])"
-    params.append([str(o) for o in deck_ids])
+
+def swap_filter(card, deck_ids, colors):
+    where = " AND c.oracle_id <> ALL(%s::uuid[])"
+    params = [[str(o) for o in deck_ids]]
     if colors is not None:
         where += " AND c.color_identity ~ %s"
         params.append("^[" + colors + "]*$")
-    where += " AND c.legal_commander"
-    where += " AND (c.type_line ILIKE %s) = %s"
-    params.append("%Land%")
-    params.append(bool("Land" in (card["type_line"] or "")))
-    #filtered after scoring, so the page can say how many matches cost the wrong amount
-    mv_lo, mv_hi = (swap_mv_range(card["cmc"])
-                    if card.get("cmc") is not None else (None, None))
-    #a filter and not a sort, because cards like a salty card are salty too
-    here = card.get("price" if field == "price" else SWAP_COLUMNS[field])
-    if here is None:
-        return [], 0, (None, None)
-    where += " AND " + col + (" < %s" if axis["better"] == "lower" else " > %s")
-    params.append(here)
+    where += " AND c.legal_commander AND (c.type_line ILIKE %s) = %s"
+    params += ["%Land%", "Land" in (card["type_line"] or "")]
+    return where, params
 
-    pairs_by_card, meta = {}, {}
+
+def match_lines(conn, card, qlines, where, params, currency):
+    pairs_by_card = {}
+    cards = {}
     #the planner cannot see the cost of unpacking vectors and would pick a slow parallel scan
     conn.execute("SET LOCAL max_parallel_workers_per_gather = 0")
     for ql in qlines:
-        w = line_weight(ql["count"])
         rows = conn.execute("""
             SELECT l.oracle_id, l.line_text, 1 - (l.""" + EMBED_COL + """ <=> %s) AS sim,
                    coalesce(s.count, 1) AS their_count,
@@ -213,69 +237,48 @@ def swap_candidates(conn, card, deck_ids, colors, field, direction, currency="us
             ORDER BY l.""" + EMBED_COL + """ <=> %s
             LIMIT 200
         """, [ql["embedding"], card["oracle_id"]] + params + [ql["embedding"]]).fetchall()
+        weight = line_weight(ql["count"])
         for m in rows:
-            score = (m["sim"] * w * line_weight(m["their_count"]),
-                     m["sim"], ql["line_text"], m["line_text"])
-            pairs_by_card.setdefault(m["oracle_id"], []).append(score)
-            meta.setdefault(m["oracle_id"], m)
-
+            pairs_by_card.setdefault(m["oracle_id"], []).append(
+                (m["sim"] * weight * line_weight(m["their_count"]), m["sim"], ql["line_text"], m["line_text"]))
+            cards.setdefault(m["oracle_id"], m)
     for pairs in pairs_by_card.values():
         pairs.sort(reverse=True)
+    return pairs_by_card, cards
 
-    concept_raw = {}
-    shared = {}
-    ids = list(pairs_by_card)
-    atags, anorm = [], 0.0
-    if ids:
-        atags, aweights, anorm, avec = anchor_vector(conn, card["oracle_id"], dropped, picked, forced)
-        if atags and anorm:
-            for r in conn.execute("""
-                SELECT v.oracle_id, 1 - (v.vec <=> %s::sparsevec) AS raw
-                FROM card_tag_vecs v
-                WHERE v.oracle_id = ANY(%s::uuid[])
-            """, (avec, ids)).fetchall():
-                concept_raw[r["oracle_id"]] = r["raw"]
-            for r in conn.execute("""
-                SELECT ct.oracle_id, ct.tag FROM card_tags ct
-                JOIN unnest(%s::text[], %s::real[]) AS a(tag, weight) ON a.tag = ct.tag
-                WHERE ct.oracle_id = ANY(%s::uuid[])
-                ORDER BY a.weight * ct.weight DESC
-            """, (atags, aweights, ids)).fetchall():
-                shared.setdefault(r["oracle_id"], []).append(r["tag"])
 
+def compare_tags(conn, card, ids, dropped, picked, forced):
+    if not ids:
+        return False, {}, {}
+    atags, aweights, anorm, avec = anchor_vector(conn, card["oracle_id"], dropped, picked, forced)
     #with no tags to compare, blending in a zero halves every score and nothing clears the gate
-    blending = bool(atags) and bool(anorm)
+    if not atags or not anorm:
+        return False, {}, {}
+    concept_raw = {r["oracle_id"]: r["raw"] for r in conn.execute("""
+        SELECT v.oracle_id, 1 - (v.vec <=> %s::sparsevec) AS raw
+        FROM card_tag_vecs v
+        WHERE v.oracle_id = ANY(%s::uuid[])
+    """, (avec, ids)).fetchall()}
+    shared = {}
+    for r in conn.execute("""
+        SELECT ct.oracle_id, ct.tag FROM card_tags ct
+        JOIN unnest(%s::text[], %s::real[]) AS a(tag, weight) ON a.tag = ct.tag
+        WHERE ct.oracle_id = ANY(%s::uuid[])
+        ORDER BY a.weight * ct.weight DESC
+    """, (atags, aweights, ids)).fetchall():
+        shared.setdefault(r["oracle_id"], []).append(r["tag"])
+    return True, concept_raw, shared
 
-    out = []
-    offband = 0
-    for oid, pairs in pairs_by_card.items():
-        weighted, raw, ours, theirs = pairs[0]
-        mech_pct = mech_display(raw)
-        if blending:
-            concept_pct = concept_display(concept_raw.get(oid, 0.0))
-            pct = int(round((1 - SWAP_BLEND) * mech_pct + SWAP_BLEND * concept_pct))
-        else:
-            concept_pct = 0
-            pct = mech_pct
-        if pct < SWAP_GATE or weighted < SWAP_PAIR_CUT:
+
+#each line of either card counts once, so a repeat of the best pair is not another match
+def more_matches(pairs):
+    used_ours = {pairs[0][2]}
+    used_theirs = {pairs[0][3]}
+    more = []
+    for _, sim, ours, theirs in pairs[1:]:
+        if ours in used_ours or theirs in used_theirs:
             continue
-        cmc = meta[oid]["cmc"]
-        if mv_lo is not None and cmc is not None and not (mv_lo <= cmc <= mv_hi):
-            offband += 1
-            continue
-        more = []
-        used_ours, used_theirs = [ours], [theirs]
-        for p in pairs[1:]:
-            if p[2] in used_ours or p[3] in used_theirs:
-                continue
-            used_ours.append(p[2])
-            used_theirs.append(p[3])
-            more.append('"' + p[3] + '" (' + str(mech_display(p[1])) + '%) matches "' + p[2] + '"')
-        row = swap_card_json(meta[oid], currency, anchor=card)
-        row.update({"match": pct, "their_line": theirs, "our_line": ours,
-                    "blended": blending, "mech_pct": mech_pct, "concept_pct": concept_pct,
-                    "concept_tags": ", ".join(shared.get(oid, [])[:3]),
-                    "more_count": len(more), "more_text": "\n".join(more)})
-        out.append(row)
-    out.sort(key=lambda c: -c["match"])
-    return out[:SWAP_OFFER_DEEP], offband, (mv_lo, mv_hi)
+        used_ours.add(ours)
+        used_theirs.add(theirs)
+        more.append('"' + theirs + '" (' + str(mech_display(sim)) + '%) matches "' + ours + '"')
+    return more
