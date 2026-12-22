@@ -2,17 +2,14 @@ import os
 import sys
 import hashlib
 
-import psycopg
-from pgvector.psycopg import register_vector
-
-from common import locks
-from common.connection import KEEPALIVE
 from common.cards import (keep_card, split_lines, get_text, get_image, get_back_image, read_bulk,
                           can_command, get_mana_cost)
+from ingest import rebuild_lines
 from ingest.downloads import BULK_URL, cheapest_prices, download_bulk, get_with_retries
 from ingest.embed_model import (EMBED_MODEL, EMBED_PROMPT, EMBED_TYPE, build_aside, model_release,
                                 record_run, swap_in, swapping_models)
 from ingest.line_scores import recompute_uniqueness, recount_line_stats
+from ingest.start import open_database
 
 DOWNLOAD_FILE = "oracle-cards.jsonl.gz"
 
@@ -25,25 +22,7 @@ def card_hash(card):
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
 
 
-def main():
-    db_url = os.environ.get("DATABASE_URL")
-    if not db_url:
-        print("set DATABASE_URL first (the postgres connection string)")
-        sys.exit(1)
-
-    release = model_release()
-    conn = psycopg.connect(db_url, **KEEPALIVE)
-    #the schema is the first write, so the lock comes before it
-    if not locks.claim(conn):
-        print("something else holds the ingest lock, waiting for it...")
-        locks.hold(conn)
-
-    schema_path = os.path.join(os.path.dirname(__file__), "..", "common", "schema.sql")
-    with open(schema_path, encoding="utf-8") as f:
-        conn.execute(f.read())
-    conn.commit()
-    register_vector(conn)
-
+def mention_owed_rebuild(conn):
     #schema.sql works with either type, so this is the only place an owed rebuild is mentioned
     live = conn.execute("""SELECT format_type(atttypid, atttypmod) FROM pg_attribute
                            WHERE attrelid = 'lines'::regclass AND attname = 'embedding'""").fetchone()
@@ -51,39 +30,37 @@ def main():
         print("lines.embedding is " + live[0] + " and schema.sql declares " + EMBED_TYPE +
               ", so python -m ingest.rebuild_lines has not been run yet")
 
-    model_changed = swapping_models(conn, release["sha256"])
-    if model_changed:
-        print("embedding model changed, this run rebuilds every vector (the slow full reseed)")
-        #asked before the embedding it would waste
-        from ingest import rebuild_lines
-        try:
-            rebuild_lines.clear(conn)
-        except rebuild_lines.Refused as e:
-            print("refused, nothing changed: " + str(e))
-            conn.close()
-            sys.exit(1)
 
+def refuse(conn, reason):
+    print("refused, nothing changed: " + reason)
+    conn.close()
+    sys.exit(1)
+
+
+def make_room_for_new_model(conn):
+    print("embedding model changed, this run rebuilds every vector (the slow full reseed)")
+    try:
+        rebuild_lines.clear(conn)
+    except rebuild_lines.Refused as e:
+        refuse(conn, str(e))
+
+
+def find_bulk_files():
     print("asking scryfall where the bulk files live...")
-    bulk = None
-    prices_bulk = None
-    for item in get_with_retries(BULK_URL).json()["data"]:
-        if item["type"] == "oracle_cards":
-            bulk = item
-        if item["type"] == "default_cards":
-            prices_bulk = item
-    updated_at = bulk["updated_at"]
+    files = {item["type"]: item for item in get_with_retries(BULK_URL).json()["data"]}
+    return files["oracle_cards"], files["default_cards"]
 
-    #a new model rebuilds even when the file has not changed
+
+def already_processed(conn, updated_at):
     row = conn.execute("SELECT value FROM meta WHERE key = 'scryfall_updated_at'").fetchone()
-    if not model_changed and row and row[0] == updated_at:
-        #a run that died halfway leaves lines with no score
-        if conn.execute("SELECT 1 FROM lines WHERE nn_sim IS NULL AND NOT whole LIMIT 1").fetchone():
-            recompute_uniqueness(conn)
-        else:
-            print("already processed the bulk file from " + updated_at + ", nothing to do")
-        conn.close()
-        return
+    return bool(row) and row[0] == updated_at
 
+
+def has_unscored_lines(conn):
+    return conn.execute("SELECT 1 FROM lines WHERE nn_sim IS NULL AND NOT whole LIMIT 1").fetchone()
+
+
+def read_cards(bulk):
     download_bulk(bulk, DOWNLOAD_FILE)
     print("loading cards...")
     #filtered while reading, because keep_card drops two thirds of the list
@@ -96,59 +73,48 @@ def main():
     os.remove(DOWNLOAD_FILE)
     print("scryfall gave us " + str(offered) + " cards")
     print("kept " + str(len(cards)) + " real cards that have rules text")
+    return cards
 
-    cheapest, debut = cheapest_prices(prices_bulk)
 
-    have = {}
-    for oracle_id, text_hash in conn.execute("SELECT oracle_id, text_hash FROM cards"):
-        have[str(oracle_id)] = text_hash
+def card_row(c, text_hash, cheapest, debut):
+    prices = c.get("prices", {})
+    low = cheapest.get(c["oracle_id"], [None, None])
+    usd = low[0] if low[0] is not None else prices.get("usd")
+    eur = low[1] if low[1] is not None else prices.get("eur")
+    #the oracle file's date can be a reprint's
+    rel = debut.get(c["oracle_id"]) or c.get("released_at")
+    return (c["oracle_id"], c["name"], get_mana_cost(c), c.get("type_line", ""),
+            get_text(c), get_image(c), c.get("scryfall_uri", ""), text_hash,
+            "".join(c.get("color_identity", [])), usd, eur,
+            c.get("cmc", 0), c.get("game_changer", False),
+            #or {}, because the key can hold null
+            (c.get("legalities") or {}).get("commander") == "legal",
+            c.get("layout", "normal"), get_back_image(c), c.get("edhrec_rank"), rel,
+            #the printed power is not stored, so this is the only chance to ask
+            can_command(c))
 
-    #kept apart, because a model swap empties the hashes
-    held = set(have)
 
-    if model_changed:
-        #only the hashes: the old vectors serve the site while the new ones compute
-        have = {}
-
+def compare_with_stored(conn, cards, hashes, model_changed):
+    stored = {str(oid): h for oid, h in conn.execute("SELECT oracle_id, text_hash FROM cards")}
     new_cards = []
     changed_cards = []
     unchanged = 0
-    card_rows = []
     for c in cards:
-        h = card_hash(c)
-        prices = c.get("prices", {})
-        low = cheapest.get(c["oracle_id"], [None, None])
-        usd = low[0] if low[0] is not None else prices.get("usd")
-        eur = low[1] if low[1] is not None else prices.get("eur")
-        #the oracle file's date can be a reprint's
-        rel = debut.get(c["oracle_id"]) or c.get("released_at")
-        card_rows.append((c["oracle_id"], c["name"], get_mana_cost(c), c.get("type_line", ""),
-                          get_text(c), get_image(c), c.get("scryfall_uri", ""), h,
-                          "".join(c.get("color_identity", [])), usd, eur,
-                          c.get("cmc", 0), c.get("game_changer", False),
-                          #or {}, because the key can hold null
-                          (c.get("legalities") or {}).get("commander") == "legal",
-                          c.get("layout", "normal"), get_back_image(c), c.get("edhrec_rank"), rel,
-                          #the printed power is not stored, so this is the only chance to ask
-                          can_command(c)))
-        old = have.get(c["oracle_id"])
-        if old is None:
-            new_cards.append((c, h))
-        elif old != h:
-            changed_cards.append((c, h))
+        old = stored.get(c["oracle_id"])
+        #a model swap embeds every card, while the old vectors still serve the site
+        if model_changed or old is None:
+            new_cards.append(c)
+        elif old != hashes[c["oracle_id"]]:
+            changed_cards.append(c)
         else:
             unchanged += 1
-
-    kept_ids = set()
-    for c in cards:
-        kept_ids.add(c["oracle_id"])
-    stale = []
-    for oid in held:
-        if oid not in kept_ids:
-            stale.append(oid)
+    stale = [oid for oid in stored if oid not in hashes]
     print(str(len(new_cards)) + " new, " + str(len(changed_cards)) + " changed, "
           + str(unchanged) + " unchanged, " + str(len(stale)) + " to remove")
+    return new_cards, changed_cards, stale
 
+
+def write_cards(conn, card_rows):
     #every card, because prices move daily. the WHERE skips rows where nothing changed
     print("writing " + str(len(card_rows)) + " card rows (keeps prices and filters fresh)...")
     with conn.cursor() as cur:
@@ -194,88 +160,116 @@ def main():
                    EXCLUDED.can_command)
         """, card_rows)
 
-    work = new_cards + changed_cards
-    if work:
-        texts = []
-        faces = []
-        wholes = []
-        owners = []
-        for i, (c, h) in enumerate(work):
-            card_lines = split_lines(c)
-            for line, face in card_lines:
-                texts.append(line)
-                faces.append(face)
-                wholes.append(False)
-                owners.append(i)
-            #a single line card would only repeat its line
-            if len(card_lines) > 1:
-                texts.append("\n".join(line for line, face in card_lines))
-                faces.append(0)
-                wholes.append(True)
-                owners.append(i)
 
-        #imported late, because most runs stop before this
-        folder = os.environ.get("EMBED_MODEL_DIR")
-        print("loading the model from " + (folder or EMBED_MODEL + " at " + release["hf_revision"][:7]) + "...")
-        from sentence_transformers import SentenceTransformer
-        model = (SentenceTransformer(folder) if folder
-                 else SentenceTransformer(EMBED_MODEL, revision=release["hf_revision"]))
-        print("embedding " + str(len(texts)) + " lines, this is the slow part...")
-        embs = model.encode(texts, batch_size=64, show_progress_bar=True,
-                            normalize_embeddings=True, prompt=EMBED_PROMPT)
+def lines_to_embed(cards):
+    lines = []
+    for c in cards:
+        card_lines = split_lines(c)
+        for line, face in card_lines:
+            lines.append((c["oracle_id"], line, face, False))
+        #a single line card would only repeat its line
+        if len(card_lines) > 1:
+            lines.append((c["oracle_id"], "\n".join(line for line, face in card_lines), 0, True))
+    return lines
 
-        with conn.cursor() as cur:
-            if model_changed:
-                #into lines_new while the site reads lines. an index grown row by row misses matches
-                rebuild_lines.create(conn)
-            elif changed_cards:
-                old_ids = []
-                for c, h in changed_cards:
-                    old_ids.append((c["oracle_id"],))
-                cur.executemany("DELETE FROM lines WHERE oracle_id = %s", old_ids)
 
-            rows = []
-            for j, text in enumerate(texts):
-                c = work[owners[j]][0]
-                rows.append((c["oracle_id"], text, embs[j], faces[j], wholes[j]))
-            table = "lines_new" if model_changed else "lines"
-            print("writing " + str(len(rows)) + " lines...")
-            #text format: binary wants uuid objects, and converting costs more than it saves
-            with cur.copy("COPY " + table + " (oracle_id, line_text, embedding, face, whole) FROM STDIN") as copy:
-                for r in rows:
-                    copy.write_row(r)
+def embed(texts, release):
+    #imported late, because most runs stop before this
+    folder = os.environ.get("EMBED_MODEL_DIR")
+    print("loading the model from " + (folder or EMBED_MODEL + " at " + release["hf_revision"][:7]) + "...")
+    from sentence_transformers import SentenceTransformer
+    model = (SentenceTransformer(folder) if folder
+             else SentenceTransformer(EMBED_MODEL, revision=release["hf_revision"]))
+    print("embedding " + str(len(texts)) + " lines, this is the slow part...")
+    return model.encode(texts, batch_size=64, show_progress_bar=True,
+                        normalize_embeddings=True, prompt=EMBED_PROMPT)
 
-        if model_changed and not build_aside(conn):
+
+def write_lines(conn, table, lines, embs):
+    print("writing " + str(len(lines)) + " lines...")
+    with conn.cursor() as cur:
+        #text format: binary wants uuid objects, and converting costs more than it saves
+        with cur.copy("COPY " + table + " (oracle_id, line_text, embedding, face, whole) FROM STDIN") as copy:
+            for (oracle_id, text, face, whole), emb in zip(lines, embs):
+                copy.write_row((oracle_id, text, emb, face, whole))
+
+
+def embed_cards(conn, new_cards, changed_cards, model_changed, release):
+    lines = lines_to_embed(new_cards + changed_cards)
+    embs = embed([text for _, text, _, _ in lines], release)
+    if model_changed:
+        #into lines_new while the site reads lines. an index grown row by row misses matches
+        rebuild_lines.create(conn)
+        write_lines(conn, "lines_new", lines, embs)
+        if not build_aside(conn):
             conn.rollback()
-            print("refused, nothing changed: lines_new failed the recall check, so the old model's lines stay live")
-            conn.close()
-            sys.exit(1)
-
-    #the lines go with the card
-    if stale:
-        print("removing " + str(len(stale)) + " cards that are gone or filtered out now...")
-        gone = []
-        for oid in stale:
-            gone.append((oid,))
+            refuse(conn, "lines_new failed the recall check, so the old model's lines stay live")
+        return
+    if changed_cards:
         with conn.cursor() as cur:
-            cur.executemany("DELETE FROM cards WHERE oracle_id = %s", gone)
+            cur.executemany("DELETE FROM lines WHERE oracle_id = %s",
+                            [(c["oracle_id"],) for c in changed_cards])
+    write_lines(conn, "lines", lines, embs)
+
+
+def remove_cards(conn, stale):
+    print("removing " + str(len(stale)) + " cards that are gone or filtered out now...")
+    #the lines go with the card
+    with conn.cursor() as cur:
+        cur.executemany("DELETE FROM cards WHERE oracle_id = %s", [(oid,) for oid in stale])
+
+
+def finish_model_swap(conn):
+    #undoing a swap is reverting EMBED_MODEL and embed/model_release.json
+    rebuild_lines.validate(conn)
+    conn.execute("DROP TABLE lines_old")
+    conn.commit()
+
+
+def main():
+    release = model_release()
+    conn = open_database()
+    mention_owed_rebuild(conn)
+
+    model_changed = swapping_models(conn, release["sha256"])
+    if model_changed:
+        #asked before the embedding it would waste
+        make_room_for_new_model(conn)
+
+    bulk, prices_bulk = find_bulk_files()
+    #a new model rebuilds even when the file has not changed
+    if not model_changed and already_processed(conn, bulk["updated_at"]):
+        #a run that died halfway leaves lines with no score
+        if has_unscored_lines(conn):
+            recompute_uniqueness(conn)
+        else:
+            print("already processed the bulk file from " + bulk["updated_at"] + ", nothing to do")
+        conn.close()
+        return
+
+    cards = read_cards(bulk)
+    cheapest, debut = cheapest_prices(prices_bulk)
+    hashes = {c["oracle_id"]: card_hash(c) for c in cards}
+    new_cards, changed_cards, stale = compare_with_stored(conn, cards, hashes, model_changed)
+    lines_changed = bool(new_cards or changed_cards or stale)
+
+    write_cards(conn, [card_row(c, hashes[c["oracle_id"]], cheapest, debut) for c in cards])
+    if new_cards or changed_cards:
+        embed_cards(conn, new_cards, changed_cards, model_changed, release)
+    if stale:
+        remove_cards(conn, stale)
 
     if model_changed:
         swap_in(conn)
-    elif work or stale:
+    elif lines_changed:
         recount_line_stats(conn)
-
-    record_run(conn, updated_at, model_changed, release["sha256"])
+    record_run(conn, bulk["updated_at"], model_changed, release["sha256"])
     conn.commit()
-
     if model_changed:
-        #undoing a swap is reverting EMBED_MODEL and embed/model_release.json
-        rebuild_lines.validate(conn)
-        conn.execute("DROP TABLE lines_old")
-        conn.commit()
+        finish_model_swap(conn)
 
     #after the commit, because the next run finishes what a crash here leaves
-    if work or stale or conn.execute("SELECT 1 FROM lines WHERE nn_sim IS NULL AND NOT whole LIMIT 1").fetchone():
+    if lines_changed or has_unscored_lines(conn):
         recompute_uniqueness(conn)
 
     conn.close()

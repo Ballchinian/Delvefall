@@ -2,15 +2,13 @@
 
 import os
 import sys
-import json
 import math
+from collections import Counter
 
-import psycopg
 
-from common import locks
-from common.connection import KEEPALIVE
 from common.cards import read_bulk
 from ingest.downloads import BULK_URL, get_with_retries, download_bulk
+from ingest.start import open_database
 
 TAGS_FILE = "oracle-tags.jsonl.gz"
 
@@ -30,54 +28,45 @@ BLOCKED_ROOTS = [
 INHERITED_WEIGHT = 0.5
 
 
-def main():
-    db_url = os.environ.get("DATABASE_URL")
-    if not db_url:
-        print("set DATABASE_URL first (the postgres connection string)")
-        sys.exit(1)
-
-    conn = psycopg.connect(db_url, **KEEPALIVE)
-    #the schema is the first write, so the lock comes before it
-    if not locks.claim(conn):
-        print("something else holds the ingest lock, waiting for it...")
-        locks.hold(conn)
-    schema_path = os.path.join(os.path.dirname(__file__), "..", "common", "schema.sql")
-    with open(schema_path, encoding="utf-8") as f:
-        conn.execute(f.read())
-    conn.commit()
-
+def tag_file():
     print("asking scryfall where the tag bulk file lives...")
-    bulk = None
     for item in get_with_retries(BULK_URL).json()["data"]:
         if item["type"] == "oracle_tags":
-            bulk = item
-    updated_at = bulk["updated_at"]
+            return item
 
-    #a weight of 0 means schema.sql has just added the column
+
+#read from the table, so schema.sql is the only place it is written
+def vector_width(conn):
+    return conn.execute("""
+        SELECT atttypmod FROM pg_attribute
+        WHERE attrelid = 'card_tag_vecs'::regclass AND attname = 'vec'
+    """).fetchone()[0]
+
+
+def already_processed(conn, updated_at):
     row = conn.execute("SELECT value FROM meta WHERE key = 'tagger_updated_at'").fetchone()
     width = conn.execute("SELECT value FROM meta WHERE key = 'tag_vec_width'").fetchone()
-    if (row and row[0] == updated_at
+    return (row and row[0] == updated_at
             and conn.execute("SELECT 1 FROM card_tags LIMIT 1").fetchone()
             and conn.execute("SELECT 1 FROM card_tag_norms LIMIT 1").fetchone()
+            #a weight of 0 means schema.sql has just added the column
             and not conn.execute("SELECT 1 FROM card_tags WHERE weight = 0 LIMIT 1").fetchone()
             #empty when schema.sql has just added the table
             and conn.execute("SELECT 1 FROM card_tag_vecs LIMIT 1").fetchone()
             #a widened column needs every vector rebuilt
-            and width and width[0] == str(conn.execute("""
-                SELECT atttypmod FROM pg_attribute
-                WHERE attrelid = 'card_tag_vecs'::regclass AND attname = 'vec'
-            """).fetchone()[0])
-            and conn.execute("SELECT 1 FROM cards WHERE concept_uniqueness IS NOT NULL LIMIT 1").fetchone()):
-        print("already processed the tag file from " + updated_at + ", nothing to do")
-        conn.close()
-        return
+            and width and width[0] == str(vector_width(conn))
+            and conn.execute("SELECT 1 FROM cards WHERE concept_uniqueness IS NOT NULL LIMIT 1").fetchone())
 
-    #the tree needs every tag before any can be dropped
+
+def read_tags(bulk):
     download_bulk(bulk, TAGS_FILE)
-    all_tags = list(read_bulk(TAGS_FILE))
+    tags = list(read_bulk(TAGS_FILE))
     os.remove(TAGS_FILE)
-    print("scryfall gave us " + str(len(all_tags)) + " oracle tags")
+    print("scryfall gave us " + str(len(tags)) + " oracle tags")
+    return tags
 
+
+def without_trivia(all_tags):
     by_id = {t["id"]: t for t in all_tags}
     blocked_ids = set()
     frontier = [t["id"] for t in all_tags if t["slug"] in BLOCKED_ROOTS]
@@ -89,106 +78,89 @@ def main():
         frontier.extend(by_id[tid].get("child_ids", []))
     kept = [t for t in all_tags if t["id"] not in blocked_ids]
     print("blocked " + str(len(blocked_ids)) + " trivia tags, kept " + str(len(kept)))
+    return kept
 
+
+def parents_by_slug(tags):
+    slug_of = {t["id"]: t["slug"] for t in tags}
+    return {t["slug"]: [slug_of[p] for p in t.get("parent_ids", []) if p in slug_of] for t in tags}
+
+
+def typed_links(tags, our_cards):
     #tagger knows cards this database leaves out
-    ours = set()
-    for (oid,) in conn.execute("SELECT oracle_id FROM cards"):
-        ours.add(str(oid))
+    return {(tagging["oracle_id"], t["slug"])
+            for t in tags for tagging in t.get("taggings", [])
+            if tagging["oracle_id"] in our_cards}
 
-    links = set()
-    for t in kept:
-        for tagging in t.get("taggings", []):
-            if tagging["oracle_id"] in ours:
-                links.add((tagging["oracle_id"], t["slug"]))
 
-    kept_ids = {t["id"] for t in kept}
-    parent_of = {}
-    for t in kept:
-        parent_of[t["slug"]] = [by_id[p]["slug"] for p in t.get("parent_ids", []) if p in kept_ids]
-
-    #the set goes in before the climb, so a cycle ends
-    anc_cache = {}
+def with_parent_tags(links, parents):
+    known = {}
 
     def ancestors(slug):
-        if slug in anc_cache:
-            return anc_cache[slug]
+        if slug in known:
+            return known[slug]
         out = {slug}
-        anc_cache[slug] = out
-        for p in parent_of.get(slug, []):
+        #the set goes in before the climb, so a cycle ends
+        known[slug] = out
+        for p in parents.get(slug, []):
             out |= ancestors(p)
         return out
 
-    rolled = set()
-    for oid, slug in links:
-        for a in ancestors(slug):
-            rolled.add((oid, a))
+    rolled = {(oid, a) for oid, slug in links for a in ancestors(slug)}
     print("rolled " + str(len(links)) + " taggings into " + str(len(rolled)) + " card-tag rows")
+    return rolled
 
-    #counted after the rollup, or a parent tag nobody types gets the highest weight
-    count_of = {}
-    for oid, slug in rolled:
-        count_of[slug] = count_of.get(slug, 0) + 1
 
-    #worked out here, because an UPDATE inside the swap holds every search for 3.6s
-    n_cards = len(ours)
-    idf = {t["slug"]: math.log(n_cards / max(count_of.get(t["slug"], 0), 1)) for t in kept}
+#worked out here, because an UPDATE inside the swap holds every search for 3.6s
+def weigh(rolled, links, idf):
+    return {link: idf[link[1]] * (1.0 if link in links else INHERITED_WEIGHT) for link in rolled}
 
-    tag_rows = []
-    for t in kept:
-        tag_rows.append((t["slug"], parent_of[t["slug"]], count_of.get(t["slug"], 0),
-                         idf[t["slug"]], t.get("description") or ""))
 
-    #staged first, so the lock below only covers the swap
+#staged first, so the lock in swap_in only covers the swap
+def stage(conn, weights, links, tag_rows):
     with conn.cursor() as cur:
         cur.execute("CREATE TEMP TABLE new_card_tags (LIKE card_tags)")
         cur.execute("CREATE TEMP TABLE new_tags (LIKE tags)")
         with cur.copy("COPY new_card_tags (oracle_id, tag, inherited, weight) FROM STDIN") as copy:
-            for oid, slug in rolled:
-                typed = (oid, slug) in links
-                copy.write_row((oid, slug, not typed, idf[slug] * (1.0 if typed else INHERITED_WEIGHT)))
+            for (oid, slug), weight in weights.items():
+                copy.write_row((oid, slug, (oid, slug) not in links, weight))
         with cur.copy("COPY new_tags (tag, parents, card_count, idf, description) FROM STDIN") as copy:
             for r in tag_rows:
                 copy.write_row(r)
 
-        #append only, so stored vectors keep their meaning
-        cur.execute("""
-            INSERT INTO tag_dims (tag, dim)
-            SELECT n.tag, (SELECT coalesce(max(dim), 0) FROM tag_dims)
-                          + row_number() OVER (ORDER BY n.tag)
-            FROM new_tags n
-            WHERE NOT EXISTS (SELECT 1 FROM tag_dims d WHERE d.tag = n.tag)
-        """)
-        #read back, so schema.sql is the only place it is written
-        width = cur.execute("""
-            SELECT atttypmod FROM pg_attribute
-            WHERE attrelid = 'card_tag_vecs'::regclass AND attname = 'vec'
-        """).fetchone()[0]
-        highest = cur.execute("SELECT max(dim) FROM tag_dims").fetchone()[0]
-        if highest > width:
-            #nothing is committed yet, so the old data still stands
-            print("the tag vocabulary outgrew card_tag_vecs: dim " + str(highest)
-                  + " against a declared " + str(width) + ". widen the column in "
-                  "common/schema.sql (it rewrites the table) and rerun")
-            sys.exit(1)
 
-        cur.execute("CREATE TEMP TABLE new_vecs (LIKE card_tag_vecs)")
-        cur.execute("""
-            INSERT INTO new_vecs (oracle_id, vec)
-            SELECT ct.oracle_id,
-                   ('{' || string_agg(d.dim || ':' || ct.weight::float8, ',' ORDER BY d.dim)
-                        || '}/' || %s)::sparsevec
-            FROM new_card_tags ct
-            JOIN tag_dims d ON d.tag = ct.tag
-            GROUP BY ct.oracle_id
-        """, (width,))
-        cur.execute("""
-            CREATE TEMP TABLE new_norms AS
-            SELECT oracle_id, sqrt(sum(weight * weight))::real AS norm
-            FROM new_card_tags GROUP BY oracle_id
-        """)
-    conn.commit()
+def number_new_tags(conn):
+    #append only, so stored vectors keep their meaning
+    conn.execute("""
+        INSERT INTO tag_dims (tag, dim)
+        SELECT n.tag, (SELECT coalesce(max(dim), 0) FROM tag_dims)
+                      + row_number() OVER (ORDER BY n.tag)
+        FROM new_tags n
+        WHERE NOT EXISTS (SELECT 1 FROM tag_dims d WHERE d.tag = n.tag)
+    """)
+    return conn.execute("SELECT max(dim) FROM tag_dims").fetchone()[0]
 
-    #one transaction of plain copies, so the lock is short and a crash keeps the old data
+
+def stage_vectors(conn, width):
+    conn.execute("CREATE TEMP TABLE new_vecs (LIKE card_tag_vecs)")
+    conn.execute("""
+        INSERT INTO new_vecs (oracle_id, vec)
+        SELECT ct.oracle_id,
+               ('{' || string_agg(d.dim || ':' || ct.weight::float8, ',' ORDER BY d.dim)
+                    || '}/' || %s)::sparsevec
+        FROM new_card_tags ct
+        JOIN tag_dims d ON d.tag = ct.tag
+        GROUP BY ct.oracle_id
+    """, (width,))
+    conn.execute("""
+        CREATE TEMP TABLE new_norms AS
+        SELECT oracle_id, sqrt(sum(weight * weight))::real AS norm
+        FROM new_card_tags GROUP BY oracle_id
+    """)
+
+
+#one transaction of plain copies, so the lock is short and a crash keeps the old data
+def swap_in(conn, updated_at, width):
     with conn.cursor() as cur:
         cur.execute("TRUNCATE card_tags, tags, card_tag_norms, card_tag_vecs")
         cur.execute("INSERT INTO card_tags (oracle_id, tag, inherited, weight) "
@@ -207,17 +179,18 @@ def main():
         """, (str(width),))
     conn.commit()
 
-    #untagged cards stay NULL, because unknown is not unique
+
+def concept_uniqueness(weights, idf):
     print("computing concept uniqueness...")
     import numpy as np
 
     tag_col = {slug: i for i, slug in enumerate(sorted(idf))}
     card_row = {}
-    for oid, slug in rolled:
+    for oid, slug in weights:
         card_row.setdefault(oid, len(card_row))
     m = np.zeros((len(card_row), len(tag_col)), dtype=np.float32)
-    for oid, slug in rolled:
-        m[card_row[oid], tag_col[slug]] = idf[slug] * (1.0 if (oid, slug) in links else INHERITED_WEIGHT)
+    for (oid, slug), weight in weights.items():
+        m[card_row[oid], tag_col[slug]] = weight
     norms = np.linalg.norm(m, axis=1, keepdims=True)
     norms[norms == 0] = 1  #a tag on every card has an idf of 0, and nan spreads
     m /= norms
@@ -229,15 +202,57 @@ def main():
         for r in range(sims.shape[0]):
             sims[r, start + r] = -2.0  #a card is not its own neighbour
         best[start:start + block] = sims.max(axis=1)
+    return {oid: float(1.0 - best[i]) for oid, i in card_row.items()}
 
+
+def write_uniqueness(conn, scores):
     with conn.cursor() as cur:
         cur.execute("CREATE TEMP TABLE cu_tmp (oracle_id uuid PRIMARY KEY, cu real) ON COMMIT DROP")
         with cur.copy("COPY cu_tmp (oracle_id, cu) FROM STDIN") as copy:
-            for oid, i in card_row.items():
-                copy.write_row((oid, float(1.0 - best[i])))
+            for row in scores.items():
+                copy.write_row(row)
         cur.execute("UPDATE cards c SET concept_uniqueness = t.cu FROM cu_tmp t WHERE c.oracle_id = t.oracle_id")
+        #untagged cards stay NULL, because unknown is not unique
         cur.execute("UPDATE cards SET concept_uniqueness = NULL WHERE oracle_id NOT IN (SELECT oracle_id FROM card_tags)")
     conn.commit()
+
+
+def main():
+    conn = open_database()
+    bulk = tag_file()
+    if already_processed(conn, bulk["updated_at"]):
+        print("already processed the tag file from " + bulk["updated_at"] + ", nothing to do")
+        conn.close()
+        return
+
+    #the tree needs every tag before any can be dropped
+    tags = without_trivia(read_tags(bulk))
+    our_cards = {str(oid) for (oid,) in conn.execute("SELECT oracle_id FROM cards")}
+    links = typed_links(tags, our_cards)
+    parents = parents_by_slug(tags)
+    rolled = with_parent_tags(links, parents)
+
+    #counted after the rollup, or a parent tag nobody types gets the highest weight
+    count_of = Counter(slug for _, slug in rolled)
+    idf = {t["slug"]: math.log(len(our_cards) / max(count_of[t["slug"]], 1)) for t in tags}
+    weights = weigh(rolled, links, idf)
+    tag_rows = [(t["slug"], parents[t["slug"]], count_of[t["slug"]], idf[t["slug"]],
+                 t.get("description") or "") for t in tags]
+
+    stage(conn, weights, links, tag_rows)
+    highest = number_new_tags(conn)
+    width = vector_width(conn)
+    if highest > width:
+        #nothing is committed yet, so the old data still stands
+        print("the tag vocabulary outgrew card_tag_vecs: dim " + str(highest)
+              + " against a declared " + str(width) + ". widen the column in "
+              "common/schema.sql (it rewrites the table) and rerun")
+        sys.exit(1)
+    stage_vectors(conn, width)
+    conn.commit()
+    swap_in(conn, bulk["updated_at"], width)
+
+    write_uniqueness(conn, concept_uniqueness(weights, idf))
 
     covered = conn.execute("SELECT count(DISTINCT oracle_id) FROM card_tags").fetchone()[0]
     total = conn.execute("SELECT count(*) FROM cards").fetchone()[0]
