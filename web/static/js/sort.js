@@ -2,7 +2,7 @@
 export function wireSort(bar) {
     var field = bar.querySelector('select[name="sort"]');
     var dir = bar.querySelector('select[name="dir"]');
-    var apply = bar.querySelector(".filter-actions button");
+    var applies = bar.querySelectorAll(".filter-actions button, .adv-apply");
     if (!field || !window.SORT_DIRS) return;
 
     function chosen() {
@@ -12,7 +12,9 @@ export function wireSort(bar) {
     var applied = chosen();
 
     function cue() {
-        apply.classList.toggle("is-waiting", chosen() !== applied);
+        applies.forEach(function (apply) {
+            apply.classList.toggle("is-waiting", chosen() !== applied);
+        });
     }
 
     field.addEventListener("change", function () {
