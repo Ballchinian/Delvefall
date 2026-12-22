@@ -1,11 +1,4 @@
-# the same pins as ingest/requirements.txt, because this service and the daily
-# ingest have to produce the same numbers for the same text. a line that reads
-# 100% matched against the table has to read 100% typed into /custom.
-#
-# torch is NOT here: the Dockerfile installs the cpu wheel from pytorch's own
-# index first, the way ingest/Dockerfile does, so this file never pulls the 2gb+ cuda
-# build. its version is pinned there, next to the index url that decides the
-# build.
+#the same pins as ingest/requirements.txt, or the same text gives different vectors. torch is in the Dockerfile
 sentence-transformers==5.6.0
 transformers==5.13.0
 tokenizers==0.22.2

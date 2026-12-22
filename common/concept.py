@@ -1,28 +1,9 @@
-#---- axis 2: conceptual similarity from the community tags ----
-#a cosine over idf-weighted tag vectors, so rare tags count hard (sharing
-#"wheel" means far more than sharing "removal"). the weights (tags.idf) and each
-#card's vector length (card_tag_norms) are baked at ingest so queries stay cheap.
-#
-#the gate is written in DISPLAYED units on purpose: the map below is what changes
-#when the scorer improves, the promise "80 means a good match" never does
-
-#raw cosine -> displayed percent. the band is compressed (real matches ~0.5-0.7,
-#related families ~0.2-0.35), and the anchors are fitted to the ROLLED UP vectors
-#ingest/tags.py builds, where a pair shares mass through the whole tag tree
-#rather than on exact tags only:
-#  0.68 Boots/Greaves            near-substitutes
-#  0.59 Shadrix/Gluntch          real concept match, must clear the gate
-#  0.45 Shadrix/Font of Mythos   close but generic (selective vs blanket hug)
-#  0.26 Bolt/Murder              same family, different everything else
-#  0.13 and below                shared-tag noise, the one anchor not measured
-#eight judged pairs is a thin seed, so training/exam_concepts.py keeps the map
-#honest as axis-2 reports accumulate
+#fitted by hand to eight judged pairs, over the rolled up vectors ingest/tags.py builds
 CALIBRATION = [(0.0, 0), (0.13, 35), (0.26, 55), (0.45, 70), (0.59, 82), (0.68, 90), (1.0, 100)]
 MIN_CONCEPT = 80
 
 
 def to_display(raw):
-    #monotone, so orderings survive the translation
     raw = max(0.0, min(1.0, raw))
     for (x0, y0), (x1, y1) in zip(CALIBRATION, CALIBRATION[1:]):
         if raw <= x1:
@@ -31,7 +12,7 @@ def to_display(raw):
 
 
 def from_display(pct):
-    #the map walked backwards, so a displayed gate becomes a raw sql cutoff
+    #a shown percent back to a raw cutoff for sql
     pct = max(0, min(100, pct))
     for (x0, y0), (x1, y1) in zip(CALIBRATION, CALIBRATION[1:]):
         if pct <= y1:
@@ -40,12 +21,11 @@ def from_display(pct):
 
 
 def raw_sim(conn, oracle_a, oracle_b):
-    #one pair, for the eval scripts
     norms = dict(conn.execute(
         "SELECT oracle_id, norm FROM card_tag_norms WHERE oracle_id IN (%s, %s)",
         (oracle_a, oracle_b)).fetchall())
     if len(norms) < 2:
-        return 0.0  #one of the cards has no tags at all
+        return 0.0
     shared = conn.execute("""
         SELECT coalesce(sum(ca.weight * cb.weight), 0)
         FROM card_tags ca
@@ -55,8 +35,7 @@ def raw_sim(conn, oracle_a, oracle_b):
 
 
 def top_matches(conn, oracle_id, limit=20):
-    #the join only ever touches the ANCHOR's tags, the norms folding the rest of
-    #each candidate vector in, so this stays cheap over the whole pool
+    #reads only the anchor's tags, so it stays cheap over every card
     return conn.execute("""
         WITH anchor AS (
             SELECT tag, weight FROM card_tags WHERE oracle_id = %s

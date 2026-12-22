@@ -1,21 +1,4 @@
-#rewrites lines into a fresh table and swaps it in. the rows arrive at EMBED_TYPE,
-#and the empty space a model swap or a backfill leaves behind stays with the old
-#table: postgres never hands it back on its own, and the live table measured
-#1,049mb around 236mb of vectors.
-#
-#the site reads the old table throughout. the copy and the index builds take
-#minutes and hold no lock a search waits on. the swap is renames in one short
-#transaction, refused if anything wrote to lines after the copy or if lines_new
-#never passed the recall check.
-#
-#from the repo root with DATABASE_URL set. every step refuses while an ingest run
-#holds the lock, and an ingest run waits while a step of this holds it:
-#    python -m ingest.rebuild_lines             copy and build lines_new, then check its recall
-#    python -m ingest.rebuild_lines --check     check an existing lines_new's recall again
-#    python -m ingest.rebuild_lines --swap      put lines_new live, the old one kept as lines_old
-#    python -m ingest.rebuild_lines --rollback  put lines_old back
-#    python -m ingest.rebuild_lines --drop-old  once the new table has held up
-#    python -m ingest.rebuild_lines --discard   drop a lines_new that should not go live
+#postgres never hands a table's empty space back, so the rows move to a fresh table that takes the name
 
 import os
 import sys
@@ -32,8 +15,7 @@ from ingest.update import EMBED_TYPE
 
 COLUMNS = ["id", "oracle_id", "line_text", "embedding", "nn_sim", "face", "whole"]
 
-#what schema.sql builds on lines, spelled for a table named t. anything else on
-#the live table and the tool refuses, rather than swap in a table missing it
+#schema.sql's indexes on lines. anything else there stops the tool, or the swap would lose it
 INDEXES = {
     "_oracle_id": "CREATE INDEX {t}_oracle_id ON {t} (oracle_id)",
     "_embedding_hnsw": "CREATE INDEX {t}_embedding_hnsw ON {t} USING hnsw (embedding {ops}) "
@@ -45,28 +27,20 @@ CONSTRAINTS = {
                        "REFERENCES cards(oracle_id) ON DELETE CASCADE",
 }
 
-#the swap waits this long for searches to finish before giving up and changing
-#nothing. every search that arrives behind it queues for as long as it waits
+#every search behind a waiting swap queues for this long
 LOCK_TIMEOUT = "3s"
 
-#the recall check: the NEAR texts closest to each of the GROUPS biggest groups
-#of identical lines, plus RANDOM others. about 1,100 texts, each searched twice,
-#ten minutes or so from a laptop
+#about 1,100 texts, each searched twice, in ten minutes
 GROUPS, NEAR, RANDOM = 25, 40, 300
 TOLERANCE = 1e-3
 PASSED = "recall check passed"
 
-#find_similar's hunt without the columns it only displays: the join and the
-#filters are what decide which rows the walk has to get past
+#must match find_similar's hunt, because its filters decide how far the walk goes
 HUNT = ("SELECT 1 - (l.embedding <=> %s) AS sim FROM lines_new l JOIN cards c ON c.oracle_id = l.oracle_id "
         "WHERE l.oracle_id <> %s AND NOT l.whole AND l.embedding IS NOT NULL "
         "ORDER BY l.embedding <=> %s LIMIT 400")
 
-#HUNT's exact twin: + 0 leaves nothing the index can order by, so it reads every
-#row whatever the settings. switching enable_* over one query text is not
-#enough: psycopg prepares it from the fifth run, postgres keeps that plan through
-#the switch, and the exact searches walked the graph and passed a build with 55
-#texts blind
+#+ 0 rules the index out. enable_* is not enough, because a prepared plan outlives the setting
 EXACT = HUNT.replace("ORDER BY l.embedding <=> %s", "ORDER BY (l.embedding <=> %s) + 0")
 
 
@@ -79,9 +53,7 @@ def exists(conn, table):
 
 
 def fingerprint(conn, table):
-    #every write to lines moves one of these: the update deletes and reinserts a
-    #changed card under new ids, and the uniqueness pass rewrites nn_sim. the
-    #vectors stay out of it, reading them being the slow part of a scan
+    #the vectors are left out, because reading them is the slow part
     return conn.execute("""
         SELECT count(*), coalesce(max(id), 0),
                coalesce(sum(hashtextextended(id || '|' || line_text || '|' || coalesce(nn_sim::text, '') ||
@@ -99,8 +71,7 @@ def expect_the_schema_shape(conn):
     names = {r[0] for r in conn.execute("""
         SELECT c.relname FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
         WHERE i.indrelid = 'lines'::regclass""")}
-    #not the NOT NULLs, which postgres 18 lists here as contype 'n' and LIKE
-    #copies anyway. a check or a unique the renames would leave behind still counts
+    #postgres 18 lists NOT NULL here, and LIKE copies those
     names |= {r[0] for r in conn.execute("""SELECT conname FROM pg_constraint
                                             WHERE conrelid = 'lines'::regclass AND contype <> 'n'""")}
     wanted = {"lines" + k for k in list(INDEXES) + list(CONSTRAINTS)}
@@ -112,8 +83,7 @@ def expect_the_schema_shape(conn):
 
 
 def alone(conn):
-    #the ingest takes the same lock before its first write, so this is the answer
-    #to "is a run happening", clock and github schedule both being no help
+    #the ingest holds this lock while it runs
     if not locks.claim(conn):
         raise Refused("an ingest run holds the lock. it takes 7 to 12 minutes, so try again after that")
 
@@ -127,18 +97,13 @@ def clear(conn):
 
 
 def create(conn):
-    #an empty lines_new. fill copies the live rows into it, a model swap in
-    #update.py COPYs the new model's rows in from the ingest
     alone(conn)
     clear(conn)
     conn.execute("CREATE TABLE lines_new (LIKE lines INCLUDING DEFAULTS INCLUDING STORAGE)")
     conn.execute("ALTER TABLE lines_new ALTER COLUMN embedding TYPE " + EMBED_TYPE)
 
 
-#the copy is three transactions for main to commit between. a schema.sql that
-#adds a column to lines or cards queues for ACCESS EXCLUSIVE behind whatever
-#lock this holds, and every search queues behind it: holding lines or cards
-#through a minutes long index build would stall the site for all of it
+#in three commits, because every search queues behind a schema change waiting on this
 def fill(conn):
     create(conn)
     cols = ", ".join(COLUMNS)
@@ -151,13 +116,7 @@ def constrain(conn):
 
 
 def index(conn):
-    #after the fill: grown one insert at a time, the m=32 graph took nearly 4x
-    #as long and left 157 and 259 texts missing their best match where building
-    #it after the fill left 55, and the m=64 one took 17 minutes against 4 and
-    #left 39 and 42 where after the fill left none. SERIAL because a parallel
-    #worker's shared memory segment does not fit railway's /dev/shm (see
-    #backfill_embeddings.py), and 512mb holds the m=64 graph where the default
-    #64mb spills to a slower path
+    #after the fill, or matches go missing. 0 workers: railway's /dev/shm is too small for one
     conn.execute("SET LOCAL max_parallel_maintenance_workers = 0")
     conn.execute("SET LOCAL maintenance_work_mem = '512MB'")
     ops = EMBED_TYPE.split("(")[0] + "_cosine_ops"
@@ -167,10 +126,7 @@ def index(conn):
 
 
 def sample(conn):
-    #identical lines trap the graph walk, so the texts a broken graph loses sit
-    #next to the biggest groups of them. over every text of seven lab builds this
-    #sample held 22 to 49 of each broken build's misses. the random part is for
-    #everything else
+    #a broken graph loses the texts next to the biggest groups of identical lines
     texts = set()
     for group, vec in conn.execute("""
             SELECT DISTINCT ON (line_text) line_text, embedding FROM lines_new
@@ -189,19 +145,14 @@ def sample(conn):
 
 
 def verdict(found, exact):
-    #scores rank for rank, never names: a tie among identical lines can put its
-    #members in either order. blind is the failure that matters, the walk never
-    #reaching the line's best match at all
+    #scores and not names, because tied lines come back in any order
     hits = sum(1 for a, b in zip(found[:20], exact[:20]) if abs(a - b) < TOLERANCE)
     blind = bool(exact) and (not found or found[0] < exact[0] - TOLERANCE)
     return hits, blind
 
 
 def check(conn):
-    #each sampled text searched the way find_similar hunts, once forced onto
-    #lines_new's hnsw index and once exact. session wide rather than LOCAL, so
-    #they hold across main's autocommit: a transaction per search rather than one
-    #snapshot held open for ten minutes
+    #for the session and not LOCAL, so no snapshot stays open for ten minutes
     rows = sample(conn)
     if not rows:
         return {"texts": 0, "passed": False, "worst": [], "blind": 0, "below_20": 0,
@@ -210,9 +161,7 @@ def check(conn):
                  "SET max_parallel_workers_per_gather = 0")
     try:
         exact = [[r[0] for r in conn.execute(EXACT, (vec, oid, vec))] for _, oid, vec in rows]
-        #sort off as well as seq scan: with only seq scan off, a small table walks
-        #the oracle_id btree and sorts every row, exact again under another name.
-        #unprepared, so each search runs the plan EXPLAIN shows
+        #sort off too, or a small table is read whole and sorted. unprepared, so EXPLAIN shows the real plan
         conn.execute("SET enable_seqscan = off; SET enable_sort = off")
         _, oid, vec = rows[0]
         plan = " ".join(r[0] for r in conn.execute("EXPLAIN " + HUNT, (vec, oid, vec)))
@@ -235,8 +184,7 @@ def check(conn):
 
 
 def record(conn, report):
-    #--swap reads this back. it rides the table, so a rebuilt or rechecked
-    #lines_new carries its own verdict and nothing else can vouch for it
+    #on the table itself, so only a checked lines_new can vouch for itself
     note = "%s: %d texts, %d missing their best match, %d below 20/20" % (
         PASSED if report["passed"] else "recall check FAILED", report["texts"], report["blind"], report["below_20"])
     conn.execute(sql.SQL("COMMENT ON TABLE lines_new IS {}").format(sql.Literal(note)))
@@ -261,19 +209,11 @@ def show(conn, report):
 
 
 def exchange(conn, incoming, outgoing, check=True, also=()):
-    #incoming takes the name lines, lines takes the name outgoing, and every index,
-    #constraint and the id sequence follows. the caller commits.
-    #
-    #SHARE first lets searches carry on while the fingerprints are read, and holds
-    #off any write. ACCESS EXCLUSIVE is only wanted for the renames, and for the
-    #tables in also, which the caller writes after them: taken in the same
-    #statement, there is no gap holding lines but not them for a search that read
-    #one of them to wait inside first and be the one postgres kills
+    #SHARE lets searches run while the rows are compared. the renames take every lock at once, or a search deadlocks
     alone(conn)
     conn.execute("SET LOCAL lock_timeout = '" + LOCK_TIMEOUT + "'")
     conn.execute("LOCK TABLE lines IN SHARE MODE")
-    #asked again under the lock: an index or a key added to lines since the copy
-    #is one the renames below would quietly leave behind on the outgoing table
+    #asked again under the lock, because a key added since would stay on the old table
     expect_the_schema_shape(conn)
     if check and fingerprint(conn, "lines") != fingerprint(conn, incoming):
         raise Refused("lines has changed since " + incoming + " was copied from it")
@@ -294,10 +234,9 @@ def exchange(conn, incoming, outgoing, check=True, also=()):
         for suffix in INDEXES:
             conn.execute("ALTER INDEX " + old + suffix + " RENAME TO " + new + suffix)
     conn.execute("ALTER SEQUENCE " + seq + " OWNED BY lines.id")
-    #the verdict vouched for lines_new, and whatever leaves as lines_new next
-    #gets checked again
+    #the verdict was for this copy only
     conn.execute("COMMENT ON TABLE lines IS NULL")
-    #NOT VALID skips the scan of line_tags under the lock; validate() runs it after
+    #NOT VALID skips the scan under the lock. validate() does it after
     conn.execute("ALTER TABLE line_tags ADD CONSTRAINT line_tags_line_id_fkey FOREIGN KEY (line_id) "
                  "REFERENCES lines(id) ON DELETE CASCADE NOT VALID")
     done = conn.execute("SELECT clock_timestamp()").fetchone()[0]
@@ -305,11 +244,7 @@ def exchange(conn, incoming, outgoing, check=True, also=()):
 
 
 def forget_what_was_missed(conn):
-    #after a FORCED rollback: the restored table missed every write since the
-    #swap, so a card added or reembedded there has a text_hash saying current over
-    #lines the live table does not hold, and the daily ingest never looks at it
-    #again. a cleared hash reads as changed text, and the next run embeds it.
-    #compared by text, since the two tables share no ids for new rows
+    #cards changed since the swap: an emptied hash makes the next run embed them again
     return conn.execute("""
         UPDATE cards SET text_hash = '' WHERE oracle_id IN (
             SELECT oracle_id FROM (SELECT oracle_id, line_text, face, whole FROM lines_new
@@ -325,9 +260,7 @@ def validate(conn):
 
 
 def drop(conn, table):
-    #lines_old and lines_new both carry a foreign key into cards, so dropping one
-    #takes ACCESS EXCLUSIVE on cards and every card page queues behind it for as
-    #long as it waits. the caller commits
+    #the foreign key makes this lock cards, and every card page waits behind it
     alone(conn)
     if not exists(conn, table):
         raise Refused("there is no " + table)

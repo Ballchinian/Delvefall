@@ -1,25 +1,4 @@
-#fills a second embedding column so a new model can be tried without losing the
-#old vectors. swapping EMBED_MODEL and running the daily update instead
-#overwrites every vector in place, a ONE WAY DOOR: the only way back is rerunning
-#the old model over the whole corpus, gpu and private repo and all, and no code
-#tag resurrects vectors that were never stored.
-#
-#this writes lines.embedding_v2 and leaves lines.embedding as the site is serving
-#it. when the fill is done:
-#    EMBED_COLUMN=embedding_v2   on the web service   -> the site reads the new model
-#    unset it                                         -> straight back to the old one
-#both sets stay in the database throughout, so the comparison is a variable flip
-#rather than a restore, on one deployment rather than prod against staging.
-#
-#with DATABASE_URL and HF_TOKEN set:
-#    python -m ingest.backfill_embeddings --model BallchinianMan/whatever-is-new
-#needs torch and the model, so it belongs wherever the training ran. reruns are
-#safe, only NULL rows being filled, so a run that dies picks up where it stopped.
-#
-#when the trial ends, either way:
-#    ALTER TABLE lines DROP COLUMN embedding_v2;      (drops the index with it)
-#and if the new model won, swap EMBED_MODEL in update.py and let the next daily
-#run rebuild the real column.
+#swapping EMBED_MODEL overwrites every vector, so a trial fills embedding_v2 instead
 
 import os
 import sys
@@ -35,8 +14,7 @@ from ingest.update import EMBED_MODEL, EMBED_PROMPT, EMBED_TYPE
 
 TARGET = "embedding_v2"
 
-#rows per encode-and-write cycle, over a ~60k line corpus. committing per batch
-#is what keeps a dropped connection an hour in from costing the lot
+#each batch commits, so a dropped connection loses one
 BATCH = 2000
 
 
@@ -59,8 +37,7 @@ def main():
     prompt = args.prompt if args.prompt is not None else EMBED_PROMPT
 
     conn = psycopg.connect(db_url, **KEEPALIVE)
-    #before schema.sql below, this run's first write. a rebuild holding the lock
-    #parks the step here rather than half way through it
+    #the schema is the first write, so the lock comes before it
     if not locks.claim(conn):
         print("something else holds the ingest lock, waiting for it...")
         locks.hold(conn)
@@ -68,8 +45,7 @@ def main():
     schema_path = os.path.join(os.path.dirname(__file__), "..", "common", "schema.sql")
     with open(schema_path, encoding="utf-8") as f:
         conn.execute(f.read())
-    #made here rather than in schema.sql, so the column only exists while a trial
-    #is running and a finished one can drop it cleanly
+    #here and not in schema.sql, so the column only exists during a trial
     conn.execute("ALTER TABLE lines ADD COLUMN IF NOT EXISTS " + TARGET + " " + EMBED_TYPE)
     conn.commit()
 
@@ -83,8 +59,7 @@ def main():
         if model_name == EMBED_MODEL:
             print("WARNING: that is the model already in lines.embedding, so this fills")
             print("the second column with a copy of the first. pass --model to use a new one.")
-        #down here so a finished run costs nothing, the torch import alone taking
-        #longer than everything else in this script
+        #imported late, because torch takes longer than the rest of a finished run
         from sentence_transformers import SentenceTransformer
         model = SentenceTransformer(model_name)
 
@@ -108,23 +83,12 @@ def main():
     left = conn.execute("SELECT count(*) FROM lines WHERE " + TARGET + " IS NULL").fetchone()[0]
     print(str(total - left) + "/" + str(total) + " rows carry " + TARGET)
 
-    #at the end rather than during the fill: an hnsw graph absorbing 60k updates
-    #a batch at a time is both slow to write and worse connected than one built
-    #over the finished column
+    #after the fill, because an index grown row by row is slower and worse
     if args.index:
         if left:
             print("not building the index, " + str(left) + " rows are still empty")
         else:
-            #SERIAL on purpose. a parallel maintenance worker allocates a shared
-            #memory segment and railway's container cannot grow /dev/shm to the
-            #~61mb one asks for, so the build dies with DiskFull "could not
-            #resize shared memory segment" - which reads like a full disk when
-            #there is plenty of room (847mb database). zero workers means no
-            #segment and a slower build that finishes.
-            #
-            #64mb of maintenance_work_mem cannot hold a 60k by 768 graph, so
-            #pgvector spills to a slower on-disk path. neither setting outlives
-            #the connection
+            #0 workers: railway's /dev/shm cannot hold the segment a parallel build asks for
             print("building the hnsw index, this takes a few minutes...")
             try:
                 conn.execute("SET max_parallel_maintenance_workers = 0")
@@ -140,8 +104,7 @@ def main():
                 conn.commit()
                 print("done")
             except Exception as e:
-                #the vectors are the expensive part and are already committed, so
-                #say so loudly rather than let a failed index read as a failed run
+                #the vectors are already saved, so a failed index is not a failed run
                 conn.rollback()
                 print("\nINDEX BUILD FAILED: " + str(e)[:160])
                 print("the vectors are fine and committed, this is only the index.")

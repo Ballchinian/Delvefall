@@ -1,19 +1,4 @@
-#downloads the embedding weights from the github release named in
-#model_release.json and unpacks them into --dest.
-#
-#STDLIB ONLY, deliberately: the Dockerfile runs it before pip has installed
-#anything, and the ingest image runs it without adding a dependency to
-#ingest/requirements.txt. nothing here imports torch.
-#
-#both images call this and get byte identical weights, which is the whole
-#point: the daily job embeds the table and the embed service embeds what a
-#visitor types, and a card that reads 0% original has to read 0% on both.
-#
-#    python embed/fetch_model.py --dest /model
-#
-#a second call with the weights already there and the hash matching does
-#nothing, so the ingest can call it on every run and a warm cache costs a
-#stat() rather than 1.25gb.
+#standard library only, because the Dockerfiles run this before pip
 
 import os
 import sys
@@ -30,8 +15,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 RELEASE = os.path.join(HERE, "model_release.json")
 
-#read in chunks rather than whole: the tar is about 1.25gb and railway's build
-#container is not sized for holding it in memory as well as on disk
+#in pieces, because the file is 1.25gb
 CHUNK = 1 << 20
 
 
@@ -45,8 +29,7 @@ def stamp_path(dest):
 
 
 def already_there(dest, sha256):
-    #the stamp is written LAST, after the extract finished, so its presence
-    #means a whole model and not a half unpacked one
+    #written last, so a stamp means a whole model
     try:
         with open(stamp_path(dest), encoding="utf-8") as f:
             return f.read().strip() == sha256
@@ -55,9 +38,6 @@ def already_there(dest, sha256):
 
 
 def download(url, path, size, tries=3):
-    #the release asset is a redirect to objects.githubusercontent.com, which
-    #urlopen follows. no token: the repo is public, and needing one here would
-    #have been the reason not to use a release asset at all
     for attempt in range(tries):
         digest = hashlib.sha256()
         got = 0
@@ -78,10 +58,7 @@ def download(url, path, size, tries=3):
             continue
         if got == size:
             return digest.hexdigest()
-        #a cut connection is not an exception: read() returns b"" and raises
-        #nothing, so a short body reaches the sha256 check as a mismatch, which
-        #reads like a replaced release asset and stops the run on the one thing
-        #a retry fixes. it happened here on 09-22, hence the byte count
+        #a cut connection raises nothing, so the bytes are counted
         if attempt == tries - 1:
             raise SystemExit("the download stopped at " + str(got) + " bytes of " + str(size) +
                              ", " + str(tries) + " times over. the network cut it, and nothing "
@@ -97,15 +74,12 @@ def fetch(dest, force=False):
         print("model already at " + dest + " (" + sha256[:12] + "), nothing to do")
         return dest
 
-    #dest is replaced whole, so it has to be a folder this script filled or an
-    #empty one: --dest . from the repo root would take .git with it. asked before
-    #the 1.25gb download it would waste
+    #dest is replaced whole: --dest . would delete the repo
     if os.path.isdir(dest) and os.listdir(dest) and not os.path.exists(stamp_path(dest)):
         raise SystemExit(dest + " holds files and no .sha256, so this script did not put "
                          "them there. point --dest at an empty folder or one it filled before")
 
-    #beside dest rather than in /tmp, which on railway's builder is a small tmpfs
-    #that 1.25gb does not fit in, and on the same disk so the swap below is a rename
+    #beside dest, because railway's /tmp is small and a rename needs the same disk
     parent = os.path.dirname(os.path.abspath(dest))
     os.makedirs(parent, exist_ok=True)
     holding = tempfile.mkdtemp(prefix=".fetch-", dir=parent)
@@ -120,13 +94,9 @@ def fetch(dest, force=False):
                              "the wrong ones, so the release asset was replaced")
         print("  sha256 ok, extracting...")
         with tarfile.open(tar_path, "r:") as tar:
-            #filter="data" refuses absolute paths, "..", links out of the tree
-            #and device files. the tar is ours, but an extract that trusts its
-            #input is a foothold in an image that also holds nothing else
+            #refuses paths and links that leave the folder
             tar.extractall(unpacked, filter="data")
-        #stamped BEFORE the swap and swapped by rename, so dest is only ever a
-        #whole model with its stamp: a failed extract leaves the old one in place,
-        #and an older release is never mixed into the new folder
+        #stamped, then renamed, so dest is always a whole model
         with open(stamp_path(unpacked), "w", encoding="utf-8") as f:
             f.write(sha256 + "\n")
         if os.path.exists(dest):
