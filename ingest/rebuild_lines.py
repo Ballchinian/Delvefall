@@ -35,7 +35,7 @@ GROUPS, NEAR, RANDOM = 25, 40, 300
 TOLERANCE = 1e-3
 PASSED = "recall check passed"
 
-#must match find_similar's hunt, because its filters decide how far the walk goes
+#must match nearest_to in web/logic/similar.py, because its filters decide how far the walk goes
 HUNT = ("SELECT 1 - (l.embedding <=> %s) AS sim FROM lines_new l JOIN cards c ON c.oracle_id = l.oracle_id "
         "WHERE l.oracle_id <> %s AND NOT l.whole AND l.embedding IS NOT NULL "
         "ORDER BY l.embedding <=> %s LIMIT 400")
