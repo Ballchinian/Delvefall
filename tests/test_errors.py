@@ -64,6 +64,13 @@ class TestASearchThatMatchesNothing:
         assert 'name="robots" content="noindex"' in body
         assert 'rel="canonical"' not in body
 
+    def test_the_title_and_the_main_heading_say_so(self):
+        body = text_of(app.app.test_client().get("/search?q=zzqqxx"))
+        title = re.search(r"<title>(.*?)</title>", body, re.S).group(1)
+        headings = re.findall(r"<h1[^>]*>(.*?)</h1>", body, re.S)
+        assert "not found" in title.lower()
+        assert len(headings) == 1 and "not found" in headings[0].lower()
+
 
 class TestAPostedBodyCannotTurnIntoA500:
     #each of these raised before reaching anything else the route does, so a

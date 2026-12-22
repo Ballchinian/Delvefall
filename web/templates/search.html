@@ -10,7 +10,7 @@
    it is also 23 characters around the name against 29, so the longest split
    names ("Rakdos, Lord of Riots // Nothing") now land inside the ~60 google
    prints instead of a character over #}
-{% block title %}{% if card %}Cards like {{ card.name }} - Delvefall{% else %}Delvefall{% endif %}{% endblock %}
+{% block title %}{% if card %}Cards like {{ card.name }} - Delvefall{% else %}Card not found - Delvefall{% endif %}{% endblock %}
 
 {# 124 characters BEFORE the name, so it clears google's ~155 for every real
    card: 27 characters of name lands on 151, and only the longest split names
@@ -60,7 +60,8 @@
 
 {% block content %}
     {% if not_found %}
-        <div class="band"><p class="message">Couldn't find a card called "{{ query }}", maybe check the spelling?</p></div>
+        <div class="band"><h1>Card not found</h1>
+        <p class="message">Couldn't find a card called "{{ query }}", maybe check the spelling?</p></div>
     {% elif card %}
         {# shared with /deck/swap, which asks the same question about the card
            it is offering to replace #}
