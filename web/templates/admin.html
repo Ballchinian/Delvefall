@@ -1,10 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}Feedback review - Delvefall{% endblock %}
+{% block title %}Admin - Delvefall{% endblock %}
+
+{% macro what(r) %}{% if r.kind == 'deckline' %}"{{ r.reason }}" -&gt; {{ r.cards[0].name }}
+    {%- elif r.kind == 'tag' %}{{ r.cards[0].name }} -&gt; {{ r.tag }}
+    {%- else %}{{ r.cards[0].name }}{% if r.cards|length > 1 %} -&gt; {{ r.cards[1].name }}{% endif %}{% endif %}{% endmacro %}
+
+{% macro decide(r, action, words, look="button-quiet") %}<form method="post" action="/admin/act">
+                <input type="hidden" name="id" value="{{ r.id }}">
+                <button name="action" value="{{ action }}" class="button {{ look }}">{{ words }}<span class="sr-only"> report {{ r.id }}, {{ r.cards[0].name }}</span></button>
+            </form>{% endmacro %}
 
 {% block content %}
     <div class="row fb-top">
-        <h1>Feedback review</h1>
+        <h1>Admin</h1>
         <form method="post" action="/admin/sign-out"><button class="button button-quiet">Sign out</button></form>
     </div>
 
@@ -16,7 +25,8 @@
     <p class="message"><strong>No update has started since {{ latest.started|utc_time }}.</strong>
         One should start every day, so check the schedule on Railway.</p>
     {% elif latest.state == "failed" %}
-    <p class="message"><strong>The last update failed.</strong> The site keeps working, and the next run tries again.</p>
+    <p class="message"><strong>The last update failed</strong> at {{ latest.step }}: {{ latest.failure }}<br>
+        The site keeps working, and the next run tries again.</p>
     {% elif latest.state == "stopped" %}
     <p class="message"><strong>The last update never finished.</strong> It was stopped from outside,
         such as by a deploy or a full memory.</p>
@@ -26,6 +36,8 @@
         <li>cards are from Scryfall's file of <strong>{{ updates.cards_from|utc_time if updates.cards_from else "an unknown date" }}</strong></li>
     </ul>
     {% if latest %}
+    <details class="fold">
+    <summary>Recent updates</summary>
     <table class="fb-usage fb-runs">
         <tr><th scope="col">started</th><th scope="col">took</th><th scope="col">result</th></tr>
         {% for r in updates.runs %}
@@ -37,56 +49,8 @@
                 {%- else %}<strong>failed</strong> at {{ r.step }}: {{ r.failure }}{% endif %}</td></tr>
         {% endfor %}
     </table>
+    </details>
     {% endif %}
-
-    <h2>The model and the column</h2>
-    {# a service on other weights makes every percent quietly wrong, and nothing else on the site shows it #}
-    <ul class="fb-usage">
-        <li>lines.embedding is <strong>{{ embed_type }}</strong>,
-            {% if embed_type == declared_type %}which is what schema.sql declares{% else %}
-            and schema.sql declares {{ declared_type }}: <strong>python -m ingest.rebuild_lines has not been run</strong>{% endif %}</li>
-        <li>{% if model.ok %}the model service answered {{ model.lines }} stored lines at
-            worst cosine <strong>{{ "%.9f"|format(model.worst) }}</strong>, weights {{ model.sha256[:12] or "unknown" }}
-            {% else %}no parity answer: {{ model.why }}{% endif %}
-            ({% if model_age %}{{ model_age }} min ago{% else %}just now{% endif %},
-            <a href="/admin?parity=1">check again</a>)</li>
-    </ul>
-
-    <h2>Daily visitors</h2>
-    {# every visitor sits in one column, so a day adds up. a dash is a day before that column existed #}
-    <table class="fb-usage">
-        <tr><th>day</th><th>acted</th><th>rendered</th><th>unproven</th>
-            <th>suspect</th><th>bots</th><th>people</th></tr>
-        {% for u in usage %}
-        <tr{% if loop.index0 >= 14 %} hidden{% endif %}><td>{{ u.day }}</td>
-            {% if u.measured %}
-            <td>{{ u.acted }}</td><td>{{ u.rendered }}</td>
-            <td>{{ u.unproven }}</td><td>{{ u.suspect }}</td>
-            {% else %}
-            <td>-</td><td>-</td><td>-</td><td>-</td>
-            {% endif %}
-            <td>{{ u.bots if u.split else "-" }}</td>
-            <td>{% if u.measured %}{{ u.floor }} to {{ u.ceiling }}{% else %}up to {{ u.ceiling }}{% endif %}</td></tr>
-        {% endfor %}
-        {% if usage[0].ceiling == 0 and usage[0].bots == 0 and usage|length == 1 %}
-        <tr><td colspan="7" class="fb-none">nothing counted yet</td></tr>
-        {% endif %}
-    </table>
-    {% if usage|length > 14 %}
-    <button type="button" id="usage-more" class="button button-quiet">Show 14 more days</button>
-    {% endif %}
-    <ul class="fb-legend">
-        <li><strong>bots</strong> said so in their user agent.</li>
-        <li><strong>suspect</strong> read robots.txt, a sitemap or llms.txt, or claimed a
-        browser without sending a browser's headers.</li>
-        <li><strong>acted</strong> typed in search, loaded more results, dealt a card, fixed
-        a missing card, sent a report or opened a decklist.</li>
-        <li><strong>rendered</strong> drew the page with its font and did nothing else.</li>
-        <li><strong>unproven</strong> loaded pages, with nothing pointing either way. A
-        person coming back to a cached site looks exactly like this.</li>
-        <li><strong>people</strong> is at least the ones who acted, at most everyone who is
-        not suspect or a bot.</li>
-    </ul>
 
     <h2>Pending ({{ pending|length }})</h2>
     {% if not pending %}
@@ -96,7 +60,7 @@
     <div class="box fb-row">
         <div class="note fb-head">
             <span>#{{ r.id }} · {{ r.kind }} · {{ r.created }}</span>
-            <span class="button button-quiet">{% if r.ip %}token {{ r.ip }}…{% endif %}</span>
+            {% if r.ip %}<span>token {{ r.ip }}…</span>{% endif %}
         </div>
         <div class="fb-cards">
             {% for c in r.cards %}
@@ -124,14 +88,8 @@
         <div class="note fb-meta">filters: {{ r.filters }}</div>
         <div class="note fb-meta">model: {{ r.model }}</div>
         <div class="row fb-actions">
-            <form method="post" action="/admin/act">
-                <input type="hidden" name="id" value="{{ r.id }}">
-                <button name="action" value="accepted" class="button button-gold fb-accept">Accept</button>
-            </form>
-            <form method="post" action="/admin/act">
-                <input type="hidden" name="id" value="{{ r.id }}">
-                <button name="action" value="rejected" class="button button-quiet">Reject</button>
-            </form>
+            {{ decide(r, 'accepted', 'Accept', 'button-gold fb-accept') }}
+            {{ decide(r, 'rejected', 'Reject') }}
         </div>
     </div>
     {% endfor %}
@@ -158,20 +116,63 @@
     {% endif %}
     {% for r in accepted %}
     <div class="box row fb-done-row">
-        <span>#{{ r.id }} · {{ r.kind }} ·
-            {% if r.kind == 'deckline' %}"{{ r.reason }}" -&gt; {{ r.cards[0].name }}
-            {%- else %}{{ r.cards[0].name }} -&gt;
-            {% if r.kind == 'tag' %}{{ r.tag }}{% else %}{{ r.cards[1].name }}{% endif %}{% endif %}</span>
-        <form method="post" action="/admin/act">
-            <input type="hidden" name="id" value="{{ r.id }}">
-            <button name="action" value="archived" class="button button-quiet">copied, archive it</button>
-        </form>
-        <form method="post" action="/admin/act">
-            <input type="hidden" name="id" value="{{ r.id }}">
-            <button name="action" value="pending" class="button button-quiet">back to pending</button>
-        </form>
+        <span>#{{ r.id }} · {{ r.kind }} · {{ what(r) }}</span>
+        <div class="row">
+            {{ decide(r, 'archived', 'Copied, archive it') }}
+            {{ decide(r, 'pending', 'Back to pending') }}
+        </div>
     </div>
     {% endfor %}
+
+    {% if decided %}
+    <h2>Recently decided</h2>
+    {% for r in decided %}
+    <div class="box row fb-done-row">
+        <span>#{{ r.id }} · {{ r.kind }} · {{ what(r) }} · <strong>{{ r.status }}</strong></span>
+        {{ decide(r, "accepted" if r.status == "archived" else "pending", "Put back") }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <h2>Daily visitors</h2>
+    {# every visitor sits in one column, so a day adds up. a dash is a day before that column existed #}
+    <div class="fb-scroll" role="region" aria-label="Daily visitors" tabindex="0">
+    <table class="fb-usage">
+        <tr>{% for name in ("day", "people", "acted", "rendered", "unproven", "suspect", "bots") %}<th scope="col">{{ name }}</th>{% endfor %}</tr>
+        {% for u in usage %}
+        <tr{% if loop.index0 >= 14 %} hidden{% endif %}><td>{{ u.day }}</td>
+            <td>{% if u.measured %}{{ u.floor }} to {{ u.ceiling }}{% else %}up to {{ u.ceiling }}{% endif %}</td>
+            {% if u.measured %}
+            <td>{{ u.acted }}</td><td>{{ u.rendered }}</td>
+            <td>{{ u.unproven }}</td><td>{{ u.suspect }}</td>
+            {% else %}
+            <td>-</td><td>-</td><td>-</td><td>-</td>
+            {% endif %}
+            <td>{{ u.bots if u.split else "-" }}</td></tr>
+        {% endfor %}
+        {% if usage[0].ceiling == 0 and usage[0].bots == 0 and usage|length == 1 %}
+        <tr><td colspan="7" class="fb-none">nothing counted yet</td></tr>
+        {% endif %}
+    </table>
+    </div>
+    {% if usage|length > 14 %}
+    <button type="button" id="usage-more" class="button button-quiet">Show 14 more days</button>
+    {% endif %}
+    <details class="fold">
+    <summary>What the columns mean</summary>
+    <ul class="fb-legend">
+        <li><strong>bots</strong> said so in their user agent.</li>
+        <li><strong>suspect</strong> read robots.txt, a sitemap or llms.txt, or claimed a
+        browser without sending a browser's headers.</li>
+        <li><strong>acted</strong> typed in search, loaded more results, dealt a card, fixed
+        a missing card, sent a report or opened a decklist.</li>
+        <li><strong>rendered</strong> drew the page with its font and did nothing else.</li>
+        <li><strong>unproven</strong> loaded pages, with nothing pointing either way. A
+        person coming back to a cached site looks exactly like this.</li>
+        <li><strong>people</strong> is at least the ones who acted, at most everyone who is
+        not suspect or a bot.</li>
+    </ul>
+    </details>
 {% endblock %}
 
 {% block scripts %}

@@ -78,7 +78,6 @@ class TestTheClientForTheModelService:
         served([_Answer({"vectors": [[0.5] * 768], "sha256": "abc123"})])
         got = model_client.embed(["Flying"])
         assert len(got) == 1 and got[0].dtype == np.float32 and got[0].shape == (768,)
-        assert model_client._last_sha256 == "abc123"
 
     def test_a_waking_service_is_retried_and_then_answers(self, served):
         calls = served([http_error(503), http_error(502),

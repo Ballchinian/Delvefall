@@ -1,30 +1,19 @@
-import time
 import json
 from datetime import datetime, timezone
 
 from flask import Blueprint, abort, redirect, render_template, request, url_for
 
-from common.embedding import EMBED_TYPE
 from db import pool
 from logic.update_runs import read_updates
 from visitors import SPLIT_COUNTS, _utc_day, usage_row
 from views.admin_sign_in import require_sign_in
-import model_client
 
 bp = Blueprint("admin", __name__)
 
 #every admin route, so a new one cannot be left open
 bp.before_request(require_sign_in)
 
-
-#a check wakes the model service, and this page reloads after every review
-PARITY_EVERY = 900.0
-
-_parity = {"model": None, "at": 0.0}
-
-
-def parity_due(asked):
-    return asked or _parity["model"] is None or time.monotonic() - _parity["at"] >= PARITY_EVERY
+DECIDED_SHOWN = 10
 
 
 def read_snapshot(r):
@@ -145,7 +134,7 @@ def report_view(r, images):
         cards.append(card_bit("shouldn't be here", "got", r["got_pct"]))
     snap = read_snapshot(r)
     return {
-        "id": r["id"], "kind": r["kind"], "cards": cards, "reason": r["reason"],
+        "id": r["id"], "kind": r["kind"], "status": r["status"], "cards": cards, "reason": r["reason"],
         "created": r["created_at"].strftime("%Y-%m-%d %H:%M"),
         "picked": r["picked_lines"].replace("\n", "  |  "),
         "filters": r["filters"], "model": r["embed_model"],
@@ -161,26 +150,17 @@ def admin():
     with pool.connection() as conn:
         rows = conn.execute("""SELECT * FROM feedback WHERE status IN ('pending', 'accepted')
                                ORDER BY created_at DESC""").fetchall()
+        decided = conn.execute("""SELECT * FROM feedback WHERE status IN ('rejected', 'archived')
+                                  ORDER BY decided_at DESC NULLS LAST, id DESC LIMIT %s""", (DECIDED_SHOWN,)).fetchall()
         images, line_texts = reported_cards(conn, rows)
         usage = read_usage(conn)
         updates = read_updates(conn, datetime.now(timezone.utc))
-        embed_type = conn.execute("""SELECT format_type(atttypid, atttypmod) AS t FROM pg_attribute
-                                     WHERE attrelid = 'lines'::regclass AND attname = 'embedding'
-                                  """).fetchone()["t"]
-        #the wake is outside this block: holding a connection through it is the 2026-09-22 outage
-        checking = parity_due(request.args.get("parity") == "1")
-        model_rows = model_client.parity_rows(conn) if checking else []
-
-    if checking:
-        _parity["model"] = model_client.parity(model_rows)
-        _parity["at"] = time.monotonic()
 
     return render_template("admin.html",
                            pending=[report_view(r, images) for r in rows if r["status"] == "pending"],
                            accepted=[report_view(r, images) for r in rows if r["status"] == "accepted"],
-                           updates=updates, usage=usage, embed_type=embed_type, declared_type=EMBED_TYPE,
-                           model=_parity["model"],
-                           model_age=round((time.monotonic() - _parity["at"]) / 60),
+                           decided=[report_view(r, {}) for r in decided],
+                           updates=updates, usage=usage,
                            **export_reports(rows, line_texts))
 
 
@@ -194,5 +174,5 @@ def admin_act():
     if action not in ("accepted", "rejected", "archived", "pending"):
         abort(400)
     with pool.connection() as conn:
-        conn.execute("UPDATE feedback SET status = %s WHERE id = %s", (action, fid))
+        conn.execute("UPDATE feedback SET status = %s, decided_at = now() WHERE id = %s", (action, fid))
     return redirect(url_for("admin.admin"))

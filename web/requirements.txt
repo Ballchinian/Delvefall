@@ -5,7 +5,7 @@ psycopg[binary,pool]
 #db.py hands the pool its connection settings as a function
 psycopg-pool>=3.3.1
 pgvector
-#model_client.py's vectors and parity check. pgvector stopped pulling it in at 0.5.0
+#model_client.py's vectors. pgvector stopped pulling it in at 0.5.0
 numpy
 rcssmin
 rjsmin
