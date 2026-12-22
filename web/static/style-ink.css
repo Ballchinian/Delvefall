@@ -1,39 +1,27 @@
-/* the ink and paper variant of style.css: same layout, different skin. a/b
-   against the old look by pointing base.html back at style.css */
-
-/* self hosted, see fonts/OFL.txt. headings and card names only, the ui stays
-   on the system stack */
-@font-face {
-    font-family: "Fraunces";
-    src: url("fonts/Fraunces.woff2") format("woff2");
-    font-weight: 300 900;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Fraunces";
-    src: url("fonts/Fraunces-Italic.woff2") format("woff2");
-    font-weight: 300 900;
-    font-style: italic;
-    font-display: swap;
-}
+/* dark bars, full width colour panels and a pale ground. dark areas set .on-dark,
+   which swaps the tokens, so a rule never needs a second colour for them */
 
 :root {
-    --ink: #24333f;         /* the logo's tray */
-    --paper: #f8f5ee;       /* page background, quiet cream */
-    --panel: #fefdf9;       /* cards and bars */
-    --line: #e2dac9;        /* panel borders */
-    --line-strong: #d4cab5; /* input borders */
-    --text: #211f1a;
-    --muted: #6b6557;
-    --teal: #1d6a60;        /* the action color */
-    --teal-hover: #277f70;
-    /* darkened from #8a6d2f, which measured 4.47:1 on paper and so missed
-       AA (4.5) at the 12px these numbers are set in. this is 5.52:1 */
-    --gold: #7a5f28;        /* match percents, rare-symbol gold */
-    --wash: #f3eee0;        /* hover and picked backgrounds */
-    --serif: "Fraunces", Georgia, serif;
+    --bar: #1c1826;         /* the top bar and the home page */
+    --plum: #2b253a;        /* the heading panels */
+    --paper: #f4f5f8;       /* page background */
+    --panel: #ffffff;       /* cards, bars and fields */
+    --line: #c9c5d6;        /* rules between things */
+    --line-strong: #6a5f85; /* WCAG 1.4.11: 3:1 for the edge of a control */
+    --text: #16161d;
+    --muted: #565168;
+    --link: #4a2a85;
+    --link-hover: #6a41b8;
+    --gold: #edbe45;        /* the main button, always under --on-gold */
+    --gold-hover: #f8d673;
+    --on-gold: #16161d;
+    --score: #6b5200;       /* a figure, as text */
+    --wash: #e9e7f1;        /* hover and picked backgrounds */
+    --radius: 6px;
+    --gutter: 32px;
+    --serif: "Young Serif", Georgia, serif;
+    --sans: "Schibsted Grotesk", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
     /* inline svg, so the rules below can mask them from currentColor and they
        cost no extra request */
@@ -45,6 +33,7 @@
        finer shaker turns into a grey blob */
     --shaker: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20fill-rule='evenodd'%20d='M8%201.6c-2%200-3.6%201.6-3.6%203.6v7.3c0%20.9.7%201.6%201.6%201.6h4c.9%200%201.6-.7%201.6-1.6V5.2c0-2-1.6-3.6-3.6-3.6zM4.6%206.2h6.8v1H4.6zM6.5%203.3a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2zm3%200a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2zM8%202.6a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2z'/%3E%3C/svg%3E");
     
+    --tick: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%208'%3E%3Cpath%20d='M1%204l3%203%205-6'%20fill='none'%20stroke='%23000'%20stroke-width='2'/%3E%3C/svg%3E");
     /* the deck lens */
     --lens: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.5'%20stroke-linecap='round'%3E%3Ccircle%20cx='10.1'%20cy='10.1'%20r='6.9'/%3E%3Cpath%20d='M15%2015l5.8%205.8'/%3E%3C/svg%3E");
     /* your deck and the field: the left half solid, the right half dotted */
@@ -53,7 +42,34 @@
     --exchange: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20stroke='%23000'%20stroke-width='1.1'%20stroke-linejoin='round'%3E%3Cpath%20d='M28,6H18V4a2,2,0,0,0-2-2H4A2,2,0,0,0,2,4V24a2,2,0,0,0,2,2H14v2a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V8A2,2,0,0,0,28,6ZM4,15h6.17L7.59,17.59,9,19l5-5L9,9,7.59,10.41,10.17,13H4V4H16V24H4ZM16,28V26a2,2,0,0,0,2-2V8H28v9H21.83l2.58-2.59L23,13l-5,5,5,5,1.41-1.41L21.83,19H28v9Z'/%3E%3C/svg%3E");
 }
 
+@media (max-width: 600px) {
+    :root { --gutter: 16px; }
+}
+
+.on-dark {
+    --text: #ffffff;
+    --muted: #cfc9dc;
+    --link: #ffffff;
+    --link-hover: #ffffff;
+    --panel: #1c1826;
+    --line: #4a4260;
+    --line-strong: #a79fbe;
+    --score: #edbe45;
+    --wash: #3a3350;
+    color: var(--text);
+}
+
 * { box-sizing: border-box; }
+
+/* read out, never drawn */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 
 /* off screen until it takes focus, then over everything */
 .skip-link {
@@ -62,8 +78,8 @@
     top: 0;
     z-index: 20;
     background: var(--panel);
-    color: var(--teal);
-    border: 1px solid var(--teal);
+    color: var(--link);
+    border: 1px solid var(--link);
     border-radius: 0 0 3px 0;
     padding: 8px 14px;
     text-decoration: none;
@@ -73,47 +89,67 @@
 
 /* the main landmark takes focus from the skip link and must not draw a ring
    for it: the ring belongs to controls */
-main:focus { outline: none; }
 
 body {
     margin: 0;
-    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--sans);
+    line-height: 1.45;
     background: var(--paper);
     color: var(--text);
 }
 
 h1, h2, h3 {
     font-family: var(--serif);
-    font-weight: 600;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    overflow-wrap: break-word;
 }
+
+h1 { margin: 8px 0 18px; font-size: clamp(34px, 4.6vw, 56px); }
+
+h2 { font-size: clamp(24px, 2.6vw, 32px); }
+
+a { color: var(--link); text-underline-offset: 3px; }
+
+button { font-family: inherit; }
+
+a:hover { text-decoration-thickness: 2px; }
+
+::placeholder { color: var(--muted); opacity: 1; }
 
 /* body > and not a bare tag: a <header> or <footer> inside an article is the
    right element for that article's own title block, and an unscoped rule here
-   painted it as the site's dark bar */
+   would paint it as the site's dark bar */
 body > header {
-    background: var(--ink);
-    padding: 12px 16px;
+    background: var(--bar);
+    color: #ffffff;
+    padding: 12px var(--gutter);
 }
 
 .header-inner {
-    max-width: 1000px;
-    margin: 0 auto;
     display: flex;
     align-items: center;
-    gap: 30px;
+    justify-content: space-between;
+    gap: 6px 26px;
 }
 
 .site-name {
     font-family: var(--serif);
-    color: #f3eedd;
-    font-weight: 600;
-    font-size: 21px;
+    letter-spacing: -0.02em;
+    font-size: 28px;
+    line-height: 1.1;
+    padding: 6px 0;
+    color: #ffffff;
     text-decoration: none;
 }
 
+/* min-width: a flex item will not go under its content's width without it */
 .search-form {
     flex: 1;
+    min-width: 0;
     display: flex;
+    gap: 8px;
     position: relative;
 }
 
@@ -123,40 +159,42 @@ body > header {
        intrinsic ~20-character width: without this the bar will not shrink past
        ~300px and pushes a 320px phone sideways */
     min-width: 0;
-    padding: 8px 12px;
-    border: 0;
-    border-radius: 3px 0 0 3px;
-    font-size: 15px;
-    outline: none;
-    background: #fffef9;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid #a79fbe;
+    border-radius: var(--radius);
+    font: 500 17px var(--sans);
+    color: #ffffff;
+    background: #2e2a38;
 }
 
+.search-form input::placeholder { color: #cfc9dc; }
+
 .search-form button {
-    background: var(--teal);
-    color: #fff;
+    min-height: 46px;
+    padding: 0 20px;
     border: 0;
-    padding: 8px 18px;
-    /* welded to the input, so only the outer corners round */
-    border-radius: 0 3px 3px 0;
-    font-size: 15px;
+    border-radius: var(--radius);
+    font: 700 17px var(--sans);
+    background: var(--gold);
+    color: var(--on-gold);
     cursor: pointer;
 }
 
-.search-form button:hover { background: var(--teal-hover); }
+.search-form button:hover { background: var(--gold-hover); }
 
 .header-links {
     display: flex;
-    gap: 30px;
+    gap: 22px;
 }
 
 .header-links a {
-    color: #cfc9b8;
-    font-size: 14px;
-    text-decoration: none;
+    color: #ffffff;
+    font-size: 16px;
+    padding: 11px 0;
+    text-underline-offset: 4px;
     white-space: nowrap;
 }
-
-.header-links a:hover { color: #fff; text-decoration: underline; }
 
 /* the collapsed nav, below the width where the row breathes. a details, like
    the filters fold, so it needs no script to open */
@@ -167,8 +205,9 @@ body > header {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: #cfc9b8;
-    font-size: 14px;
+    min-height: 44px;
+    color: #ffffff;
+    font-size: 16px;
     cursor: pointer;
     white-space: nowrap;
 }
@@ -185,42 +224,37 @@ body > header {
     mask: var(--burger) center / contain no-repeat;
 }
 
-.nav-menu summary:hover, .nav-menu[open] summary { color: #fff; }
-
 /* hangs from the right edge, so it never leaves the screen */
 .nav-menu-panel {
     position: absolute;
     right: 0;
-    top: calc(100% + 12px);
+    top: calc(100% + 6px);
     display: flex;
     flex-direction: column;
     min-width: 170px;
-    background: var(--ink);
-    border: 1px solid #3a4a58;
-    border-radius: 2px;
-    box-shadow: 0 4px 10px rgba(33, 31, 26, 0.35);
+    background: var(--bar);
+    border: 1px solid #a79fbe;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 10px rgba(28, 24, 38, 0.35);
     padding: 6px 0;
     z-index: 20;
 }
 
 .nav-menu-panel a {
-    color: #cfc9b8;
-    font-size: 14px;
-    text-decoration: none;
-    padding: 9px 16px;
+    color: #ffffff;
+    font-size: 16px;
+    padding: 11px 16px;
     white-space: nowrap;
 }
 
 .nav-menu-panel a:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--plum);
 }
 
 /* target=_blank without a mark is the classic surprise-new-tab. masked from
    currentColor, so it follows the link through its hover state */
 .header-links a[target="_blank"]::after,
-.nav-menu-panel a[target="_blank"]::after,
-.home-buttons a[target="_blank"]::after {
+.nav-menu-panel a[target="_blank"]::after {
     content: "";
     display: inline-block;
     width: 0.72em;
@@ -240,18 +274,20 @@ body > header {
     top: 100%;
     left: 0;
     right: 0;
-    background: #fffef9;
+    background: var(--panel);
+    color: var(--text);
+    text-align: left;
     border: 1px solid var(--line-strong);
-    border-radius: 0 0 2px 2px;
-    box-shadow: 0 2px 6px rgba(33, 31, 26, 0.18);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 18px rgba(28, 24, 38, 0.25);
     max-height: 320px;
     overflow-y: auto;
     z-index: 10;
 }
 
 .suggestion {
-    padding: 8px 12px;
-    font-size: 14px;
+    padding: 10px 14px;
+    font-size: 16px;
     cursor: pointer;
 }
 
@@ -259,61 +295,136 @@ body > header {
 .suggestion:hover, .suggestion.active { background: var(--wash); }
 
 main {
-    max-width: 1000px;
+    max-width: 1064px;
     margin: 0 auto;
-    padding: 24px 16px;
+    padding: 28px var(--gutter);
     min-height: 70vh;
 }
 
-.hero {
-    text-align: center;
-    padding: 70px 20px;
-    color: #4a463a;
+/* pages built from bands that run edge to edge. each band pads itself */
+body.wide main {
+    max-width: none;
+    padding: 0;
 }
 
-.hero h1 { margin-bottom: 8px; }
+.band { padding: 30px var(--gutter) 40px; }
 
-/* no tray: the card picture anchors the section by itself */
+/* two panels side by side, one over the other when 440px each will not fit */
+.split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+}
+
+.split > * {
+    min-width: 0;
+    padding: 40px var(--gutter) 32px;
+}
+
+/* the picture sits second: the name and rules text are the page's subject */
 .searched-card {
     display: flex;
-    gap: 20px;
+    gap: 28px;
     padding: 16px 0;
 }
 
-/* the frame owns the column width and the image fills it. 300px is the size
-   every SINGULAR card on the site is drawn at: this one, the card leaving on
-   the swap page, /unique's dealt card and the guide's mock */
-.searched-card .card-frame {
-    width: 300px;
-    flex-shrink: 0;
-    align-self: flex-start;
-}
+.searched-info { flex: 1; min-width: 0; }
 
-/* SCOPED to the frame: the mana symbols in the title are imgs too, and must not
+/* 300px is the size a card the page is ABOUT is drawn at: the card leaving on
+   the swap page, /unique's dealt card and the guide's sample */
+.searched-side { flex: 0 0 300px; }
+
+/* SCOPED to the frame: the mana symbols in the text are imgs too, and must not
    inherit the fill-the-column treatment */
 .searched-card .card-frame img {
     width: 100%;
     height: auto; /* the attrs declare 488x680, this keeps the ratio */
     display: block;
-    border-radius: 11px;
+    border-radius: 4.75% / 3.5%;
 }
 
-.searched-info h1 { margin: 4px 0 2px 0; }
-
-/* the same slot as that h1, for a page that already has one of its own */
+/* the same slot as the h1, for a page that already has one of its own */
 .searched-name {
     font-family: var(--serif);
-    font-weight: 600;
-    font-size: 22px;
+    font-size: 28px;
+    line-height: 1.1;
     margin: 4px 0 2px 0;
 }
 
-.mana {
-    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 15px;
-    color: var(--muted);
-    font-weight: normal;
+/* ---- /search's version: the panel takes the searched card's colour ---- */
+
+.card-hero {
+    display: grid;
+    gap: 0;
+    padding: 0;
+    background: #1b1a1f;
 }
+
+.card-hero .searched-info {
+    display: flex;
+    flex-direction: column;
+    margin: clamp(10px, 1.2vw, 18px);
+    padding: 28px clamp(18px, 2vw, 30px) 24px;
+    border-radius: 18px;
+    background: var(--card-colour);
+}
+
+/* black on the dark surround has no visible edge of its own */
+.hero-b .searched-info { box-shadow: 0 0 0 1px #8b839f; }
+
+.card-hero h1 {
+    margin: 0;
+    font-size: clamp(42px, 6.4vw, 84px);
+    line-height: .96;
+    overflow-wrap: anywhere;
+}
+
+/* a double faced or legendary name runs to four lines at the full size */
+.card-hero h1.is-long { font-size: clamp(34px, 4.4vw, 58px); }
+
+.hero-w { --card-colour: #f0e3b6; }
+.hero-u { --card-colour: #91c3ce; }
+.hero-b { --card-colour: #0d0d0d; }
+.hero-r { --card-colour: #f47b25; }
+.hero-g { --card-colour: #9cc48e; }
+.hero-m { --card-colour: #c6ab5a; }
+.hero-c { --card-colour: #bbb9b5; }
+
+/* full ink on the colours: --muted and --link drop under 4.5:1 on red */
+.card-hero .searched-info:not(.on-dark) {
+    --muted: #16161d;
+    --link: #16161d;
+    --wash: rgba(255, 255, 255, .38);
+}
+
+.card-hero .type-line { margin: 14px 0 18px; font-size: 18px; }
+
+.card-hero .oracle {
+    max-width: 30em;
+    margin: 0 -10px;
+    font-size: 22px;
+    line-height: 1.35;
+}
+
+.card-hero .oracle.is-long { font-size: 17px; max-width: 38em; }
+
+.card-hero .oracle img { width: .9em; height: .9em; }
+
+.card-hero .oracle-line, .card-hero .oracle-plain { padding: 5px 10px; }
+
+.card-hero .anchor-figures { margin: auto 0 0; padding-top: 28px; }
+
+.card-hero .searched-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px;
+}
+
+.card-hero .card-frame { flex: 0 1 252px; margin: 0 auto; }
+
+.card-hero .tag-side { flex: 1 1 250px; min-width: 0; }
+
+.mana { white-space: nowrap; }
 
 /* nudged onto the baseline of the name they ride */
 .mana img {
@@ -341,7 +452,7 @@ main {
 .oracle-line {
     padding: 2px 6px;
     margin: 2px 0;
-    border-radius: 2px;
+    border-radius: var(--radius);
     cursor: pointer;
 }
 
@@ -349,73 +460,93 @@ main {
 
 .oracle-line.picked {
     background: var(--wash);
-    box-shadow: inset 3px 0 0 var(--teal);
+    box-shadow: inset 4px 0 0 var(--link);
 }
 
 .line-hint {
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 16px;
     margin: 10px 0 0 0;
 }
 
-/* a switched-off tag is struck through and drained rather than removed, so you
+.tag-side p { margin: 0; }
+
+.searched-info .tag-side { margin-top: 24px; }
+
+.tag-side .tag-title { font-size: 18px; }
+
+/* a switched-off tag is struck through and emptied rather than removed, so you
    can see what you turned off and put it back */
 .tag-picker {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 12px;
+    gap: 8px;
+    margin: 12px 0;
 }
 
 .tag-chip {
-    font-family: inherit;
-    font-size: 12px;
-    color: var(--teal);
-    background: var(--panel);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 4px 12px;
+    font: 600 14px/1.25 var(--sans);
+    text-align: left;
+    color: var(--text);
+    background: var(--wash);
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    padding: 2px 7px;
+    border-radius: var(--radius);
     cursor: pointer;
+    overflow-wrap: anywhere;
 }
 
-.tag-chip:hover {
-    background: var(--wash);
-    border-color: var(--teal);
+/* the tick. drawn on buttons only: /custom's chips are not switches */
+button.tag-chip::before {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background: currentColor;
+    -webkit-mask: var(--tick) center / contain no-repeat;
+    mask: var(--tick) center / contain no-repeat;
 }
+
+button.tag-chip:hover { text-decoration: underline; }
 
 /* switched off by hand: struck through, still clearly a thing you did */
 .tag-chip.off {
-    color: var(--muted);
     background: transparent;
+    color: var(--muted);
     text-decoration: line-through;
 }
 
-/* faded rather than struck: nobody chose this, the line selection implied it */
+/* plain rather than struck: nobody chose this, the line selection implied it */
 .tag-chip.aside {
-    color: var(--muted);
     background: transparent;
+    color: var(--muted);
     border-style: dashed;
-    opacity: 0.55;
 }
+
+.tag-chip.off::before,
+.tag-chip.aside::before { display: none; }
 
 /* set aside then put back by hand: live, but the dashed border stays */
-.tag-chip.kept {
-    border-style: dashed;
-    border-color: var(--teal);
-}
+.tag-chip.kept { border-style: dashed; }
 
-/* no tray of its own: the widgets carry their own borders, and the rules above
-   and below fence the bar into a band */
 .filter-bar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    align-items: flex-start;
+    gap: 10px 14px;
     padding: 14px 0;
-    margin-top: 20px;
-    font-size: 14px;
+    font-size: 16px;
+}
+
+/* the strip that runs edge to edge under a panel */
+body.wide .filter-bar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 14px var(--gutter);
 }
 
 .filter-bar label {
@@ -439,7 +570,7 @@ main {
     height: 26px;
     border-radius: 50%;
     filter: grayscale(1);
-    opacity: 0.55;
+    opacity: 0.75;
 }
 
 .filter-colors label img {
@@ -448,17 +579,12 @@ main {
     height: 100%;
 }
 
-.filter-colors label:hover { opacity: 0.85; }
+.filter-colors label:hover { opacity: 1; }
 
 .filter-colors label:has(input:checked) {
     filter: none;
     opacity: 1;
-    box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink);
-}
-
-.filter-colors label:has(input:focus-visible) {
-    outline: 2px solid var(--teal);
-    outline-offset: 4px;
+    box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text);
 }
 
 .filter-colors input {
@@ -470,121 +596,90 @@ main {
 .filter-prices { display: inline-flex; align-items: center; gap: 6px; }
 
 .filter-bar input[type="number"] {
-    width: 72px;
-    padding: 4px 6px;
+    width: 84px;
+    min-height: 36px;
+    padding: 4px 8px;
+    font: inherit;
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    background: #fffef9;
+    border-radius: var(--radius);
+    background: var(--panel);
 }
 
 /* the os chrome off, an ink chevron drawn in */
 .filter-bar select {
     -webkit-appearance: none;
     appearance: none;
-    padding: 4px 24px 4px 8px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 4px 30px 4px 12px;
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    background: #fffef9 url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='6'%3E%3Cpath%20d='M1%201l4%204%204-4'%20fill='none'%20stroke='%2324333f'%20stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center;
+    border-radius: var(--radius);
+    background: var(--panel) url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='6'%3E%3Cpath%20d='M1%201l4%204%204-4'%20fill='none'%20stroke='%2316161d'%20stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center;
     color: var(--text);
     font: inherit;
     cursor: pointer;
-}
-
-.filter-bar input[type="number"]:focus,
-.filter-bar select:focus {
-    outline: none;
-    border-color: var(--teal);
 }
 
 /* the mana chips' hidden inputs match this too, but they are invisible */
 .filter-bar input[type="checkbox"] {
     -webkit-appearance: none;
     appearance: none;
-    width: 15px;
-    height: 15px;
-    margin: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0 4px 0 0;
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    background: #fffef9;
+    border-radius: var(--radius);
+    background: var(--panel);
     cursor: pointer;
     flex-shrink: 0;
 }
 
 .filter-bar input[type="checkbox"]:checked {
-    background: var(--teal) url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='8'%3E%3Cpath%20d='M1%204l3%203%205-6'%20fill='none'%20stroke='white'%20stroke-width='2'/%3E%3C/svg%3E") no-repeat center;
-    border-color: var(--teal);
-}
-
-.filter-bar input[type="checkbox"]:focus-visible {
-    outline: 2px solid var(--teal);
-    outline-offset: 2px;
+    background: var(--link) url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='8'%3E%3Cpath%20d='M1%204l3%203%205-6'%20fill='none'%20stroke='white'%20stroke-width='2'/%3E%3C/svg%3E") no-repeat center;
+    border-color: var(--link);
 }
 
 /* Apply, and ONLY Apply: a bare `.filter-bar button` reaches every button in the
-   filters panel and paints them solid teal, and the more specific selector keeps
+   filters panel and paints them solid gold, and the more specific selector keeps
    winning over anything they try to set themselves */
 .filter-actions button {
-    background: var(--teal);
-    color: #fff;
+    background: var(--gold);
+    color: var(--on-gold);
     border: 0;
-    border-radius: 3px;
-    padding: 6px 16px;
-    font-size: 14px;
+    border-radius: var(--radius);
+    min-height: 44px;
+    padding: 0 20px;
+    font: 700 16px var(--sans);
     cursor: pointer;
 }
 
-.filter-actions button:hover { background: var(--teal-hover); }
+.filter-actions button:hover { background: var(--gold-hover); }
 
-/* 36px, set when this followed a dense filter bar, now reads as the page having
-   come apart */
-h2 {
-    margin-top: 22px;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 8px;
-}
+h2 { margin: 28px 0 14px; }
 
-/* the floor is set by the WIDEST thing under a card, not by the picture: the
-   four figures are one line or they are two, and two grows the card a row
-   taller than its neighbours.
-
-   a FLOOR and not a media query, because these grids sit in containers of
-   different widths (968px on a search, 860px on the swap page) and the card is
-   meant to be the same size in all of them. auto-fill measures the container,
-   a media query would measure the window.
-
-   290 is MEASURED, not eyeballed. with all four figures carrying an arrow (6.1px
-   of glyph plus 2px of margin) the widest row on a search is 286px: Temporal
-   Cascade under Timetwister and Mawcor under Immard both land there, from
-   opposite ends of the card pool. the old 220 was 66px short, and broke the row
-   across every viewport from 892-974, 672-734 and 452-493.
-
-   it costs a column at some widths and never card SIZE: 290 at four columns,
-   309 at three, so the pictures stay within 6% of each other everywhere */
+/* a FLOOR and not a media query, because these grids sit in containers of
+   different widths: auto-fill measures the container, a media query would
+   measure the window. 140px is what puts two across on a 320px phone */
 .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 21vw, 270px), 1fr));
+    gap: 28px 16px;
 }
 
-/* one width for every card grid on the site, and it STEPS OUT past the reading
-   column rather than fitting inside it: the column is 968px on a search and
-   860px on a deck page, sized for prose, where four columns of 290 need 1220.
-   inside the column, four across would mean 227px cards.
-
-   centred off 100% rather than a fixed number, so one rule serves both column
-   widths: whatever the parent is, the grid overhangs it evenly */
+/* the grids inside a reading column STEP OUT past it: that column is sized for
+   prose. centred off 100% rather than a fixed number, so one rule serves every
+   column width */
 :root {
-    --grid-width: min(968px, 100vw - 32px);
+    --grid-width: min(1000px, 100vw - 2 * var(--gutter));
 }
 
-/* 1320 is where 1220px of grid plus a 50px gutter each side fits */
 @media (min-width: 1320px) {
     :root {
         --grid-width: 1220px;
     }
 }
 
-.results-grid,
+.custom .results-grid,
 .deck-card-grid,
 .swap-grid {
     width: var(--grid-width);
@@ -603,41 +698,43 @@ h2 {
 
 .result .card-frame img:hover { transform: scale(1.03); }
 
-/* a FLEX row, so the badge is a sibling nothing the name does can displace.
-   floated right, a name long enough to fill the line pushed it onto the figures
-   row, where it took 40px out of the four numbers and wrapped those in turn.
-   Kongming, "Sleeping Dragon" did both */
+/* the match and the price, the two figures a list is read by */
+.result-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin-top: 10px;
+    font: 600 17px/1.4 var(--mono);
+}
+
+/* flex, for the deck pages, where the badge rides the name's own row */
 .result-name {
     display: flex;
     align-items: baseline;
     gap: 6px;
-    font-family: var(--serif);
-    font-weight: 600;
-    margin-top: 8px;
-    font-size: 15px;
-    line-height: 1.25;
+    margin: 4px 0 0;
+    font: 700 18px/1.25 var(--sans);
+    letter-spacing: 0;
 }
 
-/* the name ellipsises and the BADGE stays, being read down the column. the full
-   name is on the title either way.
-   min-width: 0 is what lets it shrink at all: a flex item will not go below its
-   content width without it, so the ellipsis never fires when this is left off */
+/* WCAG 1.4.12: wraps, a clipped name is lost when text is spaced out */
 .card-name {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
+
+a.card-name { color: var(--link); }
 
 /* always the site's OWN number (match percent on a search, originality on a deck
    page), never whichever figure the page is sorted on, so the slot means one
-   thing wherever a card is drawn. no colour: the tooltip carries the breakdown */
-.percent {
+   thing wherever a card is drawn */
+.percent { white-space: nowrap; }
+
+.result-name .percent {
     margin-left: auto;
     flex: none;
-    white-space: nowrap;
-    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 13px;
+    font: 600 15px var(--mono);
     color: var(--muted);
 }
 
@@ -646,9 +743,8 @@ h2 {
    four equal readings rather than promoting one */
 .result-price {
     color: var(--muted);
-    font-size: 13px;
-    font-weight: 600;
-    margin-top: 6px;
+    font-size: 16px;
+    margin-top: 4px;
     /* flex-wrap for the ROW-GAP, which inline flow cannot express: as inline
        spans a wrapped row fell onto a second line with nothing between them.
        the column gap also replaces a margin-left per figure */
@@ -670,15 +766,14 @@ h2 {
     white-space: nowrap;
 }
 
-.price-figure.much-cheaper { color: #1f6b41; }
+.price-figure.much-cheaper { color: #1b6439; }
 
-.price-figure.much-pricier { color: #b3352a; }
+.price-figure.much-pricier { color: #a32a20; }
 
 /* its own weight, so the direction is legible at 13px with or without colour */
 .price-vs {
     margin-left: 3px;
     font-weight: 700;
-    font-size: 14px;
 }
 
 /* NO colour: the rank is a popularity fact, and colouring it would imply popular
@@ -689,27 +784,20 @@ h2 {
     cursor: help;
 }
 
-/* the same sizes as a result's, so the numbers being compared read alike */
+/* a dl: the value over its label, so the figures say what they are */
 .anchor-figures {
     display: flex;
-    align-items: baseline;
     flex-wrap: wrap;
-    gap: 4px 10px;
-    margin: 0 0 12px;
-    font-size: 13px;
+    gap: 12px 34px;
+    margin: 16px 0;
 }
 
-/* both carry a tooltip, so both get the help cursor */
-.anchor-price {
-    font-weight: 600;
-    cursor: help;
-}
+.anchor-figures div { display: flex; flex-direction: column-reverse; }
 
+.anchor-figures dt { font-size: 16px; }
 
-/* NO margin-left on any of these three: both rows they appear in are flex with a
-   column gap, and a margin on top of a gap is two rules deciding one distance.
-   on the anchor row they stacked, 8 onto 10, so the searched card's figures sat
-   further apart than the results' */
+.anchor-figures dd { margin: 0; font: 600 22px/1.2 var(--mono); }
+
 .result-rank {
     cursor: help;
 }
@@ -763,9 +851,9 @@ h2 {
    which way.
    gold still marks salt on the DECK pages, where it separates a salt number from
    an originality one: a category, not a verdict */
-.result-salt.much-milder { color: #1f6b41; }
+.result-salt.much-milder { color: #1b6439; }
 
-.result-salt.much-saltier { color: #b3352a; }
+.result-salt.much-saltier { color: #a32a20; }
 
 /* matches the price and rank arrows: heavier than the number so the direction
    survives at 13px whether or not any colour applies */
@@ -797,8 +885,8 @@ h2 {
 }
 
 .match-line img {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     vertical-align: -2px;
 }
 
@@ -806,48 +894,46 @@ h2 {
    quoted line and the tag list together into one block. 4-6px lets them
    read as separate facts */
 .match-line {
-    color: var(--muted);
-    font-size: 12.5px;
-    font-style: italic;
-    margin-top: 4px;
+    font-size: 16px;
+    margin-top: 6px;
     line-height: 1.4;
     cursor: help; /* it has a hover tooltip, match the concept line's ? cursor */
 }
 
-/* the full-width basis gives it the top row to itself */
+/* the box with its label beside it and the syntax link under it */
+.filter-narrow {
+    flex: 1 1 320px;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 12px;
+}
+
 .filter-query {
-    flex: 1 1 100%;
-    min-width: 260px;
-    padding: 6px 10px;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    font-size: 13.5px;
-    font-family: ui-monospace, Consolas, monospace;
-    background: #fffef9;
+    border-radius: var(--radius);
+    font: 400 16px var(--mono);
+    color: var(--text);
+    background: var(--panel);
 }
 
-.filter-query:focus {
-    outline: none;
-    border-color: var(--teal);
-}
-
-/* laid out by flex ORDER rather than markup order, so the shared markup and its
-   tab order stay put on both /search and /unique.
-   the panel hangs BELOW as an absolute dropdown: inline, the details element grew
-   to its widest row the moment it opened and shoved the rest of the bar across */
-.adv-filters {
-    position: relative;
-    flex: 0 0 auto;
-    order: 1;
-    margin-right: 20px;
-}
+/* the panel hangs BELOW as an absolute dropdown: inline, the details element
+   would grow to its widest row on opening and shove the rest of the bar across.
+   it comes first in the bar so the panel always has the page's left edge */
+.adv-filters { position: relative; }
 
 /* the funnel is inline svg, so it costs no request and follows the summary's
    colour */
 .adv-filters summary {
     cursor: pointer;
-    color: var(--teal);
-    font-size: 14px;
+    color: var(--link);
+    font-weight: 700;
+    min-height: 44px;
     width: max-content;
     display: flex;
     align-items: center;
@@ -864,34 +950,33 @@ h2 {
     width: 13px;
     height: 13px;
     background: currentColor;
-    /* a funnel, masked from the text colour so it follows the teal */
     -webkit-mask: var(--funnel) center / contain no-repeat;
     mask: var(--funnel) center / contain no-repeat;
 }
 
-/* the auto margin IS the gap: it eats the leftover width, so the filters fold
-   stays put at the left */
 .filter-actions {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 10px 14px;
     margin-left: auto;
-    order: 3;
 }
+
+.filter-bar .sort-by { gap: 10px; }
 
 /* its own tray, since it floats over the results rather than sitting in flow */
 .adv-panel {
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 6px);
     left: 0;
     z-index: 30;
     width: 540px;
-    max-width: calc(100vw - 32px);
+    max-width: calc(100vw - 2 * var(--gutter));
     padding: 14px 16px;
     background: var(--panel);
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
-    box-shadow: 0 6px 18px rgba(33, 31, 26, 0.16);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 18px rgba(28, 24, 38, 0.16);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -911,7 +996,7 @@ h2 {
     margin: 4px 0 0;
     padding-top: 9px;
     border-top: 1px solid var(--line);
-    font-size: 12px;
+    font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     color: var(--muted);
@@ -926,9 +1011,9 @@ h2 {
 
 /* rides the summary, so "is anything filtering?" is answered with it shut */
 .filter-count {
-    background: var(--teal);
+    background: var(--link);
     color: #fff;
-    font-size: 11px;
+    font-size: 13px;
     border-radius: 9px;
     padding: 1px 7px;
 }
@@ -955,7 +1040,7 @@ h2 {
 }
 
 .slot-name {
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
 }
 
@@ -964,21 +1049,17 @@ h2 {
 .slot-off {
     background: none;
     border: 0;
-    color: #b3352a;
-    font-size: 13px;
+    color: #a32a20;
+    font-size: 18px;
     line-height: 1;
-    padding: 0 2px;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
     cursor: pointer;
     flex-shrink: 0;
 }
 
 .slot-off:hover { color: #8f2a21; }
-
-.slot-off:focus-visible {
-    outline: 2px solid var(--teal);
-    outline-offset: 2px;
-    border-radius: 50%;
-}
 
 /* outlined rather than filled: filled reads as already on */
 .adv-add {
@@ -987,14 +1068,14 @@ h2 {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
 }
 
 .slot-on {
     font-family: inherit;
-    font-size: 12.5px;
-    color: var(--teal);
+    font-size: 14px;
+    color: var(--link);
     background: none;
     border: 1px dashed var(--line-strong);
     border-radius: 999px;
@@ -1004,7 +1085,7 @@ h2 {
 
 .slot-on:hover {
     border-style: solid;
-    border-color: var(--teal);
+    border-color: var(--link);
     background: var(--wash);
 }
 
@@ -1035,9 +1116,9 @@ h2 {
 
 .type-toggle {
     position: relative;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
-    background: #fffef9;
+    background: var(--panel);
     border: 1px solid var(--line-strong);
     border-radius: 999px;
     padding: 3px 11px;
@@ -1045,19 +1126,14 @@ h2 {
 }
 
 .type-toggle:hover {
-    border-color: var(--teal);
+    border-color: var(--link);
     color: var(--text);
 }
 
 .type-toggle:has(input:checked) {
-    background: var(--teal);
-    border-color: var(--teal);
+    background: var(--link);
+    border-color: var(--link);
     color: #fff;
-}
-
-.type-toggle:has(input:focus-visible) {
-    outline: 2px solid var(--teal);
-    outline-offset: 2px;
 }
 
 .type-toggle input {
@@ -1067,23 +1143,29 @@ h2 {
 }
 
 .type-note {
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
     font-style: italic;
 }
 
 .type-note[hidden] { display: none; }
 
-/* full basis takes the line under the box, order 0 keeps it there whatever the
-   flex order does with the controls after */
 .adv-help {
-    flex: 1 1 100%;
-    order: 0;
-    margin: -4px 0 0;
-    font-size: 12.5px;
+    grid-column: 2;
+    margin: 0;
+    font-size: 16px;
 }
 
-.adv-help a { color: var(--teal); }
+/* WCAG 2.5.8: targets at least 24 css px high */
+.adv-help a,
+.precon-back a,
+.precon-name a,
+.precon-sub a,
+.precon-drivers a,
+.deck-detail-sub a {
+    display: inline-block;
+    line-height: 24px;
+}
 
 /* ---- the /guide page: plain sections plus one annotated demo card ---- */
 
@@ -1097,10 +1179,10 @@ h2 {
 }
 
 .guide code {
-    background: #eee7d3;
+    background: var(--wash);
     padding: 1px 5px;
-    border-radius: 2px;
-    font-size: 13px;
+    border-radius: var(--radius);
+    font-size: 15px;
 }
 
 /* the WRAP is what keeps phones from scrolling sideways: the legend drops under
@@ -1137,31 +1219,26 @@ h2 {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 17px;
-    height: 17px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     margin-left: 5px;
     vertical-align: 1px;
-    border: 1px solid var(--teal);
+    border: 1px solid var(--link);
     border-radius: 50%;
     background: var(--panel);
-    color: var(--teal);
+    color: var(--link);
     font-family: Georgia, serif;
     font-style: italic;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
 }
 
 .guide-info:hover {
-    background: var(--teal);
+    background: var(--link);
     color: #fff;
-}
-
-.guide-info:focus-visible {
-    outline: 2px solid var(--teal);
-    outline-offset: 2px;
 }
 
 /* the same mark inline in the sentence above. not a button, just the shape */
@@ -1169,15 +1246,15 @@ h2 {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 17px;
-    height: 17px;
+    width: 24px;
+    height: 24px;
     vertical-align: 1px;
-    border: 1px solid var(--teal);
+    border: 1px solid var(--link);
     border-radius: 50%;
-    color: var(--teal);
+    color: var(--link);
     font-family: Georgia, serif;
     font-style: italic;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 /* the two over the art, inboard of the controls they explain so neither covers
@@ -1206,7 +1283,7 @@ h2 {
     color: var(--text);
 }
 
-.guide-modal::backdrop { background: rgba(36, 51, 63, 0.45); }
+.guide-modal::backdrop { background: rgba(28, 24, 38, 0.6); }
 
 .guide-modal h3 {
     margin: 0 0 10px;
@@ -1219,16 +1296,16 @@ h2 {
 }
 
 .guide-modal button {
-    background: var(--teal);
-    color: #fff;
+    background: var(--gold);
+    color: var(--on-gold);
     border: 0;
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 7px 20px;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
 }
 
-.guide-modal button:hover { background: var(--teal-hover); }
+.guide-modal button:hover { background: var(--gold-hover); }
 
 /* no colour or diamond of its own: the tags under the card already say the match
    came from the concepts side, in words */
@@ -1237,8 +1314,8 @@ h2 {
 /* 12.5px is the FLOOR for everything under a card. 12 was the technical limit,
    and reading it on a phone made the case for not sitting on it */
 .concept-tags {
-    color: var(--teal);
-    font-size: 12.5px;
+    color: var(--link);
+    font-size: 14px;
     margin-top: 4px;
     line-height: 1.4;
     cursor: help;
@@ -1246,12 +1323,12 @@ h2 {
 
 /* built by cards.js. pre-line keeps the breaks in the "+n more" pair list */
 .tap-tip {
-    background: var(--ink);
-    color: #ece7d8;
-    font-size: 12px;
+    background: var(--bar);
+    color: #ffffff;
+    font-size: 14px;
     font-style: normal;
     font-weight: normal;
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 6px 8px;
     margin-top: 4px;
     white-space: pre-line;
@@ -1261,7 +1338,7 @@ h2 {
    class holds an actual link */
 .more-lines {
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 14px;
     margin-top: 4px;
     cursor: help;
 }
@@ -1271,24 +1348,27 @@ h2 {
     margin: 28px 0 8px 0;
 }
 
-#load-more {
-    background: var(--teal);
-    color: white;
+#load-more,
+#swap-options-more {
+    background: var(--gold);
+    color: var(--on-gold);
     border: 0;
-    border-radius: 2px;
-    padding: 10px 32px;
-    font-size: 15px;
+    border-radius: var(--radius);
+    min-height: 46px;
+    padding: 0 24px;
+    font: 700 17px var(--sans);
     cursor: pointer;
 }
 
-#load-more:hover { background: var(--teal-hover); }
+#load-more:hover,
+#swap-options-more:hover { background: var(--gold-hover); }
 
 /* spans the full row, so it reads as a section break */
 .weak-divider {
     grid-column: 1 / -1;
     text-align: center;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 15px;
     border-bottom: 1px solid var(--line);
     padding-bottom: 6px;
     margin-top: 8px;
@@ -1298,17 +1378,17 @@ h2 {
     background: #fbf1ec;
     border: 1px solid #e0c3b4;
     padding: 12px 16px;
-    border-radius: 3px;
+    border-radius: var(--radius);
 }
 
 body > footer {
     text-align: center;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     padding: 24px;
 }
 
-body > footer a { color: var(--teal); }
+body > footer a { color: var(--link); }
 
 /* flex rather than a margin on the anchors, so the gap belongs to the row and
    neither link carries a stray edge if the other ever goes */
@@ -1329,33 +1409,28 @@ body > footer a { color: var(--teal); }
 /* the hub the nav points at, routing into the lens's views */
 .deck-hub-promise {
     color: var(--muted);
-    font-size: 14px;
+    font-size: 16px;
 }
 
 /* no javascript: paste, submit, read, leave */
 .deck-paste label {
     display: block;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
     margin-bottom: 6px;
 }
 
 .deck-paste textarea {
     width: 100%;
-    font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 13px;
+    font-family: var(--mono);
+    font-size: 15px;
     line-height: 1.5;
     padding: 10px 12px;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     background: var(--panel);
     color: var(--text);
     resize: vertical;
-}
-
-.deck-paste textarea:focus {
-    outline: 2px solid var(--teal);
-    outline-offset: -1px;
 }
 
 .deck-paste-go {
@@ -1371,16 +1446,16 @@ body > footer a { color: var(--teal); }
     font-weight: 600;
     padding: 8px 20px;
     border: 0;
-    border-radius: 3px;
-    background: var(--teal);
-    color: #fff;
+    border-radius: var(--radius);
+    background: var(--gold);
+    color: var(--on-gold);
     cursor: pointer;
 }
 
-.deck-paste button:hover { background: var(--teal-hover); }
+.deck-paste button:hover { background: var(--gold-hover); }
 
 .deck-missing-why, .deck-hub-note {
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
 }
 
@@ -1394,7 +1469,7 @@ body > footer a { color: var(--teal); }
 .deck-sorts button.precon-era,
 .deck-ends button.precon-era {
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     cursor: pointer;
 }
 
@@ -1411,7 +1486,7 @@ body > footer a { color: var(--teal); }
 .deck-standing-extra {
     display: block;
     margin-top: 4px;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
 }
 
@@ -1428,21 +1503,19 @@ body > footer a { color: var(--teal); }
     gap: 12px;
     padding: 6px 8px;
     border-bottom: 1px solid var(--line);
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .deck-neighbour-place {
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 14px;
     min-width: 2.5em;
     font-variant-numeric: tabular-nums;
 }
 
 .deck-neighbour-name { flex: 1; min-width: 0; }
 
-.deck-neighbour-name a { color: var(--teal); text-decoration: none; }
-
-.deck-neighbour-name a:hover { text-decoration: underline; }
+.deck-neighbour-name a { color: var(--link); }
 
 .deck-neighbour-figure {
     font-variant-numeric: tabular-nums;
@@ -1451,7 +1524,7 @@ body > footer a { color: var(--teal); }
 
 .deck-neighbour.is-you {
     background: var(--wash);
-    border-left: 3px solid var(--teal);
+    border-left: 3px solid var(--link);
     font-weight: 600;
 }
 
@@ -1460,7 +1533,7 @@ body > footer a { color: var(--teal); }
 /* smaller than the number the board sorts on: it is the memorable version, not
    the one the ranking is built from */
 .precon-subfigure {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--muted);
     margin-top: 2px;
     cursor: help;
@@ -1481,7 +1554,7 @@ body > footer a { color: var(--teal); }
 
 .deck-import label {
     display: block;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
     margin-bottom: 6px;
 }
@@ -1495,17 +1568,12 @@ body > footer a { color: var(--teal); }
     flex: 1;
     min-width: 0;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     padding: 8px 12px;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     background: var(--panel);
     color: var(--text);
-}
-
-.deck-import input:focus {
-    outline: 2px solid var(--teal);
-    outline-offset: -1px;
 }
 
 /* the two inputs are EQUALS: this was a ghost next to a solid "Read this deck",
@@ -1515,14 +1583,14 @@ body > footer a { color: var(--teal); }
     font-weight: 600;
     padding: 8px 18px;
     border: 0;
-    border-radius: 3px;
-    background: var(--teal);
-    color: #fff;
+    border-radius: var(--radius);
+    background: var(--gold);
+    color: var(--on-gold);
     cursor: pointer;
     white-space: nowrap;
 }
 
-.deck-import button:hover { background: var(--teal-hover); }
+.deck-import button:hover { background: var(--gold-hover); }
 
 .deck-import .deck-hub-note { display: block; margin-top: 6px; }
 
@@ -1533,7 +1601,7 @@ body > footer a { color: var(--teal); }
     gap: 12px;
     margin: 18px 0;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .deck-or::before, .deck-or::after {
@@ -1544,7 +1612,7 @@ body > footer a { color: var(--teal); }
 
 .deck-hub-precons {
     margin-top: 18px;
-    font-size: 14px;
+    font-size: 16px;
     color: var(--muted);
 }
 
@@ -1564,7 +1632,7 @@ body > footer a { color: var(--teal); }
 }
 
 .deck-recent h2 {
-    font-size: 14px;
+    font-size: 16px;
     margin: 0 0 8px;
 }
 
@@ -1598,15 +1666,13 @@ body > footer a { color: var(--teal); }
     min-width: 0;
     padding: 0;
     border: 0;
-    border-bottom: 1px solid var(--teal);
+    border-bottom: 1px solid var(--link);
     border-radius: 0;
     background: none;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     color: var(--text);
 }
-
-.deck-recent-name:focus { outline: none; }
 
 /* folded: ten decks listing thirty swaps each bury what the panel is for */
 .deck-recent-changes { min-width: 0; }
@@ -1630,7 +1696,7 @@ body > footer a { color: var(--teal); }
     flex-wrap: wrap;
     gap: 5px;
     padding: 2px 0 2px 7px;
-    font-size: 12.5px;
+    font-size: 14px;
     line-height: 1.35;
 }
 
@@ -1639,23 +1705,23 @@ body > footer a { color: var(--teal); }
     border: 0;
     padding: 0;
     font: inherit;
-    font-size: 14px;
-    color: var(--teal);
+    font-size: 16px;
+    color: var(--link);
     text-align: left;
     cursor: pointer;
 }
 
 .deck-recent-open:hover { text-decoration: underline; }
 
-.deck-recent-meta { font-size: 12px; color: var(--muted); }
+.deck-recent-meta { font-size: 14px; color: var(--muted); }
 
 .deck-recent-clear {
     background: none;
     border: 0;
     padding: 0;
     font: inherit;
-    font-size: 12.5px;
-    color: var(--teal);
+    font-size: 14px;
+    color: var(--link);
     cursor: pointer;
     text-decoration: underline;
 }
@@ -1709,13 +1775,13 @@ body > footer a { color: var(--teal); }
 .deck-mode-title {
     grid-column: 2;
     font-family: var(--serif);
-    font-weight: 600;
+    font-weight: 400;
     font-size: 18px;
 }
 
 .deck-mode-body {
     grid-column: 2;
-    font-size: 13.5px;
+    font-size: 15px;
     color: var(--muted);
     line-height: 1.5;
 }
@@ -1723,9 +1789,9 @@ body > footer a { color: var(--teal); }
 .deck-mode-go {
     grid-column: 3;
     grid-row: 1 / -1;
-    font-size: 13.5px;
+    font-size: 15px;
     white-space: nowrap;
-    color: var(--teal);
+    color: var(--link);
 }
 
 .deck-mode:hover .deck-mode-go { text-decoration: underline; }
@@ -1745,7 +1811,7 @@ body > footer a { color: var(--teal); }
     mask: var(--mark) center / contain no-repeat;
 }
 
-.deck-mode:hover .mode-mark { color: var(--teal); }
+.deck-mode:hover .mode-mark { color: var(--link); }
 
 /* which drawing, off the destination */
 .mode-view { --mark: var(--lens); }
@@ -1774,9 +1840,9 @@ body > footer a { color: var(--teal); }
 .deck-error {
     background: #fbf1ec;
     border: 1px solid #e0c3b4;
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 10px 14px;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 /* information and NOT an error: a decklist carrying a token or a sticker is
@@ -1784,15 +1850,15 @@ body > footer a { color: var(--teal); }
 .deck-missing {
     background: var(--wash);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 10px 14px;
     margin: 14px 0;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
     word-break: break-word;
 }
 
-/* ink until hovered: 166 teal headings turn the board into a wall of link colour
+/* ink until hovered: 178 purple headings turn the board into a wall of link colour
    and bury the scores */
 .precon-name a {
     color: inherit;
@@ -1800,7 +1866,7 @@ body > footer a { color: var(--teal); }
 }
 
 .precon-name a:hover {
-    color: var(--teal);
+    color: var(--link);
     text-decoration: underline;
 }
 
@@ -1808,12 +1874,11 @@ body > footer a { color: var(--teal); }
 
 .deck-detail-sub {
     color: var(--muted);
-    font-size: 14px;
+    font-size: 16px;
     margin: 4px 0 16px;
 }
 
-.deck-detail-sub a { color: var(--teal); text-decoration: none; }
-.deck-detail-sub a:hover { text-decoration: underline; }
+.deck-detail-sub a { color: var(--link); }
 
 /* the rank is the headline and the score the receipt */
 .deck-standing {
@@ -1822,7 +1887,7 @@ body > footer a { color: var(--teal); }
     gap: 16px;
     background: var(--wash);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 14px 18px;
     margin-bottom: 8px;
 }
@@ -1837,26 +1902,26 @@ body > footer a { color: var(--teal); }
     display: block;
     font-family: var(--serif);
     font-size: 34px;
-    font-weight: 600;
-    color: var(--teal);
+    font-weight: 400;
+    color: var(--link);
 }
 
 .deck-standing-of {
     display: block;
-    font-size: 11px;
+    font-size: 13px;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
 
 .deck-standing-text {
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
 }
 
 .deck-section-note {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 15px;
     margin: 4px 0 12px;
 }
 
@@ -1880,23 +1945,20 @@ body > footer a { color: var(--teal); }
 }
 
 .deck-card-name {
-    color: var(--teal);
-    text-decoration: none;
+    color: var(--link);
     min-width: 0;
 }
-
-.deck-card-name:hover { text-decoration: underline; }
 
 .deck-card-score {
     flex: none;
     font-variant-numeric: tabular-nums;
-    font-size: 13px;
-    color: var(--gold);
+    font-size: 15px;
+    color: var(--score);
 }
 
 .deck-detail-foot {
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 14px;
     margin-top: 18px;
 }
 
@@ -1908,7 +1970,7 @@ body > footer a { color: var(--teal); }
     margin-top: 14px;
 }
 
-.deck-support a { color: var(--teal); }
+.deck-support a { color: var(--link); }
 
 @media (max-width: 560px) {
     .deck-cards { columns: 1; }
@@ -1920,16 +1982,16 @@ body > footer a { color: var(--teal); }
 .support-link {
     display: inline-block;
     padding: 8px 18px;
-    border: 1px solid var(--teal);
-    border-radius: 2px;
-    color: var(--teal);
+    border: 1px solid var(--link);
+    border-radius: var(--radius);
+    color: var(--link);
     text-decoration: none;
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .support-link:hover {
-    background: var(--teal);
-    color: #fffef9;
+    background: var(--link);
+    color: var(--panel);
 }
 
 /* ---- the swap tool. mostly empty on purpose: one decision at a time ---- */
@@ -1962,7 +2024,7 @@ body > footer a { color: var(--teal); }
 .swap-label {
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    font-size: 10.5px;
+    font-size: 13px;
     color: var(--muted);
 }
 
@@ -1981,15 +2043,15 @@ body > footer a { color: var(--teal); }
     margin-top: 8px;
     padding: 7px 10px;
     border: 0;
-    border-radius: 3px;
-    background: var(--teal);
-    color: #fff;
+    border-radius: var(--radius);
+    background: var(--gold);
+    color: var(--on-gold);
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
 }
 
-.swap-take:hover { background: var(--teal-hover); }
+.swap-take:hover { background: var(--gold-hover); }
 
 .swap-actions {
     display: flex;
@@ -2003,17 +2065,17 @@ body > footer a { color: var(--teal); }
 .swap-actions button {
     padding: 7px 14px;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     background: none;
-    color: var(--teal);
+    color: var(--link);
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
 }
 
 .swap-actions button:hover { background: var(--wash); }
 
-.swap-again { color: var(--teal); font-size: 14px; }
+.swap-again { color: var(--link); font-size: 16px; }
 
 /* not in the partial /deck/view shares: this only makes sense at the end of a
    session */
@@ -2031,7 +2093,7 @@ body > footer a { color: var(--teal); }
     gap: 8px;
     padding: 5px 0;
     border-bottom: 1px solid var(--line);
-    font-size: 14px;
+    font-size: 16px;
 }
 
 /* the one leaving stays struck through and quiet */
@@ -2042,7 +2104,7 @@ body > footer a { color: var(--teal); }
     color: var(--muted);
 }
 
-.swap-made-in { color: var(--teal); }
+.swap-made-in { color: var(--link); }
 
 .swap-made-out:hover, .swap-made-in:hover { text-decoration: underline; }
 
@@ -2055,28 +2117,25 @@ body > footer a { color: var(--teal); }
    which border-box counts inside the height */
 .swap-output {
     width: 100%;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13px;
+    font-family: var(--mono);
+    font-size: 15px;
     line-height: 1.5;
     padding: 10px 12px;
     max-height: calc(15em + 22px);
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    background: #fffef9;
+    border-radius: var(--radius);
+    background: var(--panel);
     resize: vertical;
 }
 
 .precon-back {
     margin: 0 0 4px;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .precon-back a {
-    color: var(--teal);
-    text-decoration: none;
+    color: var(--link);
 }
-
-.precon-back a:hover { text-decoration: underline; }
 
 /* the box-and-arrow, like every other target=_blank */
 .precon-source { white-space: nowrap; }
@@ -2085,15 +2144,15 @@ body > footer a { color: var(--teal); }
 .precon-method {
     background: var(--wash);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 10px 14px;
     margin: 16px 0;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .precon-method summary {
     cursor: pointer;
-    color: var(--teal);
+    color: var(--link);
     font-weight: 600;
 }
 
@@ -2113,7 +2172,7 @@ body > footer a { color: var(--teal); }
     border: 1px solid var(--line-strong);
     border-radius: 999px;
     padding: 4px 14px;
-    font-size: 13px;
+    font-size: 15px;
     text-decoration: none;
     color: var(--text);
     background: var(--panel);
@@ -2122,19 +2181,19 @@ body > footer a { color: var(--teal); }
 .precon-era:hover { background: var(--wash); }
 
 .precon-era.on {
-    background: var(--ink);
-    border-color: var(--ink);
+    background: var(--bar);
+    border-color: var(--text);
     color: var(--paper);
 }
 
 .precon-depth-label {
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
 }
 
 .precon-count {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 15px;
     margin: 0 0 14px;
 }
 
@@ -2172,22 +2231,19 @@ body > footer a { color: var(--teal); }
 
 .precon-name {
     font-family: var(--serif);
-    font-weight: 600;
+    font-weight: 400;
     font-size: 16px;
 }
 
 .precon-sub, .precon-drivers {
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
     margin-top: 2px;
 }
 
 .precon-sub a, .precon-drivers a {
-    color: var(--teal);
-    text-decoration: none;
+    color: var(--link);
 }
-
-.precon-sub a:hover, .precon-drivers a:hover { text-decoration: underline; }
 
 .precon-drivers-label { color: var(--muted); }
 
@@ -2201,8 +2257,8 @@ body > footer a { color: var(--teal); }
 
 .precon-figure {
     font-variant-numeric: tabular-nums;
-    font-size: 15px;
-    color: var(--gold);
+    font-size: 16px;
+    color: var(--score);
     font-weight: 600;
 }
 
@@ -2219,13 +2275,13 @@ body > footer a { color: var(--teal); }
 .precon-bar span {
     display: block;
     height: 100%;
-    background: var(--teal);
+    background: var(--link);
     border-radius: 999px;
 }
 
 /* a colour per MEASURE and not per page, so a glance at the bars says which of
    the five rankings is on screen. salt runs gold, as it does on the deck pages */
-.precon-bar-salt span { background: var(--gold); }
+.precon-bar-salt span { background: var(--score); }
 .precon-bar-price span { background: #4b7f5c; }
 .precon-bar-played span { background: #7a6ba8; }
 .precon-bar-age span { background: #a8724b; }
@@ -2241,7 +2297,7 @@ body > footer a { color: var(--teal); }
     .precon-main { flex-basis: calc(100% - 3.5em); }
 
     .precon-score {
-        width: 100%;
+        width: calc(100% - 3.5em);
         text-align: left;
         margin-left: 3.5em;
     }
@@ -2249,235 +2305,286 @@ body > footer a { color: var(--teal); }
     .precon-bar { max-width: 200px; }
 }
 
-/* ---- the home page. the grain is an inline svg turbulence tile ---- */
+/* ---- the home page ---- */
 
-/* svh, not vh: on ios vh is the URL-bar-hidden height, so a page built to fill
-   100vh overflows by exactly the bar's height whenever the bar is showing, which
-   is a slight vertical scroll on ipad. svh is the small (bar-visible) viewport,
-   so the page fits in both states */
-body.home {
-    background-color: var(--ink);
-    background-image:
-        radial-gradient(ellipse 90% 55% at 50% 38%, rgba(236, 231, 216, 0.07), transparent 70%),
-        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='saturate'%20values='0'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23n)'%20opacity='0.05'/%3E%3C/svg%3E");
-    color: #ece7d8;
-    min-height: 100svh;
+body.home { background: var(--bar); }
+
+/* the first screen, less the top bar and a strip that shows there is more below */
+.home-top { min-height: calc(100svh - 120px); }
+
+@media (min-width: 960px) {
+    .home-top { grid-template-columns: 3fr 2fr; }
+}
+
+.home-find {
     display: flex;
     flex-direction: column;
-}
-
-body.home main {
-    flex: 1;
-    display: flex;
-    align-items: center;
     justify-content: center;
-    max-width: none;
-    width: 100%;
-    /* main's 70vh floor is for pages with content below the fold. here it fought
-       the flex column and pushed the footer past the bottom edge */
-    min-height: 0;
+    gap: 28px;
+    background: var(--plum);
 }
 
-/* shrinks with the viewport: a fixed 60/80 was most of what pushed a short
-   screen past one screenful */
-.home-hero {
-    position: relative;
-    text-align: center;
-    width: 100%;
-    max-width: 760px;
-    padding: clamp(24px, 6vh, 60px) 20px clamp(32px, 8vh, 80px) 20px;
+.home-find h1 {
+    margin: 0;
+    font-size: clamp(44px, 6.6vw, 124px);
+    line-height: .96;
 }
 
-.home-logo { width: 90px; height: 90px; }
+.home-find p { margin: 0; max-width: 32em; font-size: 19px; }
 
-/* both weights are written out because the hero's h1 is the TAGLINE, not the
-   brand: the title is a div and no longer picks up the h1, h2, h3 rule, and the
-   tagline is the h1 and would otherwise pick up its 600 */
-.home-title {
-    margin: 8px 0 4px 0;
-    font-family: var(--serif);
-    font-weight: 600;
-    font-size: 52px;
-    color: #f3eedd;
-}
-
-/* the tagline in italic serif, so it reads like flavor text */
-.home-tag {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 17px;
-    color: #c6c0ad;
-    margin: 0 auto 28px auto;
-    max-width: 440px;
-}
-
-/* light on the dark page, the inverse of the header bars on the light pages */
 .home-search {
-    max-width: 560px;
-    margin: 0 auto;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    padding-top: 12px;
+}
+
+/* the suggestions hang off the field and not the row, which wraps on a phone */
+.home-field {
+    flex: 1 1 240px;
+    min-width: 0;
     position: relative;
-    /* above the chips AND the home buttons: at an equal z-index the buttons
-       painted over the suggestions dropdown (later in the DOM wins a tie) and
-       ate clicks on the second option */
-    z-index: 3;
+}
+
+.home-field label {
+    display: block;
+    padding-bottom: 8px;
+    font-size: 18px;
+    font-weight: 700;
 }
 
 .home-search input {
-    padding: 13px 16px;
-    font-size: 17px;
-    border-radius: 3px 0 0 3px;
+    width: 100%;
+    min-height: 60px;
+    font-size: 21px;
+    border-width: 2px;
+    background: var(--bar);
 }
 
-.home-search button {
-    padding: 13px 26px;
-    font-size: 17px;
-    border-radius: 0 3px 3px 0;
-}
+.home-search button { min-height: 60px; font-size: 19px; }
 
-.home-search #suggestions { text-align: left; color: var(--text); }
+.home-find .home-recent { max-width: none; }
 
-/* the resting teal is 2.03:1 against the ink page, under the 3:1 wcag asks
-   for a ui component's boundary. the lighter teal gets that to 2.69:1 and
-   keeps white text at 4.82:1 (AA). the two can't both be satisfied on a
-   background this dark, so the text threshold wins and the button leans on
-   its edge against the white input for the rest */
-.home-search button { background: var(--teal-hover); }
+.home-recent a { display: inline-block; margin-right: 14px; }
 
-.home-search button:hover { background: #2f9482; }
-
-/* quiet text links, not pills */
-.home-buttons {
-    margin-top: 26px;
+.home-start {
     display: flex;
-    justify-content: center;
-    gap: 28px;
-    flex-wrap: wrap;
-    position: relative;
-    z-index: 2;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--bar);
 }
 
-.home-buttons a {
-    color: #ece7d8;
+/* the bars run off the right edge of the page */
+.split > .home-start { padding: 32px 0 32px var(--gutter); }
+
+.home-start h2 {
+    margin: 0;
+    font: 700 18px var(--sans);
+    letter-spacing: 0;
+}
+
+.home-bars {
+    --slide: 42px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-bars li { flex: 1 0 auto; display: flex; }
+
+/* the link stays put and only its face slides, so the strip left behind still
+   counts as the link. the clip stops the slide widening the page */
+.home-bars a {
+    flex: 1;
+    min-width: 0;
+    min-height: 104px;
+    display: flex;
+    overflow: clip;
+    border-radius: 3px 0 0 3px;
+    color: #1d1710;
+    background: var(--bar-muted);
+}
+
+/* the right padding covers the slide, so a long name wraps and is never cut off */
+.bar-face {
+    flex: 1;
+    min-width: 0;
+    padding: 16px max(22px, var(--slide)) 16px 22px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-radius: 3px 0 0 3px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    background: var(--bar-colour);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bar-face { transition: transform .2s ease-out; }
+
+    .home-bars a:hover .bar-face,
+    .home-bars a:focus-visible .bar-face { transform: translateX(var(--slide)); }
+}
+
+@media (max-width: 600px) {
+    .home-bars { --slide: 20px; }
+}
+
+.home-bars .bar-w { --bar-colour: #e9d5a1; --bar-muted: #8b8062; }
+.home-bars .bar-u { --bar-colour: #7fafbc; --bar-muted: #4d6a73; }
+.home-bars .bar-b { --bar-colour: #48444f; --bar-muted: #34303c; color: #f6eedc; }
+.home-bars .bar-r { --bar-colour: #dd7a4b; --bar-muted: #854c33; }
+.home-bars .bar-g { --bar-colour: #93ad79; --bar-muted: #59694b; }
+
+.home-bars img { flex: none; }
+
+/* the page's second half: the most unique cards, drawn big */
+.home-unique { padding: 72px var(--gutter) 80px; }
+
+.home-unique-head {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+    align-items: end;
+    gap: 20px 64px;
+    margin-bottom: 44px;
+}
+
+.home-unique h2 {
+    margin: 0;
+    font-size: clamp(44px, 6.4vw, 88px);
+    line-height: .96;
+}
+
+.home-unique-head p { margin: 0 0 22px; max-width: 34em; font-size: 20px; }
+
+.home-deal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 60px;
+    padding: 0 26px;
+    border-radius: var(--radius);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--on-gold);
+    background: var(--gold);
     text-decoration: none;
-    font-size: 15px;
-    padding: 4px 2px;
-    border-bottom: 1px solid rgba(236, 231, 216, 0.35);
 }
 
-.home-buttons a:hover { border-bottom-color: #ece7d8; }
+.home-deal:hover { background: var(--gold-hover); text-decoration: underline; }
 
-/* spans the whole viewport, not the 760px hero, so the slots sit far out from
-   the search bar. pointer-events off on the layer and back on for the chips, or
-   the invisible layer eats clicks and text selection over the hero */
-#recent-floats {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
+.home-unique-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-/* the DOTTED underline is the compromise on "nobody knows these are clickable":
-   a solid one reads as a nav link */
-.float-chip {
-    position: absolute;
-    pointer-events: auto;
-    font-family: var(--serif);
-    font-style: italic;
-    color: #a8b4ac;
-    font-size: 15px;
-    text-decoration: underline dotted rgba(168, 180, 172, 0.55);
-    text-underline-offset: 3px;
-    white-space: nowrap;
-    /* long card names get cut instead of stretching toward the middle */
-    max-width: 230px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    opacity: 0.9;
+@media (max-width: 900px) {
+    .home-unique { padding: 48px var(--gutter) 56px; }
+    .home-unique-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
 }
 
-/* no tilt: a couple of degrees at this size reads as something slightly wrong
-   with the page rather than as a scatter */
-
-.float-chip:hover {
-    color: #fff;
-    opacity: 1;
-    text-decoration: underline solid #fff;
+.home-unique-cards a img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4.75% / 3.5%;
 }
 
-/* a keyboard user has to be able to find these too */
-.float-chip:focus-visible {
-    color: #fff;
-    opacity: 1;
-    outline: 2px solid var(--teal-hover);
-    outline-offset: 3px;
-}
+.home-unique-cards p img { width: 14px; height: 14px; vertical-align: -2px; }
 
+.home-unique-cards p { margin: 6px 0 0; font-size: 16px; line-height: 1.4; }
+
+.home-unique-cards .home-place {
+    margin-top: 14px;
+    font: 600 17px/1.4 var(--mono);
+}
 
 /* ---- the /unique page ---- */
 
-.unique-intro { max-width: 720px; }
-
-.unique-intro h1 { margin-bottom: 8px; }
-
-.unique-intro p { color: #4a463a; }
-
-.unique-status {
-    color: var(--muted);
-    font-size: 13.5px;
-    margin: 18px 0 0 0;
-    text-align: center;
+.unique-intro {
+    display: flex;
+    flex-direction: column;
+    background: var(--plum);
 }
 
-/* the one dealt card, front and center like scryfall's random page */
+.unique-intro h1 {
+    margin: 0 0 20px;
+    font-size: clamp(42px, 5.6vw, 74px);
+    line-height: .96;
+}
+
+.unique-intro p { margin: 0; max-width: 36em; font-size: 18px; }
+
+/* the one dealt card, beside the button that deals it */
+.unique-table { background: #1b1a1f; }
+
 .unique-single {
     max-width: 300px;
-    margin: 18px auto 0 auto;
+    min-height: 420px;
+    margin: 0 auto;
+}
+
+.unique-intro .unique-status {
+    min-height: 1.45em;
+    margin-top: 14px;
+    font-size: 16px;
 }
 
 /* a line of its own: "more original than 99.6% of Magic cards" does not fit
    beside a name at 300px */
 .unique-standing {
     margin-top: 2px;
-    font-size: 13px;
+    font-size: 16px;
     color: var(--text);
     cursor: help;
 }
 
-/* above the card, so it never moves when a new one loads */
+/* beside or above the card, so it never moves when a new one loads */
 .unique-controls {
     display: flex;
-    justify-content: center;
+    flex-wrap: wrap;
     gap: 10px;
-    margin-top: 18px;
+    margin-top: auto;
+    padding-top: 28px;
 }
 
 #unique-again {
-    background: var(--teal);
-    color: white;
+    background: var(--gold);
+    color: var(--on-gold);
     border: 0;
-    border-radius: 2px;
-    padding: 10px 32px;
-    font-size: 15px;
+    border-radius: var(--radius);
+    min-height: 60px;
+    min-width: 250px;
+    padding: 0 26px;
+    font: 700 19px var(--sans);
     cursor: pointer;
 }
 
-#unique-again:hover { background: var(--teal-hover); }
+#unique-again:hover { background: var(--gold-hover); }
 
 /* the trail arrows */
 #unique-back, #unique-fwd {
     background: var(--panel);
     color: var(--muted);
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
+    border-radius: var(--radius);
     padding: 10px 16px;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
 }
 
-#unique-back:hover:enabled, #unique-fwd:hover:enabled { border-color: #a89d84; color: var(--text); }
+#unique-back:hover:enabled, #unique-fwd:hover:enabled { border-color: var(--text); color: var(--text); }
 
-#unique-back:disabled, #unique-fwd:disabled { opacity: 0.35; cursor: default; }
+#unique-back:disabled, #unique-fwd:disabled { opacity: 0.45; cursor: default; }
 
 /* the wrapper flips to landscape and the image rotates into it: the width is the
    card's own 488/680 ratio, so after the 90 degree turn it fills the box exactly */
@@ -2524,61 +2631,75 @@ body.home main {
     pointer-events: none;
 }
 
-.card-frame:hover .card-overlay { opacity: 1; }
+/* WCAG 2.4.7: focus shows them too, not only the pointer */
+.card-frame:hover .card-overlay,
+.card-overlay:focus-within { opacity: 1; }
 
-.card-frame:hover .card-overlay button { pointer-events: auto; }
+.card-frame:hover .card-overlay button,
+.card-overlay:focus-within button { pointer-events: auto; }
+
+/* no hover on touch screens */
+@media (hover: none) {
+    .card-overlay { opacity: 1; }
+    .card-overlay button { pointer-events: auto; }
+}
 
 .card-overlay button {
-    background: rgba(36, 51, 63, 0.65);
+    background: rgba(28, 24, 38, 0.86);
     color: white;
     border: 0;
-    border-radius: 2px;
-    padding: 4px 10px;
-    font-size: 12px;
+    border-radius: var(--radius);
+    min-height: 32px;
+    padding: 4px 12px;
+    font: 600 14px var(--sans);
     cursor: pointer;
 }
 
-.card-overlay button:hover { background: rgba(36, 51, 63, 0.92); }
+.card-overlay button:hover { background: #1c1826; }
 
 /* well below the repeat button, so a misclick cannot nuke the seen list */
 .unique-reset-wrap {
     text-align: center;
-    margin-top: 120px;
+    margin-top: 40px;
 }
 
 #unique-reset {
     background: var(--panel);
     color: var(--muted);
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
+    border-radius: var(--radius);
     padding: 8px 24px;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
 }
 
-#unique-reset:hover { border-color: #a89d84; color: var(--text); }
+#unique-reset:hover { border-color: var(--text); color: var(--text); }
 
-/* teal and underlined like every other link, so it stops sharing a colour with
+/* underlined like every other link, so it stops sharing a colour with
    the standing above it */
 .more-lines a {
-    color: var(--teal);
+    color: var(--link);
     text-decoration: underline;
 }
 
 /* ---- the feedback loop: report flags, the report bar, /admin ---- */
 
-/* the "expected a card that isn't here?" link riding the results heading */
-.report-open {
-    float: right;
-    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-weight: normal;
-    font-size: 13px;
-    color: var(--teal);
-    text-decoration: none;
-    margin-top: 8px;
+/* the results heading, with the "expected a card that isn't here?" link */
+.results-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 24px;
+    margin-bottom: 22px;
 }
 
-.report-open:hover { text-decoration: underline; }
+.results-head h2 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); }
+
+.report-open {
+    font-size: 16px;
+    color: var(--link);
+}
 
 /* invisible until hover, so the grid does not read as a wall of complaints.
    pointer-events flips WITH the opacity, or the invisible button steals clicks
@@ -2587,13 +2708,13 @@ body.home main {
     position: absolute;
     bottom: 4%;
     right: 4%;
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
     border: 0;
     border-radius: 50%;
-    background: rgba(36, 51, 63, 0.65);
+    background: rgba(28, 24, 38, 0.86);
     color: white;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1;
     cursor: pointer;
     opacity: 0;
@@ -2601,7 +2722,8 @@ body.home main {
     pointer-events: none;
 }
 
-.card-frame:hover .report-flag {
+.card-frame:hover .report-flag,
+.report-flag:focus-visible {
     opacity: 1;
     pointer-events: auto;
 }
@@ -2611,7 +2733,7 @@ body.home main {
 /* no hover on touch screens, so the flag stays faintly visible there */
 @media (hover: none) {
     .report-flag {
-        opacity: 0.7;
+        opacity: 1;
         pointer-events: auto;
     }
 }
@@ -2620,16 +2742,16 @@ body.home main {
 .result.flagged {
     outline: 2px solid #c23c2e;
     outline-offset: 4px;
-    border-radius: 2px;
+    border-radius: var(--radius);
 }
 
 #report-bar {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 12px 16px;
     margin: 14px 0;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 #report-title { margin: 0 0 10px 0; font-weight: 600; }
@@ -2657,9 +2779,9 @@ body.home main {
     flex: 1;
     padding: 8px 12px;
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    font-size: 14px;
-    background: #fffef9;
+    border-radius: var(--radius);
+    font-size: 16px;
+    background: var(--panel);
 }
 
 #report-reason {
@@ -2667,47 +2789,47 @@ body.home main {
     min-width: 220px;
     padding: 8px 12px;
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    font-size: 14px;
+    border-radius: var(--radius);
+    font-size: 16px;
     font-family: inherit;
     resize: vertical;
-    background: #fffef9;
+    background: var(--panel);
 }
 
 #report-send {
-    background: var(--teal);
-    color: white;
+    background: var(--gold);
+    color: var(--on-gold);
     border: 0;
-    border-radius: 2px;
+    border-radius: var(--radius);
     padding: 8px 18px;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
 }
 
-#report-send:hover { background: var(--teal-hover); }
+#report-send:hover { background: var(--gold-hover); }
 
 #report-cancel, .fb-quiet {
     background: var(--panel);
     color: var(--muted);
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
+    border-radius: var(--radius);
     padding: 8px 14px;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
 }
 
-#report-cancel:hover, .fb-quiet:hover { border-color: #a89d84; color: var(--text); }
+#report-cancel:hover, .fb-quiet:hover { border-color: var(--text); color: var(--text); }
 
 .report-why {
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 14px;
     margin: 10px 0 0 0;
 }
 
 #report-msg {
     margin: 10px 0 0 0;
     padding: 8px 12px;
-    border-radius: 2px;
+    border-radius: var(--radius);
 }
 
 #report-msg.good { background: #eef4e6; border: 1px solid #c2d4ad; }
@@ -2718,7 +2840,7 @@ body.home main {
 .fb-row {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 12px 16px;
     margin-top: 14px;
 }
@@ -2727,13 +2849,13 @@ body.home main {
     display: flex;
     justify-content: space-between;
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 14px;
 }
 
 /* the usage table at the top of /admin: daily visitors, nothing fancy */
 .fb-usage {
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: 16px;
     margin-bottom: 14px;
     min-width: 260px;
 }
@@ -2751,7 +2873,7 @@ body.home main {
 .fb-usage th {
     font-weight: 600;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
@@ -2770,7 +2892,7 @@ body.home main {
 /* what each column of the table above counts */
 .fb-legend {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.5;
     max-width: 62ch;
     margin: 0 0 24px;
@@ -2786,7 +2908,7 @@ body.home main {
 
 .fb-card {
     width: 150px;
-    font-size: 13px;
+    font-size: 15px;
     text-align: center;
 }
 
@@ -2798,7 +2920,7 @@ body.home main {
 
 .fb-role {
     color: var(--muted);
-    font-size: 11.5px;
+    font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-bottom: 4px;
@@ -2806,7 +2928,7 @@ body.home main {
 
 .fb-meta {
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 14px;
     margin-top: 8px;
     overflow-wrap: anywhere;
 }
@@ -2822,9 +2944,9 @@ body.home main {
     background: #2c7d4e;
     color: white;
     border: 0;
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 8px 18px;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
 }
 
@@ -2833,31 +2955,26 @@ body.home main {
 .fb-done-row {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 8px 16px;
-    font-size: 13.5px;
+    font-size: 15px;
     justify-content: space-between;
     flex-wrap: wrap;
 }
 
 .fb-export pre {
-    background: var(--ink);
-    color: #ece7d8;
+    background: var(--bar);
+    color: #ffffff;
     padding: 14px;
-    border-radius: 3px;
+    border-radius: var(--radius);
     overflow-x: auto;
-    font-size: 12.5px;
+    font-size: 14px;
     line-height: 1.5;
-}
-
-/* under ~900px the side bands cannot stay clear of the centred hero */
-@media (max-width: 900px) {
-    .float-chip { display: none; }
 }
 
 /* the link row collapses into the Menu rather than wrapping. the search bar
    stays on the top row, since logo, name and Menu leave it real room */
-@media (max-width: 880px) {
+@media (max-width: 1020px) {
     .header-links { display: none; }
     .nav-menu { display: block; margin-left: auto; }
 }
@@ -2865,13 +2982,13 @@ body.home main {
 /* only when the top row truly runs out does the search take its own full
    width row under the name and the menu */
 @media (max-width: 560px) {
-    .header-inner { flex-wrap: wrap; gap: 10px 20px; }
-    .search-form { order: 3; flex-basis: 100%; }
+    .header-inner { flex-wrap: wrap; gap: 6px 20px; }
+    .header-inner .search-form { order: 3; flex-basis: 100%; }
 }
 
 /* no room to hang a dropdown, so the panel goes back into flow at full width */
 @media (max-width: 700px) {
-    .adv-filters { position: static; flex-basis: 100%; margin-right: 0; }
+    .adv-filters { position: static; flex-basis: 100%; }
 
     .adv-panel {
         position: static;
@@ -2888,8 +3005,7 @@ body.home main {
 
 @media (max-width: 600px) {
     .searched-card { flex-direction: column; }
-    .searched-card .card-frame { width: 100%; }
-    .home-title { font-size: 40px; }
+    .searched-side { flex-basis: auto; }
 
     /* two 72px boxes plus their labels overflow a 320px screen */
     .filter-bar input[type="number"] { width: 64px; }
@@ -2899,12 +3015,12 @@ body.home main {
     /* the desktop auto margin crowds the edge on a phone */
     .filter-actions {
         margin-left: 0;
-        flex-wrap: wrap;
         width: 100%;
     }
 
-    /* the floor: nothing here goes under 12 */
-    .match-line, .more-lines, .concept-tags, .result-price { font-size: 13px; }
+    .result-head, .result-name { font-size: 16px; }
+    .match-line { font-size: 16px; }
+}
 }
 
 /* ---- the standing list under the unique dealer ----
@@ -2918,19 +3034,19 @@ body.home main {
     padding: 10px 16px;
     background: var(--wash);
     border: 1px solid var(--line);
-    border-radius: 3px;
-    font-size: 14px;
+    border-radius: var(--radius);
+    font-size: 16px;
 }
 
 .unique-board-fold summary {
     cursor: pointer;
-    color: var(--teal);
+    color: var(--link);
     font-weight: 600;
 }
 
 .unique-board-note {
     color: var(--muted);
-    font-size: 13.5px;
+    font-size: 15px;
     margin: 0 0 18px;
 }
 
@@ -2955,7 +3071,7 @@ body.home main {
     width: 2.2em;
     text-align: right;
     font-variant-numeric: tabular-nums;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
 }
 
@@ -2965,7 +3081,7 @@ body.home main {
     width: 42px;
     height: auto;
     align-self: center;
-    border-radius: 3px;
+    border-radius: var(--radius);
 }
 
 .unique-body {
@@ -2974,20 +3090,15 @@ body.home main {
 }
 
 .unique-name {
-    color: var(--teal);
-    text-decoration: none;
+    overflow-wrap: anywhere;
+    color: var(--link);
 }
 
-.unique-name:hover { text-decoration: underline; }
-
-/* clamped: a handful of these lines are a whole paragraph of rules text */
 .unique-line-text {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    display: block;
+    overflow-wrap: anywhere;
     margin-top: 2px;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
 }
 
@@ -3005,11 +3116,8 @@ body.home main {
 }
 
 .deck-board-link a {
-    color: var(--teal);
-    text-decoration: none;
+    color: var(--link);
 }
-
-.deck-board-link a:hover { text-decoration: underline; }
 
 /* a summary rather than a button: it works with no script, and the browser does
    not download the pictures while it is shut */
@@ -3019,8 +3127,8 @@ body.home main {
 
 .deck-card-open summary {
     cursor: pointer;
-    font-size: 13px;
-    color: var(--teal);
+    font-size: 15px;
+    color: var(--link);
 }
 
 .deck-card-open summary::marker { color: var(--muted); }
@@ -3036,7 +3144,7 @@ body.home main {
 .deck-card-swapped {
     margin-left: 2px;
     font-weight: 700;
-    color: var(--teal);
+    color: var(--link);
     cursor: help;
 }
 
@@ -3062,7 +3170,7 @@ body.home main {
 
 /* the line EXACTLY as the export wrote it, so it can be found in the paste */
 .deck-missing-raw {
-    font-family: ui-monospace, Consolas, monospace;
+    font-family: var(--mono);
     color: var(--text);
 }
 
@@ -3074,11 +3182,11 @@ body.home main {
 .deck-missing-try {
     background: none;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 1px 8px;
     font: inherit;
-    font-size: 12px;
-    color: var(--teal);
+    font-size: 14px;
+    color: var(--link);
     cursor: pointer;
 }
 
@@ -3092,33 +3200,33 @@ body.home main {
 
 .deck-missing-input {
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     padding: 3px 6px;
     border: 1px solid var(--line-strong);
-    border-radius: 2px;
+    border-radius: var(--radius);
     background: var(--panel);
     color: var(--text);
     min-width: 15em;
 }
 
-.deck-missing-said { font-size: 12px; color: var(--teal); }
+.deck-missing-said { font-size: 14px; color: var(--link); }
 
-.deck-missing-row.is-fixed .deck-missing-said { color: #1f6b41; }
+.deck-missing-row.is-fixed .deck-missing-said { color: #1b6439; }
 
 .deck-missing-again { margin: 10px 0 0; }
 
 .deck-missing-again button {
-    background: var(--teal);
+    background: var(--gold);
     border: none;
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 6px 14px;
     font: inherit;
-    font-size: 13px;
-    color: #fff;
+    font-size: 15px;
+    color: var(--on-gold);
     cursor: pointer;
 }
 
-.deck-missing-again button:hover { background: var(--teal-hover); }
+.deck-missing-again button:hover { background: var(--gold-hover); }
 
 /* ---- who leads the deck ---- */
 
@@ -3133,8 +3241,8 @@ body.home main {
 .deck-lead label {
     display: block;
     font-family: var(--serif);
-    font-weight: 600;
-    font-size: 15px;
+    font-weight: 400;
+    font-size: 16px;
     margin-bottom: 6px;
 }
 
@@ -3150,12 +3258,12 @@ body.home main {
     flex: 1;
     min-width: 0;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     padding: 6px 9px;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
-    background: #fffef9;
-    color: var(--ink);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
 }
 
 /* the rows carry the same .suggestion class, so one set of rules spaces both */
@@ -3166,10 +3274,12 @@ body.home main {
     left: 0;
     right: 0;
     margin-top: 2px;
-    background: #fffef9;
+    background: var(--panel);
+    color: var(--text);
+    text-align: left;
     border: 1px solid var(--line-strong);
-    border-radius: 0 0 2px 2px;
-    box-shadow: 0 2px 6px rgba(33, 31, 26, 0.18);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 18px rgba(28, 24, 38, 0.25);
     max-height: 320px;
     overflow-y: auto;
     z-index: 10;
@@ -3178,7 +3288,7 @@ body.home main {
 /* the optional name, under the commander and clearly second */
 .deck-lead-second {
     margin-top: 12px;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 400;
     color: var(--muted);
 }
@@ -3186,11 +3296,11 @@ body.home main {
 .deck-lead-clear {
     background: none;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 5px 10px;
     font: inherit;
-    font-size: 13px;
-    color: var(--teal);
+    font-size: 15px;
+    color: var(--link);
     cursor: pointer;
 }
 
@@ -3212,8 +3322,8 @@ body.home main {
     border: none;
     padding: 0;
     font: inherit;
-    font-size: 13px;
-    color: var(--teal);
+    font-size: 15px;
+    color: var(--link);
     cursor: pointer;
 }
 
@@ -3243,12 +3353,9 @@ body.home main {
 .precon-also li { margin-bottom: 5px; break-inside: avoid; }
 
 .precon-also a {
-    color: var(--teal);
-    text-decoration: none;
-    font-size: 14px;
+    color: var(--link);
+    font-size: 16px;
 }
-
-.precon-also a:hover { text-decoration: underline; }
 
 /* ten readings will not hold one line */
 .precon-sorts { row-gap: 6px; }
@@ -3270,13 +3377,13 @@ body.home main {
     display: inline-block;
     margin-left: 6px;
     padding: 0 6px;
-    border: 1px solid var(--teal);
+    border: 1px solid var(--link);
     border-radius: 999px;
-    font-size: 10.5px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--teal);
+    color: var(--link);
     cursor: help;
 }
 
@@ -3294,7 +3401,7 @@ body.home main {
 .precon-cur button.precon-era,
 .deck-cut button.precon-era {
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     cursor: pointer;
 }
 
@@ -3307,13 +3414,13 @@ body.home main {
 /* folded: the same three sentences every time a panel comes round */
 .deck-standing-what {
     margin-top: 8px;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
 }
 
 .deck-standing-what summary {
     cursor: pointer;
-    color: var(--teal);
+    color: var(--link);
 }
 
 .deck-standing-what summary::marker { color: var(--muted); }
@@ -3324,18 +3431,18 @@ body.home main {
     line-height: 1.5;
 }
 
-.deck-standing-what strong { color: var(--gold); }
+.deck-standing-what strong { color: var(--score); }
 
 /* the four sentences that used to ride every card tile as a title attribute */
 .card-legend {
     margin-top: 18px;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
 }
 
 .card-legend summary {
     cursor: pointer;
-    color: var(--teal);
+    color: var(--link);
 }
 
 .card-legend summary::marker { color: var(--muted); }
@@ -3347,7 +3454,7 @@ body.home main {
 }
 
 .card-legend dt {
-    color: var(--gold);
+    color: var(--score);
     font-weight: 600;
 }
 
@@ -3364,17 +3471,17 @@ body.home main {
 .deck-card-more-btn {
     background: none;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 6px 14px;
     font: inherit;
-    font-size: 13px;
-    color: var(--teal);
+    font-size: 15px;
+    color: var(--link);
     cursor: pointer;
 }
 
 .deck-card-more-btn:hover { background: var(--wash); }
 
-.deck-card-more-left { font-size: 12.5px; color: var(--muted); }
+.deck-card-more-left { font-size: 14px; color: var(--muted); }
 
 /* display:none rather than the hidden attribute, so a grid cell really leaves
    the layout */
@@ -3395,17 +3502,17 @@ body.home main {
    bare class whichever is written later. it set a near-white background under
    this button's white text, so the label only appeared on hover */
 .swap-actions .swap-keep-going {
-    background: var(--teal);
+    background: var(--gold);
     border: none;
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 8px 16px;
     font: inherit;
-    font-size: 14px;
-    color: #fff;
+    font-size: 16px;
+    color: var(--on-gold);
     cursor: pointer;
 }
 
-.swap-actions .swap-keep-going:hover { background: var(--teal-hover); }
+.swap-actions .swap-keep-going:hover { background: var(--gold-hover); }
 
 /* the row labels on the board's four rows of controls */
 .precon-sorts .precon-depth-label { margin-right: 2px; }
@@ -3440,16 +3547,16 @@ body.home main {
     border: 0;
     padding: 2px 5px;
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1;
     color: var(--muted);
     cursor: pointer;
-    border-radius: 3px;
+    border-radius: var(--radius);
 }
 
 .deck-recent-tool:hover { background: var(--wash); color: var(--text); }
 
-.deck-recent-drop:hover { color: #b3352a; }
+.deck-recent-drop:hover { color: #a32a20; }
 
 /* ---- a swap, drawn as the pair it is ---- */
 
@@ -3501,16 +3608,16 @@ body.home main {
 .swap-pair-label {
     display: block;
     margin-bottom: 4px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
 }
 
-.swap-pair-out .swap-pair-label { color: #b3352a; }
+.swap-pair-out .swap-pair-label { color: #a32a20; }
 
-.swap-pair-in .swap-pair-label { color: #1f6b41; }
+.swap-pair-in .swap-pair-label { color: #1b6439; }
 
 /* faded, so which way the row reads lands before the words do */
 .swap-pair-out .card-frame img { opacity: .55; }
@@ -3528,7 +3635,7 @@ body.home main {
 .deck-mode-axis {
     display: block;
     margin-top: 10px;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
 }
 
@@ -3539,10 +3646,10 @@ body.home main {
 .deck-mode-axis select {
     margin-left: 6px;
     font: inherit;
-    color: var(--ink);
+    color: var(--text);
     background: var(--panel);
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 2px 4px;
 }
 
@@ -3557,7 +3664,7 @@ body.home main {
     width: 26px;
     height: 26px;
     border: 2px solid var(--line-strong);
-    border-top-color: var(--teal);
+    border-top-color: var(--link);
     border-radius: 50%;
     animation: swap-spin .7s linear infinite;
 }
@@ -3576,26 +3683,26 @@ body.home main {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
     margin: 0 0 16px;
 }
 
 .deck-swap-axis select {
     font: inherit;
-    color: var(--ink);
+    color: var(--text);
     background: var(--panel);
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 2px 4px;
 }
 
 .deck-swap-axis button {
     font: inherit;
-    color: var(--teal);
+    color: var(--link);
     background: none;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 2px 8px;
     cursor: pointer;
 }
@@ -3605,7 +3712,7 @@ body.home main {
 /* quiet: it throws away a walk, so it must not read as the next step */
 .swap-restart {
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
     background: none;
     border: none;
@@ -3615,9 +3722,9 @@ body.home main {
     cursor: pointer;
 }
 
-.swap-restart:hover { color: var(--teal); }
+.swap-restart:hover { color: var(--link); }
 
-#swap-resumed { color: var(--ink); }
+#swap-resumed { color: var(--text); }
 
 /* spans both cards, being about the pair */
 .swap-pair .swap-undo { grid-column: 1 / -1; justify-self: start; }
@@ -3625,11 +3732,11 @@ body.home main {
 .swap-undo {
     background: none;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 3px 10px;
     font: inherit;
-    font-size: 12px;
-    color: var(--teal);
+    font-size: 14px;
+    color: var(--link);
     cursor: pointer;
 }
 
@@ -3699,7 +3806,7 @@ body.home main {
 
 .custom-label {
     display: block;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--muted);
     margin: 0 0 6px;
 }
@@ -3715,10 +3822,10 @@ body.home main {
 .custom-fields textarea {
     width: 100%;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     padding: 8px 12px;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius);
     background: var(--panel);
     color: var(--text);
 }
@@ -3728,17 +3835,11 @@ body.home main {
 /* monospace, like the deck paste box: one ability per line is easier to see
    kept when the lines are not being ragged at you */
 .custom-fields textarea {
-    font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 13px;
+    font-family: var(--mono);
+    font-size: 15px;
     line-height: 1.5;
     resize: vertical;
     margin-bottom: 12px;
-}
-
-.custom-fields input[type="text"]:focus,
-.custom-fields textarea:focus {
-    outline: 2px solid var(--teal);
-    outline-offset: -1px;
 }
 
 .custom-go {
@@ -3753,23 +3854,23 @@ body.home main {
     font-weight: 600;
     padding: 8px 20px;
     border: 0;
-    border-radius: 3px;
-    background: var(--teal);
-    color: #fff;
+    border-radius: var(--radius);
+    background: var(--gold);
+    color: var(--on-gold);
     cursor: pointer;
 }
 
-.custom-go button:hover { background: var(--teal-hover); }
+.custom-go button:hover { background: var(--gold-hover); }
 
 /* one submit at a time, so the button is off until the page answers */
 .custom-go button:disabled,
 .custom-go button:disabled:hover {
-    background: var(--teal);
+    background: var(--gold);
     opacity: 0.7;
     cursor: progress;
 }
 
-.custom-note { font-size: 12.5px; color: var(--muted); }
+.custom-note { font-size: 14px; color: var(--muted); }
 
 .custom-message { margin: 0 0 12px; }
 
@@ -3793,7 +3894,7 @@ body.home main {
 .ink-card-bar {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 5px 8px;
     min-height: 32px;
 }
@@ -3801,8 +3902,8 @@ body.home main {
 .ink-card-name {
     display: block;
     font-family: var(--serif);
-    font-weight: 600;
-    font-size: 15px;
+    font-weight: 400;
+    font-size: 16px;
     line-height: 1.25;
     overflow-wrap: anywhere;
 }
@@ -3822,7 +3923,7 @@ body.home main {
 .ink-card-art {
     aspect-ratio: 626 / 457; /* the art window on a real card */
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius);
     background: repeating-linear-gradient(45deg, var(--panel) 0 5px, var(--wash) 5px 10px);
 }
 
@@ -3832,9 +3933,9 @@ body.home main {
     overflow-y: auto;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius);
     padding: 8px 10px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.45;
 }
 
@@ -3860,7 +3961,7 @@ body.home main {
 }
 
 .custom-standing-note {
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--muted);
     max-width: 640px;
     margin: 0;
@@ -3900,29 +4001,25 @@ body.home main {
 
 /* under the card, sized to the card's own text rather than the page's */
 .custom-preview .line-hint {
-    font-size: 12px;
+    font-size: 14px;
     margin-top: 8px;
 }
 
 /* ---- the keyboard's focus ring ----
 
-   DOWN HERE on purpose: several controls above kill the outline on :focus and
-   replace it with a border colour, which ties on specificity, so these have to
-   come after to win. :focus-visible and never :focus, or clicking a control
-   leaves a ring sitting behind the pointer */
-.oracle-line:focus-visible,
-.tag-chip:focus-visible,
-.deck-end:focus-visible,
-.precon-era:focus-visible,
-.swap-restart:focus-visible,
-.search-form input:focus-visible,
-.deck-recent-name:focus-visible,
-.filter-query:focus-visible,
-.filter-bar select:focus-visible,
-.filter-bar input[type="number"]:focus-visible {
-    outline: 2px solid var(--teal);
+   WCAG 2.4.7 and 1.4.11: a white line inside a dark band, so one ring shows on
+   every colour here. :focus-visible and never :focus, or clicking a control
+   leaves a ring sitting behind the pointer. a rule above that sets an outline on
+   a control beats this one on specificity, so none does */
+:focus-visible,
+.filter-colors label:has(input:focus-visible),
+.type-toggle:has(input:focus-visible) {
+    outline: 3px solid #ffffff;
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px #16161d, 0 0 0 8px #16161d;
 }
+
+main:focus-visible { outline: none; box-shadow: none; }
 
 /* ---- hidden means hidden ----
 

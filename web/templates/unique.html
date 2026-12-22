@@ -23,9 +23,12 @@
 {% endif %}
 {% endblock %}
 
+{% block bodyclass %}wide{% endblock %}
+
 {% block content %}
     {# the h1 carries the query, not the nav label. both names of the game
        appear once between it and the sentence below, never more #}
+    <div class="split on-dark">
     <div class="unique-intro">
         <h1>The most unique Magic cards</h1>
         <p>The opposite of a random card generator: this deals you unique MTG cards, ones
@@ -33,6 +36,19 @@
         most unusual cards you haven't seen yet, picked at random from among the closely
         matched ones, so no two people walk the same order. It works its way toward ordinary
         as you go.</p>
+    {# beside the card, so spamming through deals never makes you chase the
+       button down the page #}
+    <div class="unique-controls">
+        <button id="unique-back" title="the previous card you were dealt" aria-label="previous card on your trail">&#9664;</button>
+        {# the label stays put (see flashSound in the script): the noises are a
+           flash after each deal, not a permanent replacement #}
+        <button id="unique-again" title="deal another unseen card that fits this search">Deal another card</button>
+        <button id="unique-fwd" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
+    </div>
+
+    <p class="unique-status" id="unique-status"></p>
+    </div>
+    <div class="unique-table"><div id="unique-card" class="unique-single"></div></div>
     </div>
 
     {# no submit button: the deal happens on load and through the repeat button,
@@ -44,20 +60,7 @@
         {% include "partials/filters.html" %}
     </form>
 
-    {# above the card, so spamming through deals never makes you chase the
-       button down the page #}
-    <div class="unique-controls">
-        <button id="unique-back" title="the previous card you were dealt" aria-label="previous card on your trail">&#9664;</button>
-        {# the label stays put (see flashSound in the script): the noises are a
-           flash after each deal, not a permanent replacement #}
-        <button id="unique-again" title="deal another unseen card that fits this search">Deal another card</button>
-        <button id="unique-fwd" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
-    </div>
-
-    <p class="unique-status" id="unique-status"></p>
-
-    <div id="unique-card" class="unique-single"></div>
-
+    <div class="band">
     {# start over sits way down here alone so a misclick around the controls
        can never wipe the seen list. the confirm is the second net #}
     <div class="unique-reset-wrap">
@@ -99,6 +102,7 @@
         </ol>
     </details>
     {% endif %}
+    </div>
 {% endblock %}
 
 {% block scripts %}
@@ -177,23 +181,28 @@ function render(c) {
     var link = document.createElement("a");
     link.href = "/search?q=" + encodeURIComponent(c.name);
     link.title = "search " + c.name + " here. ctrl-click to open it on scryfall";
+    //the name under it is the same link, so the picture is not a second stop
+    link.tabIndex = -1;
+    link.setAttribute("aria-hidden", "true");
     link.dataset.name = c.name;
     link.dataset.card = c.name;
     link.dataset.scryfall = c.scryfall_uri;
     var img = document.createElement("img");
     img.src = c.image;
-    img.alt = c.name;
+    img.alt = "";
     img.width = 488;   //scryfall's normal size, so the box holds its
     img.height = 680;  //shape before the picture arrives
     link.appendChild(img);
     frame.appendChild(link);
     div.appendChild(frame);
 
-    var name = document.createElement("div");
+    var name = document.createElement("h2");
     name.className = "result-name";
-    var who = document.createElement("span");
+    var who = document.createElement("a");
     who.className = "card-name";
-    who.title = c.name;
+    who.href = link.href;
+    who.dataset.card = c.name;
+    who.dataset.scryfall = c.scryfall_uri;
     who.textContent = c.name;
     name.appendChild(who);
     div.appendChild(name);
@@ -250,7 +259,7 @@ function render(c) {
 
     var line = document.createElement("div");
     line.className = "match-line";
-    manaFill(line, '"' + c.unique_line + '"');
+    manaFill(line, c.unique_line);
     line.title = "its most one-of-a-kind line, the one furthest from anything else in the game";
     div.appendChild(line);
 

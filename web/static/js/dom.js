@@ -52,9 +52,12 @@ export function resultCard(c, against, opts) {
     a.dataset.card = c.name;
     if (c.scryfall_uri) a.dataset.scryfall = c.scryfall_uri;
     a.title = "search " + c.name + " here. ctrl-click to open it on scryfall";
+    //the name under it is the same link, so the picture is not a second stop
+    a.tabIndex = -1;
+    a.setAttribute("aria-hidden", "true");
     var img = el("img", "", a);
     img.src = c.image;
-    img.alt = c.name;
+    img.alt = "";
     img.width = 488;   //scryfall's normal size, same as the
     img.height = 680;  //server-rendered cards declare
     img.loading = "lazy";
@@ -67,13 +70,12 @@ export function resultCard(c, against, opts) {
         flag.dataset.name = c.name;
     }
 
-    var name = el("div", "result-name", div);
-    el("span", "card-name", name, c.name).title = c.name;
+    var head = el("div", "result-head", div);
     //`percent` on a search result, `match` on a swap candidate: two names for
     //the badge, and a saved pair has neither
     var pct = c.percent !== undefined ? c.percent : c.match;
     if (pct !== undefined) {
-        var badge = el("span", "percent" + (c.concept_only ? " concept" : ""), name, pct + "%");
+        var badge = el("span", "percent" + (c.concept_only ? " concept" : ""), head, pct + "% match");
         if (c.blended) {
             badge.title = "rules text " + c.mech_pct + "%, concepts " + c.concept_pct +
                 "%, evenly blended";
@@ -86,15 +88,19 @@ export function resultCard(c, against, opts) {
         return figure ? " at " + figure : "";
     }
 
-    if (c.price || c.rank || c.salt || c.age) {
-        var row = el("div", "result-price", div);
-        if (c.price) {
-            var price = el("span", "price-figure " + (against && c.price_vs || ""), row, c.price);
-            if (against && c.price_vs) {
-                price.title = c.price_vs.replace("-", " ") + " than " + against + at(anchor.price);
-                el("span", "price-vs", price, c.price_vs.indexOf("cheaper") > -1 ? "↓" : "↑");
-            }
+    if (c.price) {
+        var price = el("span", "price-figure " + (against && c.price_vs || ""), head, c.price);
+        if (against && c.price_vs) {
+            price.title = c.price_vs.replace("-", " ") + " than " + against + at(anchor.price);
+            el("span", "price-vs", price, c.price_vs.indexOf("cheaper") > -1 ? "↓" : "↑");
         }
+    }
+
+    var title = cardLink(c.name, "card-name", el("h3", "result-name", div));
+    if (c.scryfall_uri) title.dataset.scryfall = c.scryfall_uri;
+
+    if (c.rank || c.salt || c.age) {
+        var row = el("div", "result-price", div);
         if (c.rank) {
             var rank = el("span", "result-rank", row, c.rank);
             rank.title = "play rate: edhrec's rank for how often this card is played in " +
@@ -135,7 +141,7 @@ export function resultCard(c, against, opts) {
 
     if (c.their_line) {
         var ml = el("div", "match-line", div);
-        manaFill(ml, '"' + c.their_line + '"');
+        manaFill(ml, c.their_line);
         ml.title = (against ? "matches " + against + "'s line: " : "matches your card's line: ") +
             c.our_line + (c.matched_back ? " (printed on the back face, shown here)" : "");
     }

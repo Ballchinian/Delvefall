@@ -6,6 +6,7 @@
 #exactly what a miss looks like
 
 import html
+import re
 
 import app
 from conftest import needs_db
@@ -111,15 +112,17 @@ class TestTheSuggestBoxIsBounded:
         assert asked and max(len(p) for p in asked) <= app.SUGGEST_MAX + 2
 
 
-class TestTheHomePageSeedsHealAfterABlip:
+class TestTheUniqueListHealsAfterABlip:
 
-    def test_a_failed_read_is_asked_again_within_minutes_not_the_hour(self, monkeypatch):
+    def test_a_failed_read_is_asked_again_within_minutes_not_every_request(self, monkeypatch):
         now = [10000.0]
+        asked = []
         monkeypatch.setattr(app.time, "time", lambda: now[0])
-        monkeypatch.setattr(app, "_seed_cache", {"at": 0.0, "names": []})
+        monkeypatch.setattr(app, "_unique_top", {"at": 0.0, "rows": []})
 
         class Down:
             def connection(self):
+                asked.append(1)
                 raise RuntimeError("the database is down")
 
         class Up:
@@ -132,15 +135,36 @@ class TestTheHomePageSeedsHealAfterABlip:
             def __exit__(self, *exc):
                 return False
 
-            def execute(self, sql):
+            def execute(self, sql, params):
                 return self
 
             def fetchall(self):
                 return [{"name": "Sol Ring"}]
 
         monkeypatch.setattr(app, "pool", Down())
-        assert app.chip_seeds() == []
+        assert app.unique_top() == []
+        assert app.unique_top() == []
+        assert len(asked) == 1
         monkeypatch.setattr(app, "pool", Up())
-        now[0] += app.SEED_RETRY + 1
-        assert app.chip_seeds() == ["Sol Ring"]
+        now[0] += app.UNIQUE_RETRY + 1
+        assert app.unique_top() == [{"name": "Sol Ring"}]
 
+
+class TestTheHomePageShowsUniqueCards:
+
+    def home(self, monkeypatch, count):
+        rows = [{"name": "Card %03d" % n, "unique_line": "Line %03d" % n, "image": ""}
+                for n in range(1, count + 1)]
+        monkeypatch.setattr(app, "unique_top", lambda: rows)
+        return app.app.test_client().get("/")
+
+    def test_four_different_cards_each_at_its_own_place(self, monkeypatch):
+        page = self.home(monkeypatch, 100).get_data(as_text=True)
+        shown = re.findall(r"#(\d+) most unique.*?>Card (\d+)</a>", page, re.S)
+        assert len(set(shown)) == 4
+        assert all(int(place) == int(card) for place, card in shown)
+
+    def test_the_way_to_unique_cards_outlives_an_empty_list(self, monkeypatch):
+        answer = self.home(monkeypatch, 0)
+        assert answer.status_code == 200
+        assert "Deal me a unique card" in answer.get_data(as_text=True)
