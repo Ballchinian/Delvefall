@@ -67,12 +67,12 @@ SHIP_BAR = 0.95
 def load_testset():
     path = os.path.join(DATA_DIR, "tag_testset.jsonl")
     if not os.path.exists(path):
-        print("no tag_testset.jsonl, run: python training/make_training.py --tags-only")
+        print("no tag_testset.jsonl, run: python training/make_training.py")
         sys.exit(1)
     rows = [json.loads(l) for l in open(path, encoding="utf-8")]
     if rows and "oracle_id" not in rows[0]:
         print("tag_testset.jsonl predates the oracle_id column, regenerate it:")
-        print("  python training/make_training.py --tags-only")
+        print("  python training/make_training.py")
         sys.exit(1)
     return rows
 
@@ -85,7 +85,7 @@ def load_learnability():
     from make_tagreview import trainable_tags
     path = os.path.join(DATA_DIR, "tag_learnability.json")
     if not os.path.exists(path):
-        print("no tag_learnability.json, run: python training/make_training.py --tags-only")
+        print("no tag_learnability.json, run: python training/make_training.py")
         sys.exit(1)
     blob = json.load(open(path, encoding="utf-8"))
     bar = blob["threshold"]

@@ -246,7 +246,7 @@ def main():
 
     path = os.path.join(DATA_DIR, "tag_learnability.json")
     if not os.path.exists(path):
-        print("no tag_learnability.json, run: python training/make_training.py --tags-only")
+        print("no tag_learnability.json, run: python training/make_training.py")
         sys.exit(1)
     blob = json.load(open(path, encoding="utf-8"))
     auc, bar = blob["auc"], blob["threshold"]

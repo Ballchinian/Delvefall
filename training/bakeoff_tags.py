@@ -1,16 +1,9 @@
 #ranks models on "shown one line, does it put the right tags first".
 #
-#IN LEGACY BECAUSE THE QUESTION IT WAS BUILT FOR IS SETTLED. it asked which
-#stock model to start the tag objective from, and EmbeddingGemma won that on
-#lines already, so the answer was never in doubt and the run only confirmed it.
-#the five stock models below are kept for the record, not because a rerun tells
-#anyone anything.
-#
-#what it is FOR now, and why it is worth keeping: point MODELS at two trained
-#models instead and it says which one is better at filing a line under the right
-#tag. that is the tag half of what bakeoff_lines.py does for the line half, and
-#it is the run to make when a second v2 model exists. there is only one today,
-#so the comparison has nothing to sit beside.
+#point MODELS at two trained models and it says which one is better at filing a
+#line under the right tag: the tag half of what bakeoff_lines.py does for the
+#line half. the five stock models below are the record of the run that picked the
+#base.
 #
 #the v1 model cannot answer it. v1 was never taught what a tag slug says, so
 #scoring it here measures a thing it was not trained for and reads as a loss
@@ -24,17 +17,13 @@
 #each model gets the one it ships with and the prompt prints with the score
 
 import os
-import sys
 import json
 import argparse
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-#the tag objective's data lives in the live folder, one level up from legacy/
-TRAINING = os.path.dirname(HERE)
-DATA_DIR = os.path.join(TRAINING, "traindata")
-sys.path.insert(0, TRAINING)
+DATA_DIR = os.path.join(HERE, "traindata")
 
 #the five from the original bake-off, kept as the record of that run. to use
 #this for its remaining purpose, replace them with two paths under
