@@ -39,19 +39,6 @@
     </table>
     {% endif %}
 
-    <h2>The model and the column</h2>
-    {# a service on other weights makes every percent quietly wrong, and nothing else on the site shows it #}
-    <ul class="fb-usage">
-        <li>lines.embedding is <strong>{{ embed_type }}</strong>,
-            {% if embed_type == declared_type %}which is what schema.sql declares{% else %}
-            and schema.sql declares {{ declared_type }}: <strong>python -m ingest.rebuild_lines has not been run</strong>{% endif %}</li>
-        <li>{% if model.ok %}the model service answered {{ model.lines }} stored lines at
-            worst cosine <strong>{{ "%.9f"|format(model.worst) }}</strong>, weights {{ model.sha256[:12] or "unknown" }}
-            {% else %}no parity answer: {{ model.why }}{% endif %}
-            ({% if model_age %}{{ model_age }} min ago{% else %}just now{% endif %},
-            <a href="/admin?parity=1">check again</a>)</li>
-    </ul>
-
     <h2>Daily visitors</h2>
     {# every visitor sits in one column, so a day adds up. a dash is a day before that column existed #}
     <table class="fb-usage">

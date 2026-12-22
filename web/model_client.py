@@ -10,8 +10,6 @@ import urllib.request
 
 import numpy as np
 
-from common.embedding import EMBED_COL
-
 EMBED_URL = os.environ.get("EMBED_URL", "").strip().rstrip("/")
 
 #must stay under railway's own request limit, or the visitor loses their text to its error page
@@ -22,8 +20,6 @@ RETRY_EVERY = 2.0
 MAX_WAITING = 3
 _waiting = 0
 _waiting_lock = threading.Lock()
-
-_last_sha256 = ""
 
 
 class EmbedderDown(Exception):
@@ -90,8 +86,6 @@ def embed(texts):
 
     if not isinstance(body, dict):
         raise EmbedderRefused("the model service answered a %s, not an object" % type(body).__name__)
-    global _last_sha256
-    _last_sha256 = body.get("sha256", "") or _last_sha256
     vectors = body.get("vectors")
     if not isinstance(vectors, list) or len(vectors) != len(texts):
         raise EmbedderRefused("asked for %d vectors, got %s" % (len(texts), type(vectors).__name__))
@@ -113,35 +107,3 @@ def wake(timeout=1.0):
             return r.status == 200
     except Exception:
         return False
-
-
-def parity_rows(conn, how_many=20):
-    #apart from parity, so no connection is held through the 90s wake: that is the 2026-09-22 outage
-    if not EMBED_URL:
-        return []
-    return conn.execute("SELECT line_text, " + EMBED_COL + " AS embedding FROM lines "
-                        "WHERE NOT whole AND " + EMBED_COL + " IS NOT NULL "
-                        "ORDER BY random() LIMIT %s", (how_many,)).fetchall()
-
-
-def parity(rows):
-    if not EMBED_URL:
-        return {"ok": False, "why": "EMBED_URL is not set"}
-    if not rows:
-        return {"ok": False, "why": "no lines to compare against"}
-    try:
-        fresh = embed([r["line_text"] for r in rows])
-    except (EmbedderDown, EmbedderRefused) as e:
-        return {"ok": False, "why": str(e)}
-    #half precision vectors come back slightly off length 1
-    worst = 1.0
-    for row, got in zip(rows, fresh):
-        #np.asarray raises on pgvector's types
-        stored = row["embedding"].to_numpy().astype(np.float32)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            cos = float(np.dot(stored / np.linalg.norm(stored), got / np.linalg.norm(got)))
-        #min(1.0, nan) is 1.0, which would read as a perfect match
-        if not np.isfinite(cos):
-            return {"ok": False, "why": "no direction to compare for %r (cosine %s)" % (row["line_text"][:40], cos)}
-        worst = min(worst, cos)
-    return {"ok": True, "lines": len(rows), "worst": worst, "sha256": _last_sha256}
