@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import psycopg
 
 from common.cards import clean_line
-from ingest.update import MECH_CALIBRATION as SEED_CALIBRATION
+from ingest.embed_model import MECH_CALIBRATION as SEED_CALIBRATION
 
 #80 and not the site's 70, because this is one score and not an average of two
 GATE = 80

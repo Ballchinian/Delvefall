@@ -367,13 +367,13 @@ def new_model_rows():
 
 
 def build_aside(conn):
-    from ingest import rebuild_lines, update
+    from ingest import embed_model, rebuild_lines
     rebuild_lines.create(conn)
     with conn.cursor() as cur:
         with cur.copy("COPY lines_new (oracle_id, line_text, embedding, face, whole) FROM STDIN") as copy:
             for r in new_model_rows():
                 copy.write_row(r)
-    return update.build_aside(conn)
+    return embed_model.build_aside(conn)
 
 
 def texts(conn):
@@ -383,11 +383,11 @@ def texts(conn):
 @needs_db
 class TestAModelSwapGoesThroughLinesNew:
     def test_the_site_reads_the_old_rows_until_the_swap_and_only_the_new_ones_after(self, conn):
-        from ingest import rebuild_lines, update
+        from ingest import embed_model, rebuild_lines
         before = {k: v[:-1] for k, v in rows(conn).items()}
         assert build_aside(conn)
         assert {k: v[:-1] for k, v in rows(conn).items()} == before
-        update.swap_in(conn)
+        embed_model.swap_in(conn)
         rebuild_lines.validate(conn)
         conn.execute("DROP TABLE lines_old")
         assert texts(conn) == sorted((r[0], r[1], r[4]) for r in new_model_rows())
@@ -403,7 +403,7 @@ class TestAModelSwapGoesThroughLinesNew:
         #another connection has to see the tables, so this commits
         import psycopg
 
-        from ingest import update
+        from ingest import embed_model
         assert build_aside(conn)
         conn.commit()
         conn.execute("INSERT INTO cards VALUES ('00000000-0000-4000-8000-0000000bb999')")
@@ -412,8 +412,8 @@ class TestAModelSwapGoesThroughLinesNew:
             search.execute("SET search_path TO rebuild_check, public")
             search.execute("SELECT count(*) FROM lines")
             waits = []
-            monkeypatch.setattr(update.time, "sleep", lambda s: (waits.append(s), search.rollback()))
-            update.swap_in(conn)
+            monkeypatch.setattr(embed_model.time, "sleep", lambda s: (waits.append(s), search.rollback()))
+            embed_model.swap_in(conn)
         finally:
             search.close()
         assert len(waits) == 1
@@ -428,7 +428,7 @@ class TestAModelSwapGoesThroughLinesNew:
 
         import psycopg
 
-        from ingest import rebuild_lines, update
+        from ingest import embed_model, rebuild_lines
         assert build_aside(conn)
         conn.commit()
         conn.execute("SELECT 1")
@@ -443,12 +443,12 @@ class TestAModelSwapGoesThroughLinesNew:
             return got
 
         monkeypatch.setattr(rebuild_lines, "exchange", exchange)
-        monkeypatch.setattr(update.time, "sleep", lambda s: done.wait(10))
+        monkeypatch.setattr(embed_model.time, "sleep", lambda s: done.wait(10))
         failed = []
 
         def swap():
             try:
-                update.swap_in(conn)
+                embed_model.swap_in(conn)
             except Exception as e:
                 failed.append(e)
 
@@ -474,10 +474,10 @@ class TestAModelSwapGoesThroughLinesNew:
         assert texts(conn) == sorted((r[0], r[1], r[4]) for r in new_model_rows())
 
     def test_skipping_the_fingerprint_does_not_skip_the_recall_check(self, conn):
-        from ingest import rebuild_lines, update
+        from ingest import embed_model, rebuild_lines
         assert build_aside(conn)
         rebuild_lines.record(conn, {"passed": False, "texts": 12, "blind": 1, "below_20": 1})
         before = texts(conn)
         with pytest.raises(rebuild_lines.Refused):
-            update.swap_in(conn)
+            embed_model.swap_in(conn)
         assert texts(conn) == before

@@ -17,7 +17,7 @@ print("torch would run %d threads, the host shows %s cpus, running %d"
       % (torch.get_num_threads(), os.cpu_count(), THREADS), flush=True)
 torch.set_num_threads(THREADS)
 
-#the prefix the model was trained with. must match ingest/update.py, compared by tools/check_sync.py
+#the prefix the model was trained with. must match ingest/embed_model.py, compared by tools/check_sync.py
 EMBED_PROMPT = "task: sentence similarity | query: "
 
 #the longest stored card is 19 lines, and the longest line 510 characters

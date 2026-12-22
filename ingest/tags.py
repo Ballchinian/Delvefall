@@ -10,7 +10,7 @@ import psycopg
 from common import locks
 from common.connection import KEEPALIVE
 from common.cards import read_bulk
-from ingest.update import BULK_URL, get_with_retries, download_bulk
+from ingest.downloads import BULK_URL, get_with_retries, download_bulk
 
 TAGS_FILE = "oracle-tags.jsonl.gz"
 

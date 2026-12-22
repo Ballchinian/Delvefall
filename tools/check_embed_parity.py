@@ -12,7 +12,7 @@ from pgvector.psycopg import register_vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from common.vectors import unit_rows
-from ingest.update import EMBED_MODEL, EMBED_PROMPT
+from ingest.embed_model import EMBED_MODEL, EMBED_PROMPT
 
 #must match web/'s, which cannot be imported here
 UNIQUE_NOISE = 1e-6

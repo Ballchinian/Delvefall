@@ -10,7 +10,7 @@ from pgvector.psycopg import register_vector
 from common import locks
 from common.connection import KEEPALIVE
 
-from ingest.update import EMBED_MODEL, EMBED_PROMPT, EMBED_TYPE
+from ingest.embed_model import EMBED_MODEL, EMBED_PROMPT, EMBED_TYPE
 
 TARGET = "embedding_v2"
 

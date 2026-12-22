@@ -65,18 +65,18 @@ same("EMBED_COLUMNS", assign_value(MIRROR, "EMBED_COLUMNS"),
      assign_value("ingest/attribute.py", "EMBED_COLUMNS"))
 
 same("EMBED_TYPE", assign_value(MIRROR, "EMBED_TYPE"),
-     assign_value("ingest/update.py", "EMBED_TYPE"),
-     "between web/mirror.py and ingest/update.py")
+     assign_value("ingest/embed_model.py", "EMBED_TYPE"),
+     "between web/mirror.py and ingest/embed_model.py")
 
 if read("web/prefix_words.py") != read("common/prefix_words.py"):
     problems.append("prefix_words.py drifted between web/ and common/")
 
 same("CALIBRATION seed", assign_value(MIRROR, "CALIBRATION"), assign_value("common/concept.py", "CALIBRATION"))
-same("MECH_CALIBRATION seed", assign_value(MIRROR, "MECH_CALIBRATION"), assign_value("ingest/update.py", "MECH_CALIBRATION"))
+same("MECH_CALIBRATION seed", assign_value(MIRROR, "MECH_CALIBRATION"), assign_value("ingest/embed_model.py", "MECH_CALIBRATION"))
 
 same("EMBED_PROMPT", assign_value("embed/app.py", "EMBED_PROMPT"),
-     assign_value("ingest/update.py", "EMBED_PROMPT"),
-     "between embed/app.py and ingest/update.py")
+     assign_value("ingest/embed_model.py", "EMBED_PROMPT"),
+     "between embed/app.py and ingest/embed_model.py")
 
 def pinned(path, package):
     for line in read(path).splitlines():

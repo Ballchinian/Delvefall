@@ -11,7 +11,7 @@ from pgvector.psycopg import register_vector
 
 from common import locks
 from common.connection import KEEPALIVE
-from ingest.update import EMBED_TYPE
+from ingest.embed_model import EMBED_TYPE
 
 COLUMNS = ["id", "oracle_id", "line_text", "embedding", "nn_sim", "face", "whole"]
 

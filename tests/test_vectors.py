@@ -16,8 +16,8 @@ def read(*path):
 
 class TestAModelSwapRebuildsTheColumnSchemaSqlDeclares:
     def test_the_column_it_declares_is_the_one_a_swap_alters_to(self):
-        #read and not imported, because update.py imports psycopg
-        embed_type = next(ast.literal_eval(node.value) for node in ast.parse(read("ingest", "update.py")).body
+        #read and not imported, because embed_model.py imports psycopg
+        embed_type = next(ast.literal_eval(node.value) for node in ast.parse(read("ingest", "embed_model.py")).body
                           if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "EMBED_TYPE")
         sql = read("common", "schema.sql")
         table = re.search(r"CREATE TABLE IF NOT EXISTS lines \((.*?)\n\);", sql, re.S).group(1)
@@ -45,7 +45,7 @@ class TestTheUniquenessPassReadsTheColumnAsStored:
         #temp tables hide cards and lines, so the shared rows are left alone
         import psycopg
         from pgvector.psycopg import register_vector
-        from ingest import update
+        from ingest import line_scores
 
         rng = np.random.default_rng(3)
         shared, other = rng.standard_normal((2, 768)).astype(np.float32)
@@ -64,7 +64,7 @@ class TestTheUniquenessPassReadsTheColumnAsStored:
             for oid, text, vec in ((twin_a, "Flying", shared), (twin_b, "Flying", shared), (loner, "Banding", other)):
                 conn.execute("INSERT INTO cards (oracle_id) VALUES (%s)", (oid,))
                 conn.execute("INSERT INTO lines (oracle_id, line_text, embedding) VALUES (%s, %s, %s)", (oid, text, vec))
-            update.recompute_uniqueness(conn)
+            line_scores.recompute_uniqueness(conn)
             scores = dict(conn.execute("SELECT oracle_id::text, uniqueness FROM cards").fetchall())
         assert scores[twin_a] < UNIQUE_NOISE
         assert scores[twin_b] < UNIQUE_NOISE

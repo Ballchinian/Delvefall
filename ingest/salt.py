@@ -11,7 +11,7 @@ import requests
 from common import locks
 from common.connection import KEEPALIVE
 from common.cards import HEADERS
-from ingest.update import get_with_retries
+from ingest.downloads import get_with_retries
 
 META_URL = "https://mtgjson.com/api/v5/Meta.json"
 ATOMIC_URL = "https://mtgjson.com/api/v5/AtomicCards.json.xz"
