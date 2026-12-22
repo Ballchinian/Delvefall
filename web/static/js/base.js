@@ -167,21 +167,6 @@ wireSuggest(searchInput, document.getElementById("suggestions"), function(name) 
     document.querySelector(".search-form").submit();
 });
 
-//press / to jump to the search bar, like scryfall. not while typing
-//somewhere else, / is a legal character in text
-document.addEventListener("keydown", function(e) {
-    if (e.key != "/" || e.ctrlKey || e.metaKey || e.altKey) {
-        return;
-    }
-    var t = e.target;
-    if (t.tagName == "INPUT" || t.tagName == "TEXTAREA" || t.isContentEditable) {
-        return;
-    }
-    e.preventDefault();
-    searchInput.focus();
-    searchInput.select();
-});
-
 /*
     one rule for every card and precon link on the site: a plain click
     goes further INTO delvefall, ctrl (cmd on a mac) opens where the

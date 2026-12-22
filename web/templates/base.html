@@ -82,7 +82,7 @@
                 {% block headersearch %}
                 {# no autofocus on purpose: on a results page space and the
                    arrow keys would type instead of scroll, and phones would pop
-                   the keyboard over the results. press / to focus it #}
+                   the keyboard over the results #}
                 <form action="/search" method="get" class="search-form" autocomplete="off">
                     <input type="text" name="q" placeholder="Search for a card by name..." aria-label="card name" value="{{ query or '' }}">
                     <button type="submit">Search</button>
