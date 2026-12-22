@@ -10,9 +10,10 @@ import sys
 
 import pytest
 
-import app
+import app  #loads every module, which is what the driver test looks at
 import mirror
 from conftest import TEST_DB
+from logic import similar
 
 #the DEFAULT shape only. with TEST_DATABASE_URL set the same seam is deliberately
 #a real pool and a real driver, so asserting their absence would assert the
@@ -32,19 +33,19 @@ def test_the_database_driver_was_never_imported():
 @no_db_only
 def test_the_stub_is_what_the_app_is_holding():
     assert sys.modules["db"].__name__ == "db"
-    assert type(app.pool).__name__ == "_NullPool"
-    assert app.pool is mirror.pool
+    assert type(similar.pool).__name__ == "_NullPool"
+    assert similar.pool is mirror.pool
 
 
 @no_db_only
 def test_the_stub_answers_with_nothing_rather_than_raising():
     #the two import-time callers depend on this exact shape: the DDL block
     #needs a working context manager, load_calibration needs an empty fetchone
-    with app.pool.connection() as conn:
+    with similar.pool.connection() as conn:
         assert conn.execute("SELECT 1").fetchone() is None
         assert conn.execute("SELECT 1").fetchall() == []
 
 
 def test_the_app_and_the_mirror_share_one_pool_either_way():
     #true in both shapes, and the thing that makes the switch a switch
-    assert app.pool is mirror.pool
+    assert similar.pool is mirror.pool

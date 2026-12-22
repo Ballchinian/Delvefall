@@ -11,6 +11,7 @@ import time
 import pytest
 
 import app
+from views.search import CARD_PAGE_MAX, CARD_PAGE_TTL, _card_pages
 import seed
 from conftest import needs_db
 
@@ -19,13 +20,13 @@ from conftest import needs_db
 def _empty_cache():
     #both ways round: a leftover entry would serve the next test's request, and
     #a test's own entry would outlive it
-    app._card_pages.clear()
+    _card_pages.clear()
     yield
-    app._card_pages.clear()
+    _card_pages.clear()
 
 
 def store(name, cur="usd", html="<cached page>", age=0):
-    app._card_pages[(name, cur)] = {"at": time.time() - age, "html": html}
+    _card_pages[(name, cur)] = {"at": time.time() - age, "html": html}
 
 
 def get(url):
@@ -67,11 +68,11 @@ class TestWhatTheCacheAnswers:
         assert "<pounds>" in client.get("/search?q=Sol+Ring").get_data(as_text=True)
 
     def test_a_stale_entry_is_not_served(self):
-        store("Sol Ring", age=app.CARD_PAGE_TTL + 1)
+        store("Sol Ring", age=CARD_PAGE_TTL + 1)
         assert get("/search?q=Sol+Ring").status_code == 404
 
     def test_an_entry_just_inside_the_hour_still_is(self):
-        store("Sol Ring", age=app.CARD_PAGE_TTL - 5)
+        store("Sol Ring", age=CARD_PAGE_TTL - 5)
         assert get("/search?q=Sol+Ring").status_code == 200
 
 
@@ -80,7 +81,7 @@ class TestTheHeadersACardPageCarries:
     def test_it_says_how_long_it_is_good_for(self):
         store("Sol Ring")
         assert get("/search?q=Sol+Ring").headers["Cache-Control"] == \
-            "public, max-age=" + str(app.CARD_PAGE_TTL)
+            "public, max-age=" + str(CARD_PAGE_TTL)
 
     def test_it_varies_on_the_cookie(self):
         #public without this lets a shared cache hand a pound page to a dollar
@@ -118,22 +119,22 @@ class TestWhatGetsStored:
 
     def test_the_canonical_spelling_is_stored_and_read_back(self):
         assert get("/search?q=Fixture+Anchor").status_code == 200
-        assert ("Fixture Anchor", "usd") in app._card_pages
+        assert ("Fixture Anchor", "usd") in _card_pages
 
     def test_a_different_spelling_of_the_same_card_is_not(self):
         #the search box prints the query back, so storing this would show
         #"fixture anchor" to whoever asked for the card by its name
         assert get("/search?q=fixture+anchor").status_code == 200
-        assert app._card_pages == {}
+        assert _card_pages == {}
 
     def test_a_filtered_page_is_not_stored(self):
         assert get("/search?q=Fixture+Anchor&colors=U").status_code == 200
-        assert app._card_pages == {}
+        assert _card_pages == {}
 
     def test_the_cache_cannot_grow_past_its_cap(self):
         #a crawler walking 31k sitemap urls inside the hour is the case this
         #guards, and the page is ~80kb
-        for i in range(app.CARD_PAGE_MAX + 20):
+        for i in range(CARD_PAGE_MAX + 20):
             store("filler " + str(i))
         get("/search?q=Fixture+Anchor")
-        assert len(app._card_pages) <= app.CARD_PAGE_MAX
+        assert len(_card_pages) <= CARD_PAGE_MAX

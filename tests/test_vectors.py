@@ -8,7 +8,7 @@ import re
 
 import numpy as np
 
-import app
+from logic.uniqueness import UNIQUE_NOISE
 from common.vectors import unit_rows
 from conftest import ROOT, TEST_DB, needs_db
 
@@ -46,7 +46,7 @@ class TestAHalfPrecisionRowIsUnitLengthAgain:
 
     def test_a_line_printed_on_two_cards_still_ties_at_zero(self):
         #uniqueness is 1 minus a line's best dot product against other cards, and
-        #/unique ties every card under app.UNIQUE_NOISE as "other cards already do
+        #/unique ties every card under UNIQUE_NOISE as "other cards already do
         #everything it does". two cards printing the same text hold the same
         #vector, so that dot product is the row against itself. unrenormalised,
         #the rounding put the live vectors up to 1.2e-4 off, and 2,708 of the
@@ -55,7 +55,7 @@ class TestAHalfPrecisionRowIsUnitLengthAgain:
         v = rng.standard_normal((500, 768)).astype(np.float32)
         v /= np.linalg.norm(v, axis=1, keepdims=True)
         rows = unit_rows(v.astype(np.float16))
-        assert (1 - (rows * rows).sum(axis=1)).max() < app.UNIQUE_NOISE
+        assert (1 - (rows * rows).sum(axis=1)).max() < UNIQUE_NOISE
 
 
 @needs_db
@@ -75,7 +75,7 @@ class TestTheUniquenessPassReadsTheColumnAsStored:
         shared /= np.linalg.norm(shared)
         other /= np.linalg.norm(other)
         #otherwise the test passes whether or not anything renormalises
-        assert abs(1 - (shared.astype(np.float16).astype(np.float32) ** 2).sum()) > app.UNIQUE_NOISE
+        assert abs(1 - (shared.astype(np.float16).astype(np.float32) ** 2).sum()) > UNIQUE_NOISE
 
         twin_a = "00000000-0000-4000-8000-00000000aa01"
         twin_b = "00000000-0000-4000-8000-00000000aa02"
@@ -89,5 +89,5 @@ class TestTheUniquenessPassReadsTheColumnAsStored:
                 conn.execute("INSERT INTO lines (oracle_id, line_text, embedding) VALUES (%s, %s, %s)", (oid, text, vec))
             update.recompute_uniqueness(conn)
             scores = dict(conn.execute("SELECT oracle_id::text, uniqueness FROM cards").fetchall())
-        assert scores[twin_a] < app.UNIQUE_NOISE
-        assert scores[twin_b] < app.UNIQUE_NOISE
+        assert scores[twin_a] < UNIQUE_NOISE
+        assert scores[twin_b] < UNIQUE_NOISE

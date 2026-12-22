@@ -7,8 +7,7 @@
 
 import pytest
 
-from app import (SWAP_MV_BAND, SWAP_MV_BAND_HIGH, SWAP_MV_FLOOR, SWAP_MV_HIGH,
-                 swap_mv_range)
+from logic.swaps import SWAP_MV_BAND, SWAP_MV_BAND_HIGH, SWAP_MV_FLOOR, SWAP_MV_HIGH, swap_mv_range
 
 
 class TestInsideTheNarrowBand:

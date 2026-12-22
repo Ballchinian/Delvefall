@@ -13,6 +13,9 @@ import numpy as np
 import pytest
 
 import app
+from logic.filters import read_filters
+from logic.similar import similar_from_lines
+from logic.uniqueness import UNIQUE_NOISE
 import model_client
 from conftest import needs_db
 from views.custom import (MAX_CHARS, MAX_LINES, Rejected, custom_words, read_custom,
@@ -536,7 +539,7 @@ class TestTheSentenceIsCountedOnRulesTextAlone:
         #three of the six sit under UNIQUE_NOISE and tie there, so a card that
         #also ties beats none of them rather than sorting on rounding error
         assert rules_standing(conn, 0.0) == (0, 6)
-        assert rules_standing(conn, app.UNIQUE_NOISE / 2) == (0, 6)
+        assert rules_standing(conn, UNIQUE_NOISE / 2) == (0, 6)
 
     def test_a_middling_card_beats_the_tie_and_the_ordinary_one(self, conn):
         assert rules_standing(conn, 0.20) == (4, 6)
@@ -561,7 +564,7 @@ def typed(monkeypatch, seeded):
                             lambda texts: [np.asarray(v, dtype=np.float32) for v in vectors])
         from views.custom import custom_score
         with app.app.test_request_context("/custom"):
-            filters = app.read_filters()
+            filters = read_filters()
         names = ["line %d" % i for i in range(len(vectors))]
         return custom_score(names, kwargs.pop("filters", filters), "match", **kwargs)
 
@@ -814,7 +817,7 @@ class TestScoringTypedTextAgainstTheTable:
         #browsing. the fixture cards are all blue, so filtering to red empties
         #the list while the score behind the sentence has to stay put
         with app.app.test_request_context("/custom?colors=R&cmode=exact"):
-            red = app.read_filters()
+            red = read_filters()
         wide = typed([self.between(2, 5)])
         narrow = typed([self.between(2, 5)], filters=red)
         assert narrow["results"] == []
@@ -908,13 +911,13 @@ class TestPickingALineRanksOnIt:
             return [np.asarray(seed.vec(1), dtype=np.float32) for _ in texts]
 
         monkeypatch.setattr(model_client, "embed", fake)
-        real = app.similar_from_lines
+        real = similar_from_lines
 
         def spy(qlines, *args, **kwargs):
             ranked.append([q["line_text"] for q in qlines])
             return real(qlines, *args, **kwargs)
 
-        monkeypatch.setattr(app, "similar_from_lines", spy)
+        monkeypatch.setattr("views.custom.similar_from_lines", spy)
 
         def post(route="post", **extra):
             from views.custom import custom_more, custom_post

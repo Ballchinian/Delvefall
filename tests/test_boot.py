@@ -48,7 +48,7 @@ class TestABootStatementNeverWaitsForALockedTable:
     def test_the_locked_statement_is_skipped_and_the_next_one_still_lands(self, two_tables):
         import psycopg
 
-        from app import boot_ddl
+        from logic.boot import boot_ddl
 
         blocker = psycopg.connect(TEST_DB)
         victim = psycopg.connect(TEST_DB)
@@ -72,7 +72,7 @@ class TestABootStatementNeverWaitsForALockedTable:
     def test_the_next_boot_applies_what_this_one_skipped(self, two_tables):
         import psycopg
 
-        from app import boot_ddl
+        from logic.boot import boot_ddl
 
         blocker = psycopg.connect(TEST_DB)
         victim = psycopg.connect(TEST_DB)
@@ -99,7 +99,7 @@ class TestTheTimeoutDiesWithTheTransaction:
         #and the pool commits when the boot block lets the connection go
         import psycopg
 
-        from app import boot_ddl
+        from logic.boot import boot_ddl
 
         victim = psycopg.connect(TEST_DB)
         try:
@@ -119,7 +119,7 @@ class TestAStatementThatFailsForAnyOtherReason:
         #in it has to reach the logs as a crash, not a quiet skip
         import psycopg
 
-        from app import boot_ddl
+        from logic.boot import boot_ddl
 
         victim = psycopg.connect(TEST_DB)
         try:
@@ -137,15 +137,15 @@ class TestAColumnAlreadyThereTakesNoLock:
         #anything, so every boot queued behind any open read of the table
         import psycopg
 
-        import app
+        from logic.boot import boot_column
 
         altered = []
-        monkeypatch.setattr(app, "boot_ddl", lambda conn, sql: altered.append(sql))
+        monkeypatch.setattr("logic.boot.boot_ddl", lambda conn, sql: altered.append(sql))
         victim = psycopg.connect(TEST_DB)
         try:
-            app.boot_column(victim, FREE, "a", "ALTER TABLE " + FREE + " ADD COLUMN IF NOT EXISTS a int")
+            boot_column(victim, FREE, "a", "ALTER TABLE " + FREE + " ADD COLUMN IF NOT EXISTS a int")
             assert altered == []
-            app.boot_column(victim, FREE, "b", "ALTER TABLE " + FREE + " ADD COLUMN IF NOT EXISTS b int")
+            boot_column(victim, FREE, "b", "ALTER TABLE " + FREE + " ADD COLUMN IF NOT EXISTS b int")
             assert len(altered) == 1
         finally:
             victim.close()
@@ -161,7 +161,7 @@ class TestTheBootBlockOpensNoTransactionOfItsOwn:
 
         from conftest import ROOT
 
-        with open(os.path.join(ROOT, "web", "app.py"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "web", "logic", "boot.py"), encoding="utf-8") as f:
             tree = ast.parse(f.read())
         block = next(node for node in tree.body if isinstance(node, ast.With)
                      and ast.unparse(node.items[0].context_expr) == "pool.connection()")

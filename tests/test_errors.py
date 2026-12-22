@@ -7,8 +7,13 @@
 
 import html
 import re
+import time
 
 import app
+from logic.picked import read_picked
+from logic.uniqueness import UNIQUE_RETRY, unique_top
+from views.pages import page_broke
+from views.search import SUGGEST_MAX
 from conftest import needs_db
 
 
@@ -39,7 +44,7 @@ class TestTheErrorPages:
         #called directly: raising for real needs PROPAGATE_EXCEPTIONS off and a
         #route that fails. what is being asserted is that the template renders
         with app.app.test_request_context("/"):
-            body, code = app.page_broke(Exception("boom"))
+            body, code = page_broke(Exception("boom"))
         assert code == 500
         assert "Something went wrong" in body
 
@@ -87,7 +92,7 @@ class TestAPostedBodyCannotTurnIntoA500:
     def test_a_unicode_digit_in_the_picked_lines(self):
         #"²".isdigit() is True and int("²") raises
         with app.app.test_request_context("/search?q=Sol+Ring&lines=%C2%B2,1"):
-            assert app.read_picked() == {1}
+            assert read_picked() == {1}
         client = app.app.test_client()
         assert client.post("/deck/swap/cards", json={"lines": ["²", "1"]}).status_code != 500
         assert client.post("/deck/swap/cards", json={"lines": {"0": 1}}).status_code != 500
@@ -114,9 +119,9 @@ class TestTheSuggestBoxIsBounded:
                 asked.extend(p for p in params if isinstance(p, str))
                 return []
 
-        monkeypatch.setattr(app, "pool", Pool())
+        monkeypatch.setattr("views.search.pool", Pool())
         app.app.test_client().get("/suggest?q=" + "a" * 20000)
-        assert asked and max(len(p) for p in asked) <= app.SUGGEST_MAX + 2
+        assert asked and max(len(p) for p in asked) <= SUGGEST_MAX + 2
 
 
 class TestTheUniqueListHealsAfterABlip:
@@ -124,8 +129,8 @@ class TestTheUniqueListHealsAfterABlip:
     def test_a_failed_read_is_asked_again_within_minutes_not_every_request(self, monkeypatch):
         now = [10000.0]
         asked = []
-        monkeypatch.setattr(app.time, "time", lambda: now[0])
-        monkeypatch.setattr(app, "_unique_top", {"at": 0.0, "rows": []})
+        monkeypatch.setattr(time, "time", lambda: now[0])
+        monkeypatch.setattr("logic.uniqueness._unique_top", {"at": 0.0, "rows": []})
 
         class Down:
             def connection(self):
@@ -148,13 +153,13 @@ class TestTheUniqueListHealsAfterABlip:
             def fetchall(self):
                 return [{"name": "Sol Ring"}]
 
-        monkeypatch.setattr(app, "pool", Down())
-        assert app.unique_top() == []
-        assert app.unique_top() == []
+        monkeypatch.setattr("logic.uniqueness.pool", Down())
+        assert unique_top() == []
+        assert unique_top() == []
         assert len(asked) == 1
-        monkeypatch.setattr(app, "pool", Up())
-        now[0] += app.UNIQUE_RETRY + 1
-        assert app.unique_top() == [{"name": "Sol Ring"}]
+        monkeypatch.setattr("logic.uniqueness.pool", Up())
+        now[0] += UNIQUE_RETRY + 1
+        assert unique_top() == [{"name": "Sol Ring"}]
 
 
 class TestTheHomePageShowsUniqueCards:
@@ -162,7 +167,7 @@ class TestTheHomePageShowsUniqueCards:
     def home(self, monkeypatch, count):
         rows = [{"name": "Card %03d" % n, "unique_line": "Line %03d" % n, "image": ""}
                 for n in range(1, count + 1)]
-        monkeypatch.setattr(app, "unique_top", lambda: rows)
+        monkeypatch.setattr("logic.uniqueness.unique_top", lambda: rows)
         return app.app.test_client().get("/")
 
     def test_four_different_cards_each_at_its_own_place(self, monkeypatch):
