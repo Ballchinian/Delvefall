@@ -24,7 +24,7 @@ What no longer runs. The site ran on a "these two lines mean the same thing" mod
 | `train_keywords.jsonl` | 167 | mined by `make_keywords.py`, next door |
 | `train_rewordings.jsonl` | 95 | **hand written, nothing can rebuild it** |
 
-`testing_list/harvested.md` is here too: 1,190 cards' worth of false positives mined on 2026-07-19 and marked up. It was a review worksheet whose verdicts went into the training negatives and `exam_pairs.md`, so it is evidence rather than input.
+`exams/harvested.md` is here too: 1,190 cards' worth of false positives mined on 2026-07-19 and marked up. It was a review worksheet whose verdicts went into the training negatives and `exam_pairs.md`, so it is evidence rather than input.
 
 ## Why these are safe to have moved
 

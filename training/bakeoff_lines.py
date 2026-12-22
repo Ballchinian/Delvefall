@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import examfile
 
 
-#the exam itself lives in testing_list/bakeoff_lines.md, so the file people edit
+#the exam itself lives in exams/bakeoff_lines.md, so the file people edit
 #is the file that scores. a candidate card carries every line the engine would
 #see for it and its best matching one counts, which is why the file joins those
 #lines with + rather than quoting only the interesting one

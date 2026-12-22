@@ -154,7 +154,7 @@ def clean_line(line, card_name):
         line = line.replace("(", "").replace(")", "")
     else:
         line = stripped
-    #flavour prefixes must not beat meaning (testing_list CA). the word list is
+    #flavour prefixes must not beat meaning (training/exams CA). the word list is
     #scryfall's own catalogs, so keywords that genuinely use the dash (Boast,
     #Companion) stay whole.
     #

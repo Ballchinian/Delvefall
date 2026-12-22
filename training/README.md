@@ -16,17 +16,17 @@ The embeddings are the part that is genuinely ours. Every line is cleaned (remin
 
 ## How this folder is laid out
 
-Scripts sit at the top, named for what they do: `bakeoff_` picks a base model, `exam_` judges something already running, `make_` builds data, `train.py` trains, and `examfile.py` is the one reader they all share. Every hand-marked file carries the name of the script that owns it, so `exam_pairs.py` reads `testing_list/exam_pairs.md` and there is no second thing to remember.
+Scripts sit at the top, named for what they do: `bakeoff_` picks a base model, `exam_` judges something already running, `make_` builds data, `train.py` trains, and `examfile.py` is the one reader they all share. Every hand-marked file carries the name of the script that owns it, so `exam_pairs.py` reads `exams/exam_pairs.md` and there is no second thing to remember.
 
 | Folder | What is in it |
 | --- | --- |
 | `traindata/` | generated training data and the held-out test set, for the objective that is live |
-| `testing_list/` | the hand-marked files. Scripts read these, people write them, and **nothing can rebuild them** |
+| `exams/` | the hand-marked files. Scripts read these, people write them, and **nothing can rebuild them** |
 | `out/` | run output that is safe to delete. `bakeoff_results.csv` only |
 | `models/` | trained model folders, a gigabyte each. `train.py` saves here and the bake-offs load from here |
 | `legacy/` | the same shape again, holding what no longer runs |
 
-`testing_list/` against `out/` is the split that matters. Both look like results; only one is regenerable. A verdict in `make_tagreview.md` took an evening and no script can produce it a second time.
+`exams/` against `out/` is the split that matters. Both look like results; only one is regenerable. A verdict in `make_tagreview.md` took an evening and no script can produce it a second time.
 
 ## Which model each file belongs to
 
@@ -42,15 +42,15 @@ Three models have shown results on the site. Only two were trained here.
 | --- | --- | --- |
 | `train.py` | both | `--objective` picks which |
 | `make_training.py` | both | v2's files into `traindata/`, v1's into `legacy/traindata/` |
-| `bakeoff_lines.py` | v1 | the exam, from `testing_list/bakeoff_lines.md` |
+| `bakeoff_lines.py` | v1 | the exam, from `exams/bakeoff_lines.md` |
 | `exam_tags.py` | v2 | `traindata/tag_testset.jsonl` |
-| `make_tagreview.py` | v2 | reads and rewrites `testing_list/make_tagreview.md` |
+| `make_tagreview.py` | v2 | reads and rewrites `exams/make_tagreview.md` |
 | `legacy/bakeoff_tags.py` | v2 | ranks models on the tag objective. Waiting for a second v2 model to compare against |
 | `legacy/make_keywords.py` | v1 | writes `legacy/traindata/train_keywords.jsonl` |
 | `legacy/exam_neighbours.py` | v1 | writes `legacy/exam_neighbours.txt` |
-| `exam_pairs.py` | neither | axis 1 as displayed, from `testing_list/exam_pairs.md` |
-| `exam_concepts.py` | neither | axis 2, from `testing_list/exam_concepts.md` |
-| `exam_attribution.py` | neither | `ingest/attribute.py`, from `testing_list/exam_attribution.md` |
+| `exam_pairs.py` | neither | axis 1 as displayed, from `exams/exam_pairs.md` |
+| `exam_concepts.py` | neither | axis 2, from `exams/exam_concepts.md` |
+| `exam_attribution.py` | neither | `ingest/attribute.py`, from `exams/exam_attribution.md` |
 
 `bakeoff_lines.py` is the one whose name reads wrong. It is v1's bake-off and it still runs: `train.py` prints it as step 4 of a v2 run, a regression guard rather than a target. So `legacy/` means "no longer runs", not "v1 era".
 
@@ -115,7 +115,7 @@ v1 answered "do these two lines mean the same thing", which is the right target 
 
 So v2 trains on (line, tag) pairs instead of (line, line), using the eleven thousand cards whose entire rules text is a single line. On those, every tag a human typed belongs to that one line with no inference required, which is a large amount of supervision nobody had to label. The exam is the same shape as v1's: hold cards back, then ask whether the model ranks the right tags first for text it has never seen.
 
-Which tags it is allowed to learn is a separate question, and not one a model can answer about its own successor. `make_tagreview.py` builds the worksheet and `testing_list/make_tagreview.md` holds the hand-judged verdicts.
+Which tags it is allowed to learn is a separate question, and not one a model can answer about its own successor. `make_tagreview.py` builds the worksheet and `exams/make_tagreview.md` holds the hand-judged verdicts.
 
 Results: the tag half of the site went from 47% to 78% on `exam_tags.py`, line attribution from 88% to 94% precision, and the v1 line-to-line exam held its ground, which is the one that would have caught it forgetting what it already knew.
 

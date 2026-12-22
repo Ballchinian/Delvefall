@@ -1,7 +1,7 @@
 #fills tag_probe, which is what /custom reads to guess what typed text is about.
 #
 #run it after training/make_tagprobe.py has retrained, or after a verdict changes
-#in training/testing_list/make_tagreview.md. nothing runs it on a schedule: the
+#in training/exams/make_tagreview.md. nothing runs it on a schedule: the
 #probe is trained on line_tags, and line_tags moves slowly. it refuses a probe
 #trained against other weights than the ones that made the vectors.
 #

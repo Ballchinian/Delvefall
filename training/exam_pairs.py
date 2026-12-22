@@ -1,4 +1,4 @@
-#axis 1's absolute tests: the user reports in testing_list/exam_pairs.md, each scored
+#axis 1's absolute tests: the user reports in exams/exam_pairs.md, each scored
 #the way the site would. the report's anchor line as the picked line, the winning
 #pair chosen by idf-weighted similarity (best_sim in web/app.py), and the
 #calibration map the ingest wrote into meta. should-match passes at or above the
