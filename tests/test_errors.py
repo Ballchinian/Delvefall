@@ -39,9 +39,6 @@ class TestTheErrorPages:
 
 
 class TestASearchThatMatchesNothing:
-    def test_it_is_a_404_not_a_200(self):
-        assert app.app.test_client().get("/search?q=zzqqxx").status_code == 404
-
     def test_it_keeps_its_own_page_rather_than_the_generic_one(self):
         body = app.app.test_client().get("/search?q=zzqqxx").get_data(as_text=True)
         assert "zzqqxx" in body

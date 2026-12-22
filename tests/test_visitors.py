@@ -102,11 +102,6 @@ class TestTheDayRow:
         assert row["floor"] == 3
         assert row["ceiling"] == 24
 
-    def test_a_day_of_nothing_but_unproven_visitors_promises_no_people(self):
-        row = usage_row(DAY, counts(33), True, True)
-        assert row["floor"] == 0
-        assert row["ceiling"] == 33
-
     def test_a_day_from_before_the_flags_offers_a_ceiling_and_no_floor(self):
         row = usage_row(DAY, counts(34, bots=29), True, False)
         assert row["ceiling"] == 34

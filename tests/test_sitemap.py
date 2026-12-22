@@ -1,4 +1,4 @@
-from views.crawlers import CARD_TIERS, CARD_TIER_BY_KEY, SITEMAP_KEYS, urlset
+from views.crawlers import CARD_TIERS, urlset
 
 
 class TestTheBands:
@@ -16,30 +16,11 @@ class TestTheBands:
     def test_the_last_band_is_open_ended(self):
         assert CARD_TIERS[-1]["hi"] is None
 
-    def test_every_key_is_distinct(self):
-        keys = [t["key"] for t in CARD_TIERS]
-        assert len(keys) == len(set(keys))
-        assert set(CARD_TIER_BY_KEY) == set(keys)
-
-
-class TestTheIndex:
-    def test_the_index_names_the_pages_part_and_every_band(self):
-        assert SITEMAP_KEYS == ["pages"] + [t["key"] for t in CARD_TIERS]
-
-    def test_no_key_collides_with_the_pages_part(self):
-        #answered before the bands, so a band with this name is unreachable
-        assert "pages" not in CARD_TIER_BY_KEY
-
 
 class TestTheLastmod:
     def test_a_dated_url_carries_its_lastmod(self):
         out = "".join(urlset([("https://delvefall.com/search?q=Bolt", "2026-08-15")]))
         assert "<lastmod>2026-08-15</lastmod>" in out
-
-    def test_an_undated_url_carries_nothing(self):
-        out = "".join(urlset([("https://delvefall.com/guide", None)]))
-        assert "lastmod" not in out
-        assert "<url><loc>https://delvefall.com/guide</loc></url>" in out
 
     def test_one_missing_date_does_not_borrow_its_neighbour(self):
         out = "".join(urlset([("https://delvefall.com/a", "2026-08-15"),

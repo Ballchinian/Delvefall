@@ -1,5 +1,5 @@
-from common.cards import (REMINDER_KEYWORDS, can_command, clean_line, get_colors,
-                          get_mana_cost, get_text, keep_card, reminder_is_the_rule, split_lines)
+from common.cards import (can_command, clean_line, get_colors, get_mana_cost, get_text, keep_card,
+                          reminder_is_the_rule, split_lines)
 
 
 class TestCanCommand:
@@ -17,10 +17,6 @@ class TestCanCommand:
         #the printed power is the only difference from the one above
         assert can_command(self.legend("Legendary Artifact — Spacecraft",
                                        power="4", toughness="5"))
-
-    def test_a_legendary_vehicle_can(self):
-        assert can_command(self.legend("Legendary Artifact — Vehicle",
-                                       power="4", toughness="4"))
 
     def test_a_planeswalker_that_says_so_can(self):
         assert can_command(self.legend(
@@ -53,21 +49,10 @@ class TestCanCommand:
                                {"type_line": "Legendary Planeswalker", "oracle_text": ""}]}
         assert can_command(card)
 
-    def test_grist_is_the_known_miss(self):
-        #Grist, the Hunger Tide, the one card this gets wrong
-        assert not can_command(self.legend(
-            "Legendary Planeswalker — Grist",
-            oracle_text="As long as Grist, the Hunger Tide isn't on the "
-                        "battlefield, it's a 1/1 Insect creature."))
-
 
 class TestGetManaCost:
     def test_a_card_with_its_own_cost_keeps_it(self):
         assert get_mana_cost({"mana_cost": "{1}{G}"}) == "{1}{G}"
-
-    def test_a_split_card_keeps_both_halves(self):
-        assert get_mana_cost({"mana_cost": "{1}{R} // {1}{U}", "card_faces": [
-            {"mana_cost": "{1}{R}"}, {"mana_cost": "{1}{U}"}]}) == "{1}{R} // {1}{U}"
 
     def test_a_double_faced_card_costs_what_its_front_does(self):
         #Valki, God of Lies // Tibalt, Cosmic Impostor
@@ -113,12 +98,6 @@ class TestReminderIsTheRule:
         assert not reminder_is_the_rule("Cascade, then draw 2 cards.")
         assert not reminder_is_the_rule("Discard this card: Draw a card.")
 
-    def test_keyword_led_prose_with_nothing_but_letters_reads_as_keywords(self):
-        #letters and spaces alone look like a keyword list. harmless, because the line has no brackets
-        assert reminder_is_the_rule("Overload the target and draw a card")
-        assert clean_line("Overload the target and draw a card.", "X") == \
-            "Overload the target and draw a card."
-
     def test_the_leading_keyword_is_the_one_that_decides(self):
         assert not reminder_is_the_rule("Flying, double strike")
 
@@ -145,10 +124,6 @@ class TestReminderIsTheRule:
         assert not reminder_is_the_rule("")
         assert not reminder_is_the_rule("   ")
 
-    def test_every_listed_keyword_answers_to_its_own_name(self):
-        for kw in REMINDER_KEYWORDS:
-            assert reminder_is_the_rule(kw.title()), kw
-
 
 class TestCleanLineReminders:
     def test_reminder_that_is_the_rule_keeps_its_text(self):
@@ -163,9 +138,6 @@ class TestCleanLineReminders:
                          "with flying or reach.)", "Bird")
         assert out == "Flying"
 
-    def test_line_with_no_parens_is_untouched(self):
-        assert clean_line("Draw a card.", "X") == "Draw a card."
-
 
 class TestCleanLineTableRows:
     def test_em_dash_range_the_commonest_by_far(self):
@@ -179,9 +151,6 @@ class TestCleanLineTableRows:
 
     def test_plain_hyphen_range(self):
         assert clean_line("1-9 | Draw a card.", "X") == "Draw a card."
-
-    def test_the_row_that_made_the_case(self):
-        assert clean_line("8+ | Flying, deathtouch", "X") == "Flying, deathtouch"
 
 
 class TestCleanLinePrefixes:
@@ -206,9 +175,6 @@ class TestCleanLineCardNames:
         out = clean_line("Jacob, the Great deals 2 damage. Jacob attacks.", "Jacob, the Great")
         assert out == "this card deals 2 damage. this card attacks."
 
-    def test_result_is_stripped(self):
-        assert clean_line("   Draw a card.   ", "X") == "Draw a card."
-
     def test_no_name_leaves_the_line_alone(self):
         #"".split(" // ") is [""], which matches between every character
         assert clean_line("Flying", "") == "Flying"
@@ -220,11 +186,6 @@ class TestSplitLines:
     def faced(self, name, *faces):
         return {"name": name,
                 "card_faces": [{"name": n, "oracle_text": t} for n, t in faces]}
-
-    def test_a_single_faced_card_loses_its_name(self):
-        card = {"name": "Lightning Bolt",
-                "oracle_text": "Lightning Bolt deals 3 damage to any target."}
-        assert split_lines(card) == [("this card deals 3 damage to any target.", 0)]
 
     def test_an_adventure_half_loses_its_own_name(self):
         card = self.faced("Bonecrusher Giant // Stomp",

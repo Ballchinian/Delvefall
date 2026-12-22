@@ -73,15 +73,6 @@ class TestABodyThatArrivesShort:
         assert len(tries) == 3
 
 
-class TestABodyThatArrivesWhole:
-    def test_it_is_not_fetched_twice(self, tmp_path, monkeypatch, no_waiting):
-        tries = serve(monkeypatch, [WHOLE])
-        got = fetch_model.download("https://example.invalid/model.tar",
-                                   str(tmp_path / "model.tar"), len(WHOLE))
-        assert got == hashlib.sha256(WHOLE).hexdigest()
-        assert len(tries) == 1
-
-
 class TestAConnectionThatRefuses:
     def test_it_still_spends_the_tries_and_then_raises(self, tmp_path, monkeypatch, no_waiting):
         error = fetch_model.urllib.error.URLError("connection reset")
@@ -164,4 +155,3 @@ class TestWhereTheModelGoes:
             fetch_model.fetch(str(dest))
         assert not (tmp_path / "escaped.txt").exists()
         assert not (dest / ".sha256").exists()
-

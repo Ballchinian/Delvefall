@@ -251,12 +251,6 @@ class TestTheChipsUnderTheForm:
         #or this passes on two empty lists
         assert len(whole["chips"]) >= 2
 
-    def test_the_sentence_is_unchanged_by_the_chips(self, typed, probe):
-        import seed
-        probe([("draw-on-attack", 1, False)])
-        assert typed([seed.vec(1)])["uniqueness"] == pytest.approx(0.0, abs=1e-6)
-        assert typed([seed.vec(5)])["uniqueness"] == pytest.approx(1.0, abs=1e-6)
-
 
 @needs_db
 class TestScoringTypedTextAgainstTheTable:

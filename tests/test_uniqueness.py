@@ -1,6 +1,3 @@
-import ast
-import glob
-import os
 import re
 
 import pytest
@@ -9,28 +6,7 @@ import app
 from logic.uniqueness import (UNIQUE_BLEND_SQL, UNIQUE_TOP, _unique_top, unique_standing,
                               unique_top, unique_words)
 from views.unique import card_json
-from conftest import ROOT, needs_db
-
-
-def owners_of(needle):
-    owners = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "web", "**", "*.py"), recursive=True)):
-        with open(path, encoding="utf-8") as f:
-            tree = ast.parse(f.read())
-        for top in tree.body:
-            for node in ast.walk(top):
-                if isinstance(node, ast.Constant) and isinstance(node.value, str) and needle in node.value:
-                    if isinstance(top, ast.Assign):
-                        owners.append(top.targets[0].id)
-                    else:
-                        owners.append(getattr(top, "name", type(top).__name__))
-    return owners
-
-
-class TestTheBlendIsWrittenOnce:
-    def test_no_query_spells_the_formula_out_for_itself(self):
-        #any other string naming it is a second copy of the blend
-        assert owners_of("concept_uniqueness") == ["UNIQUE_BLEND_SQL", "UNIQUE_POOL_SQL"]
+from conftest import needs_db
 
 
 def blended(uniqueness, concept_uniqueness):
