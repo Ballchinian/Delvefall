@@ -13,11 +13,14 @@ body > header {
 }
 
 .site-name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     font-family: var(--serif);
     letter-spacing: -0.02em;
     font-size: 28px;
     line-height: 1.1;
-    padding: 6px 0;
+    padding: 4px 0;
     color: #ffffff;
     text-decoration: none;
 }
@@ -118,7 +121,7 @@ body > header {
 
 .suggestion:hover, .suggestion.active { background: var(--wash); }
 
-@media (max-width: 1020px) {
+@media (max-width: 1065px) {
     .header-links { display: none; }
     .nav-menu { display: block; margin-left: auto; }
 }
