@@ -17,40 +17,57 @@
         <form method="post" action="/admin/sign-out"><button class="button button-quiet">Sign out</button></form>
     </div>
 
-    <h2>Nightly update</h2>
     {% set latest = updates.runs[0] if updates.runs else none %}
-    {% if not latest %}
-    <p class="message">No update has been recorded yet. The first one to run will show here.</p>
-    {% elif updates.overdue %}
+    {% if latest and updates.overdue %}
     <p class="message"><strong>No update has started since {{ latest.started|utc_time }}.</strong>
         One should start every day, so check the schedule on Railway.</p>
-    {% elif latest.state == "failed" %}
+    {% elif latest and latest.state == "failed" %}
     <p class="message"><strong>The last update failed</strong> at {{ latest.step }}: {{ latest.failure }}<br>
         The site keeps working, and the next run tries again.</p>
-    {% elif latest.state == "stopped" %}
+    {% elif latest and latest.state == "stopped" %}
     <p class="message"><strong>The last update never finished.</strong> It was stopped from outside,
         such as by a deploy or a full memory.</p>
     {% endif %}
-    <ul class="fb-usage">
-        <li>last good update: <strong>{{ updates.last_good|utc_time if updates.last_good else "none recorded" }}</strong></li>
-        <li>cards are from Scryfall's file of <strong>{{ updates.cards_from|utc_time if updates.cards_from else "an unknown date" }}</strong></li>
-    </ul>
-    {% if latest %}
-    <details class="fold">
-    <summary>Recent updates</summary>
-    <table class="fb-usage fb-runs">
-        <tr><th scope="col">started</th><th scope="col">took</th><th scope="col">result</th></tr>
-        {% for r in updates.runs %}
-        <tr><td>{{ r.started|utc_time }}</td>
-            <td>{% if r.minutes is none %}-{% elif r.minutes %}{{ r.minutes }} min{% else %}under 1 min{% endif %}</td>
-            <td>{% if r.state == "worked" %}worked
-                {%- elif r.state == "running" %}running now{% if r.step %}, at {{ r.step }}{% endif %}
-                {%- elif r.state == "stopped" %}<strong>never finished</strong>{% if r.step %}, stopped at {{ r.step }}{% endif %}
-                {%- else %}<strong>failed</strong> at {{ r.step }}: {{ r.failure }}{% endif %}</td></tr>
+
+    <h2>Daily visitors</h2>
+    {# every visitor sits in one column, so a day adds up. a dash is a day before that column existed #}
+    <div class="fb-scroll" role="region" aria-label="Daily visitors" tabindex="0">
+    <table class="fb-usage">
+        <tr>{% for name in ("day", "people", "acted", "rendered", "unproven", "suspect", "bots") %}<th scope="col">{{ name }}</th>{% endfor %}</tr>
+        {% for u in usage %}
+        <tr{% if loop.index0 >= 7 %} hidden{% endif %}><td>{{ u.day }}</td>
+            <td>{% if u.measured %}{{ u.floor }} to {{ u.ceiling }}{% else %}up to {{ u.ceiling }}{% endif %}</td>
+            {% if u.measured %}
+            <td>{{ u.acted }}</td><td>{{ u.rendered }}</td>
+            <td>{{ u.unproven }}</td><td>{{ u.suspect }}</td>
+            {% else %}
+            <td>-</td><td>-</td><td>-</td><td>-</td>
+            {% endif %}
+            <td>{{ u.bots if u.split else "-" }}</td></tr>
         {% endfor %}
+        {% if usage[0].ceiling == 0 and usage[0].bots == 0 and usage|length == 1 %}
+        <tr><td colspan="7" class="fb-none">nothing counted yet</td></tr>
+        {% endif %}
     </table>
-    </details>
+    </div>
+    {% if usage|length > 7 %}
+    <button type="button" id="usage-more" class="button button-quiet">Show 14 more days</button>
     {% endif %}
+    <details class="fold">
+    <summary>What the columns mean</summary>
+    <ul class="fb-legend">
+        <li><strong>bots</strong> said so in their user agent.</li>
+        <li><strong>suspect</strong> read robots.txt, a sitemap or llms.txt, or claimed a
+        browser without sending a browser's headers.</li>
+        <li><strong>acted</strong> typed in search, loaded more results, dealt a card, fixed
+        a missing card, sent a report or opened a decklist.</li>
+        <li><strong>rendered</strong> drew the page with its font and did nothing else.</li>
+        <li><strong>unproven</strong> loaded pages, with nothing pointing either way. A
+        person coming back to a cached site looks exactly like this.</li>
+        <li><strong>people</strong> is at least the ones who acted, at most everyone who is
+        not suspect or a bot.</li>
+    </ul>
+    </details>
 
     <h2>Pending ({{ pending|length }})</h2>
     {% if not pending %}
@@ -134,45 +151,30 @@
     {% endfor %}
     {% endif %}
 
-    <h2>Daily visitors</h2>
-    {# every visitor sits in one column, so a day adds up. a dash is a day before that column existed #}
-    <div class="fb-scroll" role="region" aria-label="Daily visitors" tabindex="0">
-    <table class="fb-usage">
-        <tr>{% for name in ("day", "people", "acted", "rendered", "unproven", "suspect", "bots") %}<th scope="col">{{ name }}</th>{% endfor %}</tr>
-        {% for u in usage %}
-        <tr{% if loop.index0 >= 14 %} hidden{% endif %}><td>{{ u.day }}</td>
-            <td>{% if u.measured %}{{ u.floor }} to {{ u.ceiling }}{% else %}up to {{ u.ceiling }}{% endif %}</td>
-            {% if u.measured %}
-            <td>{{ u.acted }}</td><td>{{ u.rendered }}</td>
-            <td>{{ u.unproven }}</td><td>{{ u.suspect }}</td>
-            {% else %}
-            <td>-</td><td>-</td><td>-</td><td>-</td>
-            {% endif %}
-            <td>{{ u.bots if u.split else "-" }}</td></tr>
-        {% endfor %}
-        {% if usage[0].ceiling == 0 and usage[0].bots == 0 and usage|length == 1 %}
-        <tr><td colspan="7" class="fb-none">nothing counted yet</td></tr>
-        {% endif %}
-    </table>
-    </div>
-    {% if usage|length > 14 %}
-    <button type="button" id="usage-more" class="button button-quiet">Show 14 more days</button>
+    <h2>Nightly update</h2>
+    {% if not latest %}
+    <p class="message">No update has been recorded yet. The first one to run will show here.</p>
     {% endif %}
-    <details class="fold">
-    <summary>What the columns mean</summary>
-    <ul class="fb-legend">
-        <li><strong>bots</strong> said so in their user agent.</li>
-        <li><strong>suspect</strong> read robots.txt, a sitemap or llms.txt, or claimed a
-        browser without sending a browser's headers.</li>
-        <li><strong>acted</strong> typed in search, loaded more results, dealt a card, fixed
-        a missing card, sent a report or opened a decklist.</li>
-        <li><strong>rendered</strong> drew the page with its font and did nothing else.</li>
-        <li><strong>unproven</strong> loaded pages, with nothing pointing either way. A
-        person coming back to a cached site looks exactly like this.</li>
-        <li><strong>people</strong> is at least the ones who acted, at most everyone who is
-        not suspect or a bot.</li>
+    <ul class="fb-usage">
+        <li>last good update: <strong>{{ updates.last_good|utc_time if updates.last_good else "none recorded" }}</strong></li>
+        <li>cards are from Scryfall's file of <strong>{{ updates.cards_from|utc_time if updates.cards_from else "an unknown date" }}</strong></li>
     </ul>
+    {% if latest %}
+    <details class="fold">
+    <summary>Recent updates</summary>
+    <table class="fb-usage fb-runs">
+        <tr><th scope="col">started</th><th scope="col">took</th><th scope="col">result</th></tr>
+        {% for r in updates.runs %}
+        <tr><td>{{ r.started|utc_time }}</td>
+            <td>{% if r.minutes is none %}-{% elif r.minutes %}{{ r.minutes }} min{% else %}under 1 min{% endif %}</td>
+            <td>{% if r.state == "worked" %}worked
+                {%- elif r.state == "running" %}running now{% if r.step %}, at {{ r.step }}{% endif %}
+                {%- elif r.state == "stopped" %}<strong>never finished</strong>{% if r.step %}, stopped at {{ r.step }}{% endif %}
+                {%- else %}<strong>failed</strong> at {{ r.step }}: {{ r.failure }}{% endif %}</td></tr>
+        {% endfor %}
+    </table>
     </details>
+    {% endif %}
 {% endblock %}
 
 {% block scripts %}

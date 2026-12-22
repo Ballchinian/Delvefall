@@ -37,6 +37,20 @@ def report():
         conn.execute("DELETE FROM feedback WHERE anchor_id = %s", (CARD,))
 
 
+@pytest.fixture
+def latest_update():
+    import db
+
+    def add(failure):
+        with db.pool.connection() as conn:
+            conn.execute("""INSERT INTO update_runs (finished_at, step, failure)
+                            VALUES (now(), 'fixture', %s)""", (failure,))
+
+    yield add
+    with db.pool.connection() as conn:
+        conn.execute("DELETE FROM update_runs WHERE step = 'fixture'")
+
+
 def page(owner):
     return owner.get("/admin", base_url=HTTPS).get_data(as_text=True)
 
@@ -82,10 +96,19 @@ def test_a_report_decided_before_dates_were_kept_comes_after_dated_ones(owner, r
     assert order(section(page(owner), "Recently decided"), ["Undated", "Dated"]) == ["Dated", "Undated"]
 
 
-def test_reports_come_before_the_visitor_table(owner, report):
+def test_the_page_reads_visitors_then_reports_then_updates(owner, report):
     report("Waiting Card")
     html = page(owner)
-    assert html.index("Waiting Card") < html.index("Daily visitors")
+    parts = ["Daily visitors", "Waiting Card", "<h2>Nightly update"]
+    assert order(html, parts) == parts
+
+
+@pytest.mark.parametrize("failure, warned", [("ValueError: bad file", True), (None, False)])
+def test_only_a_failed_update_is_shown_above_the_visitors(owner, latest_update, failure, warned):
+    latest_update(failure)
+    above = page(owner).split("Daily visitors")[0]
+    assert ("The last update failed" in above and "ValueError: bad file" in above) is warned
+    assert ('class="message"' in above) is warned
 
 
 def test_every_report_button_names_its_report(owner, report):
