@@ -247,6 +247,16 @@ def mana_urls():
         _mana_urls["stamp"] = stamp
     return _mana_urls["map"]
 
+
+@app.template_filter()
+def cost_colour(cost):
+    #a split card's cost holds both halves, and the front one decides
+    front = (cost or "").split(" // ")[0]
+    colours = {c for symbol in _MANA_TOKEN.findall(front) for c in symbol if c in "WUBRG"}
+    if not colours:
+        return "c"
+    return colours.pop().lower() if len(colours) == 1 else "m"
+
 #every statement in the block below takes a lock on a table, and on 09-22 that
 #took the whole site down: an ingest step hung with its transaction open, both
 #gunicorn workers queued behind it at boot, and nothing was served at all. with a

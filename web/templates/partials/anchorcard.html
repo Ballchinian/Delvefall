@@ -8,8 +8,7 @@
    the pickers also differ (a click reloads on /search and refetches on swap)
    but that lives in swap.js, not here #}
 {% set mode = mode | default('search') %}
-{% set ci = card.color_identity or '' %}
-{% set hero = 'c' if not ci else (ci | lower if ci | length == 1 else 'm') %}
+{% set hero = card.mana_cost | cost_colour %}
 {# beside the picture on /search, whose panel is wide enough for both. on the swap
    page they sit under the rules text, because stacked under the picture they
    leave the text column empty #}
