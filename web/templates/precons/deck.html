@@ -13,12 +13,12 @@
 
 {% block content %}
 {# data-opened is the ranking the visitor came from #}
-<article class="guide precons deck-detail" data-opened="{{ opened }}">
-    <p class="precon-back"><a href="/precons{% if back != 'original' %}?sort={{ back }}{% endif %}">&larr; All precons</a></p>
+<article class="page" data-opened="{{ opened }}">
+    <p class="back"><a href="/precons{% if back != 'original' %}?sort={{ back }}{% endif %}">&larr; All precons</a></p>
 
     <header>
         <h1>{{ deck.name }}</h1>
-        <p class="deck-detail-sub">
+        <p class="page-sub">
             {% if deck.leaders %}
                 {% for leader in deck.leaders %}<a href="/search?q={{ leader | urlencode }}" data-card="{{ leader }}">{{ leader }}</a>{{ '' if loop.last else ' / ' }}{% endfor %}
                 &middot;

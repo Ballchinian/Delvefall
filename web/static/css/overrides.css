@@ -9,5 +9,5 @@
 
 main:focus-visible { outline: none; box-shadow: none; }
 
-/* must stay the last rule: it ties with .swap-actions and .deck-card-more, and source order decides */
-[hidden] { display: none; }
+/* must stay the last rule: it ties with .row and .swap-pair, and source order decides */
+[hidden], .is-over { display: none; }

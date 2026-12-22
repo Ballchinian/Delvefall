@@ -1,7 +1,7 @@
 {# every panel is in the page, so it reads without a script and a crawler sees all five #}
 {% if panels %}
-<nav class="row pills deck-sorts" id="deck-sorts" hidden aria-label="rank by">
-    <span class="note-large precon-depth-label">Rank by:</span>
+<nav class="row pills" id="deck-sorts" hidden aria-label="rank by">
+    <span class="note-large pills-label">Rank by:</span>
     {% for p in panels %}
     <button type="button" class="pill deck-sort" data-panel="metric-{{ p.key }}"
             aria-pressed="false">{{ p.label }}</button>
@@ -9,8 +9,8 @@
 </nav>
 
 {# hidden until the script labels it #}
-<nav class="row pills deck-ends" id="deck-ends" hidden aria-label="which end">
-    <span class="note-large precon-depth-label">From the:</span>
+<nav class="row pills" id="deck-ends" hidden aria-label="which end">
+    <span class="note-large pills-label">From the:</span>
     {% for d in ['desc', 'asc'] %}
     <button type="button" class="pill deck-end" data-end="{{ d }}"
             aria-pressed="{{ 'true' if d == 'desc' else 'false' }}"></button>
@@ -18,10 +18,10 @@
 </nav>
 
 {% if eras %}
-<form class="row pills deck-cut" method="post" action="/deck/read"
+<form class="row pills" method="post" action="/deck/read"
       aria-label="which precons to rank against">
     {% include "partials/deckfields.html" %}
-    <span class="note-large precon-depth-label">Era:</span>
+    <span class="note-large pills-label">Era:</span>
     {% for key, label, lo, hi in eras %}
         {% if key == era %}
         <span class="pill on" aria-current="true">{{ label }}</span>
@@ -76,14 +76,14 @@
 
         <ol class="plain-list deck-neighbours">
             {% for n in r.window %}
-            <li class="deck-neighbour{{ ' is-you' if n.you }}">
-                <span class="note deck-neighbour-place">{{ n.place }}</span>
-                <span class="deck-neighbour-name">
+            <li class="list-row{{ ' is-you' if n.you }}">
+                <span class="list-place">{{ n.place }}</span>
+                <span class="list-main">
                     {%- if n.slug and not n.you %}<a href="/precons/{{ n.slug }}?sort={{ r.sort_key }}"
                         {%- if n.source %} data-source="{{ n.source }}" title="this deck's page here. ctrl-click for the official decklist"{% endif %}>{{ n.name }}</a>
                     {%- else %}{{ n.name }}{% endif -%}
                 </span>
-                <span class="deck-neighbour-figure">{{ p.prefix }}{{ ('%.' ~ p.decimals ~ 'f')|format(n.figure) }}{{ p.suffix }}</span>
+                <span class="list-figure">{{ p.prefix }}{{ ('%.' ~ p.decimals ~ 'f')|format(n.figure) }}{{ p.suffix }}</span>
             </li>
             {% endfor %}
         </ol>
@@ -96,9 +96,10 @@
         data-label-asc="{{ p.readings.asc.cards_label }}">{{ p.readings.desc.cards_label }}</h2>
     <ol class="plain-list deck-cards" data-step="{{ section }}">
         {% for c in p.cards %}
-        <li class="deck-card" data-i="{{ loop.index0 }}">
-            <a class="deck-card-name" href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}">{{ c.name }}</a>
-            <span class="deck-card-score">{{ c.figure }}</span>
+        <li class="list-row" data-i="{{ loop.index0 }}">
+            <span class="list-place"></span>
+            <span class="list-main"><a href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}">{{ c.name }}</a></span>
+            <span class="list-figure">{{ c.figure }}</span>
         </li>
         {% endfor %}
     </ol>

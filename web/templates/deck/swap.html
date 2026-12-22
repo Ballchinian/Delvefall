@@ -6,12 +6,12 @@
 {% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
-<div class="guide precons deck-detail deck-swap {{ focus }}">
+<div class="page {{ focus }}">
     {% include "partials/deckback.html" %}
 
     <h1>Making {{ deck_name or 'this deck' }} {{ goal }}</h1>
     {# cards with no replacement are skipped, so the position can jump #}
-    <p class="deck-detail-sub">
+    <p class="page-sub">
         Card <span id="swap-at">1</span> of <span id="swap-checked">{{ batch }}</span>,
         worst first.
         <button type="button" class="swap-restart" id="swap-restart" hidden>Start again from

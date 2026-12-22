@@ -116,7 +116,7 @@ export function paintChanges(state, opts) {
         pairs.innerHTML = "";
         $("deck-changes-note").textContent = opts.note || "";
         swaps.forEach(function (s, i) {
-            var li = el("li", "swap-made-row", list);
+            var li = el("li", "list-row", list);
             li.appendChild(cardLink(s.out.name, "swap-made-out"));
             el("span", "swap-made-arrow", li, "→");
             li.appendChild(cardLink(s["in"].name, "swap-made-in"));
