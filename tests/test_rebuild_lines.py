@@ -35,12 +35,26 @@ def embedding_type(conn):
                            WHERE attrelid = 'lines'::regclass AND attname = 'embedding'""").fetchone()[0]
 
 
+def let_go_of_the_ingest_lock(conn):
+    conn.execute("SELECT pg_advisory_unlock_all()")
+
+
+def wait_for_the_ingest_lock_to_be_free(conn):
+    #postgres can still hold a closed connection's lock for a few milliseconds
+    from common import locks
+    conn.execute("SET lock_timeout = '10s'")
+    locks.hold(conn)
+    let_go_of_the_ingest_lock(conn)
+    conn.execute("RESET lock_timeout")
+
+
 @pytest.fixture
 def conn():
     import psycopg
     from pgvector.psycopg import register_vector
 
     c = psycopg.connect(TEST_DB)
+    wait_for_the_ingest_lock_to_be_free(c)
     register_vector(c)
     c.execute("CREATE SCHEMA rebuild_check")
     #not LOCAL: a commit would drop it and build the tables in public
@@ -169,7 +183,7 @@ class TestTheSwapOnlyHappensOverWhatWasCopied:
                          (oid, vec))
         conn.commit()
         #the rebuild holds the lock on this connection, and main opens another
-        conn.execute("SELECT pg_advisory_unlock_all()")
+        let_go_of_the_ingest_lock(conn)
 
         monkeypatch.setenv("DATABASE_URL", TEST_DB + ("&" if "?" in TEST_DB else "?") + "options=" +
                            urllib.parse.quote("-c search_path=rebuild_check,public"))
@@ -225,6 +239,7 @@ class TestTheIngestAndTheToolTakeTurns:
             locks.hold(ingest)
             with pytest.raises(rebuild_lines.Refused):
                 rebuild_lines.fill(conn)
+            let_go_of_the_ingest_lock(ingest)
         finally:
             ingest.close()
         assert conn.execute("SELECT to_regclass('lines_new')").fetchone()[0] is None
