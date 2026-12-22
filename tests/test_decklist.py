@@ -11,8 +11,8 @@
 
 import pytest
 
-import app
-from app import DECK_MAX_CARDS, csv_to_lines, dek_to_lines, deck_norm, parse_decklist
+from logic import decklist
+from logic.decklist import DECK_MAX_CARDS, csv_to_lines, dek_to_lines, deck_norm, parse_decklist
 
 
 CARDS = [
@@ -49,7 +49,7 @@ def build_index(names):
 
 @pytest.fixture(autouse=True)
 def fake_index(monkeypatch):
-    monkeypatch.setattr(app, "name_index", lambda: build_index(CARDS))
+    monkeypatch.setattr(decklist, "name_index", lambda: build_index(CARDS))
 
 
 def found(text):
@@ -224,7 +224,7 @@ class TestCaps:
 
     def test_the_card_cap_holds(self, monkeypatch):
         names = ["Filler %d" % i for i in range(DECK_MAX_CARDS + 50)]
-        monkeypatch.setattr(app, "name_index", lambda: build_index(names))
+        monkeypatch.setattr(decklist, "name_index", lambda: build_index(names))
         text = "\n".join("1 " + n for n in names)
         assert len(parse_decklist(text)[0]) == DECK_MAX_CARDS
 
