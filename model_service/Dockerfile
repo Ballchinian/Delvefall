@@ -1,4 +1,4 @@
-#built with embed/ as the root, so nothing else in the repo is here
+#built with model_service/ as the root, so nothing else in the repo is here
 FROM python:3.12-slim
 
 WORKDIR /app

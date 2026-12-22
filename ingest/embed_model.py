@@ -9,10 +9,10 @@ import psycopg
 from common.percent import CONCEPT_CALIBRATION, MECH_CALIBRATION
 from ingest.line_scores import line_counts
 
-#the name. embed/model_release.json pins the weights, and a change in either embeds every line again
+#the name. model_service/model_release.json pins the weights, and a change in either embeds every line again
 EMBED_MODEL = "BallchinianMan/mtg-tagtuned-embeddinggemma-300m"
 EMBED_PROMPT = "task: sentence similarity | query: "
-RELEASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "embed", "model_release.json")
+RELEASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "model_service", "model_release.json")
 
 
 def set_meta(conn, key, value):
@@ -34,7 +34,7 @@ def model_release():
     with open(RELEASE, encoding="utf-8") as f:
         rel = json.load(f)
     if rel["hf_repo"] != EMBED_MODEL:
-        raise SystemExit("embed/model_release.json is a release of " + rel["hf_repo"] +
+        raise SystemExit("model_service/model_release.json is a release of " + rel["hf_repo"] +
                          " and EMBED_MODEL is " + EMBED_MODEL)
     folder = os.environ.get("EMBED_MODEL_DIR")
     if folder:
@@ -46,7 +46,7 @@ def model_release():
         if stamp != rel["sha256"]:
             raise SystemExit(folder + " holds " + ("weights " + stamp[:12] if stamp else "no .sha256 stamp") +
                              " and model_release.json names " + rel["sha256"][:12] +
-                             ": python embed/fetch_model.py --dest " + folder)
+                             ": python model_service/fetch_model.py --dest " + folder)
     return rel
 
 

@@ -38,7 +38,7 @@ jobs:
           node-version: "22"
 
       - name: compile every python file
-        run: python -m compileall -q common embed ingest training tools web tests
+        run: python -m compileall -q common model_service ingest training tools web tests
 
       #input-type, or node reads these as commonjs and every import is an error
       - name: check the javascript parses
