@@ -41,7 +41,7 @@
                 <label class="field-label" for="list">Paste a decklist</label>
                 <textarea class="field field-text" id="list" name="list" rows="10" spellcheck="false"
                     placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;1 Nekusar, the Mindrazer&#10;...">{{ pasted or '' }}</textarea>
-                <div class="deck-paste-go">
+                <div class="row deck-paste-go">
                     <button type="submit" class="button button-gold">Read this deck</button>
                     <span class="note deck-hub-note">Text, CSV or .dek, from Moxfield, Archidekt,
                     MTGO, Arena or a plain list of names. All of them work. Any length is
@@ -60,7 +60,7 @@
 
         <aside class="deck-recent" id="deck-recent" hidden>
             <h2>Your saved decks</h2>
-            <ul class="deck-recent-list" id="deck-recent-list"></ul>
+            <ul class="plain-list deck-recent-list" id="deck-recent-list"></ul>
             <p class="note deck-hub-note">Saved to this browser the moment a deck is read, and
             every change you make to it after that. Never sent anywhere, and nothing is kept
             on our side. <span id="deck-recent-room"></span>

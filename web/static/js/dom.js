@@ -182,11 +182,11 @@ export function pairCard(c, against) {
 export function swapPair(parent, swap, draw) {
     var row = el("div", "swap-pair", parent);
     var left = el("div", "swap-pair-side swap-pair-out", row);
-    el("span", "swap-pair-label", left, "Out");
+    el("span", "caps swap-pair-label", left, "Out");
     left.appendChild(draw(swap.out));
     el("div", "swap-pair-arrow", row, "→");
     var right = el("div", "swap-pair-side swap-pair-in", row);
-    el("span", "swap-pair-label", right, "In");
+    el("span", "caps swap-pair-label", right, "In");
     right.appendChild(draw(swap["in"], swap.out.name));
     return row;
 }

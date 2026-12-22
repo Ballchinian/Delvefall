@@ -35,49 +35,15 @@
 
 .precon-method { margin: 16px 0; }
 
-.precon-method summary {
-    cursor: pointer;
-    color: var(--link);
-    font-weight: 600;
-}
+.precon-method summary { font-weight: 600; }
 
 .precon-method p { margin: 10px 0 0; }
 
-.precon-eras {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 18px 0 10px;
-}
-
-.precon-era {
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    padding: 4px 14px;
-    font-size: 15px;
-    text-decoration: none;
-    color: var(--text);
-    background: var(--panel);
-}
-
-.precon-era:hover { background: var(--wash); }
-
-.precon-era.on {
-    background: var(--bar);
-    border-color: var(--text);
-    color: var(--paper);
-}
+.pills { margin: 18px 0 10px; }
 
 .precon-count { margin: 0 0 14px; }
 
 .precon-empty { color: var(--muted); }
-
-.precon-board {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
 
 .precon-row {
     display: flex;
@@ -177,9 +143,6 @@
 }
 
 .precon-also ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     columns: 2;
     column-gap: 28px;
 }
@@ -216,11 +179,5 @@
 .precon-count-new .precon-new { cursor: default; margin-right: 4px; }
 
 .precon-cur { margin-bottom: 10px; }
-
-button.precon-era {
-    font: inherit;
-    font-size: 15px;
-    cursor: pointer;
-}
 
 .precon-sorts .precon-depth-label { margin-right: 2px; }

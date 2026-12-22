@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "partials/jsonld.html" as jsonld %}
+{% from "partials/pill.html" import pill %}
 
 {% block title %}{{ sort.h1 }} - Delvefall{% endblock %}
 
@@ -38,41 +39,29 @@
     {%- endmacro %}
 
     {# five controls and ten urls, because each end is its own page #}
-    <nav class="precon-eras precon-sorts" aria-label="rank by">
+    <nav class="row pills precon-sorts" aria-label="rank by">
         <span class="note-large precon-depth-label">Rank by:</span>
         {% for m in metrics %}
             {% set to = m[sort.dir] %}
-            {% if m.key == sort.metric.key %}
-                <span class="precon-era on" aria-current="true">{{ m.label }}</span>
-            {% else %}
-                <a class="precon-era" href="{{ board_url(to.key, era, hide_new)|trim }}">{{ m.label }}</a>
-            {% endif %}
+            {{ pill(m.label, board_url(to.key, era, hide_new)|trim, m.key == sort.metric.key) }}
         {% endfor %}
     </nav>
 
-    <nav class="precon-eras" aria-label="which end">
+    <nav class="row pills" aria-label="which end">
         <span class="note-large precon-depth-label">From the:</span>
         {% for d in ['desc', 'asc'] %}
             {% set reading = sort.metric[d] %}
-            {% if d == sort.dir %}
-                <span class="precon-era on" aria-current="true">{{ reading.label }}</span>
-            {% else %}
-                <a class="precon-era" href="{{ board_url(reading.key, era, hide_new)|trim }}">{{ reading.label }}</a>
-            {% endif %}
+            {{ pill(reading.label, board_url(reading.key, era, hide_new)|trim, d == sort.dir) }}
         {% endfor %}
     </nav>
 
-    <nav class="precon-eras" aria-label="filter by era">
+    <nav class="row pills" aria-label="filter by era">
         <span class="note-large precon-depth-label">Era:</span>
         {% for key, label, lo, hi in eras %}
-            {% if key == era %}
-                <span class="precon-era on" aria-current="true">{{ label }}</span>
-            {% else %}
-                <a class="precon-era" href="{{ board_url(sort.key, key, hide_new)|trim }}">{{ label }}</a>
-            {% endif %}
+            {{ pill(label, board_url(sort.key, key, hide_new)|trim, key == era) }}
         {% endfor %}
         {% if new_here or hide_new %}
-        <a class="precon-era{{ ' on' if hide_new }}" rel="nofollow"
+        <a class="pill{{ ' on' if hide_new }}" rel="nofollow"
            href="{{ board_url(sort.key, era, not hide_new)|trim }}"
            title="decks published inside the last year have not had their salt voted on, their prices settle, or their play rate accumulate, so where they land is partly an artefact of being new rather than a fact about the deck">{{ 'Showing settled decks only' if hide_new else 'Hide the new ones' }}</a>
         {% endif %}
@@ -81,7 +70,7 @@
     {# the other four do not change with the currency #}
     {% if sort.metric.key == 'price' %}{% include "partials/currency.html" %}{% endif %}
 
-    <details class="box box-wash precon-method">
+    <details class="box box-wash fold precon-method">
         <summary>What {{ sort.label|lower }} means here, and what it doesn't</summary>
         {# read from the rows on screen, so it follows the era and the currency #}
         <p>{{ sort.means }}{% if span %} On the board below that runs from
@@ -169,7 +158,7 @@
     came out inside the last year and are marked <span class="precon-new">new</span>.
     Read those placings with the note above in mind.</span>{% endif %}</p>
 
-    <ol class="precon-board">
+    <ol class="plain-list">
         {% for r in rows %}
         <li class="precon-row">
             <div class="precon-place">{{ r.place }}</div>
@@ -214,7 +203,7 @@
     <nav class="precon-also" aria-label="other rankings">
         {# these links drop new=hide, so the count includes the new decks #}
         <h2>The same {{ also_total }} decks, ranked another way</h2>
-        <ul>
+        <ul class="plain-list">
             {% for s in sorts %}{% if s.key != sort.key %}
             <li><a href="{{ board_url(s.key, era)|trim }}">{{ s.h1 }}</a></li>
             {% endif %}{% endfor %}

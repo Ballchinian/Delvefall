@@ -47,13 +47,6 @@
 
 #report-title { margin: 0 0 10px 0; font-weight: 600; }
 
-.report-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-}
-
 .report-pick {
     position: relative;
     display: flex;

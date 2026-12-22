@@ -1,36 +1,32 @@
 {# every panel is in the page, so it reads without a script and a crawler sees all five #}
 {% if panels %}
-<nav class="precon-eras deck-sorts" id="deck-sorts" hidden aria-label="rank by">
+<nav class="row pills deck-sorts" id="deck-sorts" hidden aria-label="rank by">
     <span class="note-large precon-depth-label">Rank by:</span>
     {% for p in panels %}
-    <button type="button" class="precon-era deck-sort" data-panel="metric-{{ p.key }}"
+    <button type="button" class="pill deck-sort" data-panel="metric-{{ p.key }}"
             aria-pressed="false">{{ p.label }}</button>
     {% endfor %}
 </nav>
 
 {# hidden until the script labels it #}
-<nav class="precon-eras deck-ends" id="deck-ends" hidden aria-label="which end">
+<nav class="row pills deck-ends" id="deck-ends" hidden aria-label="which end">
     <span class="note-large precon-depth-label">From the:</span>
     {% for d in ['desc', 'asc'] %}
-    <button type="button" class="precon-era deck-end" data-end="{{ d }}"
+    <button type="button" class="pill deck-end" data-end="{{ d }}"
             aria-pressed="{{ 'true' if d == 'desc' else 'false' }}"></button>
     {% endfor %}
 </nav>
 
 {% if eras %}
-<form class="precon-eras deck-cut" method="post" action="/deck/read"
+<form class="row pills deck-cut" method="post" action="/deck/read"
       aria-label="which precons to rank against">
-    <input type="hidden" name="list" value="{{ pasted }}">
-    <input type="hidden" name="name" value="{{ deck_name }}">
-    <input type="hidden" name="commander" value="{{ commander }}">
-    {# without it the swap page cannot find the deck on the shelf #}
-    <input type="hidden" name="did" value="{{ did }}">
+    {% include "partials/deckfields.html" %}
     <span class="note-large precon-depth-label">Era:</span>
     {% for key, label, lo, hi in eras %}
         {% if key == era %}
-        <span class="precon-era on" aria-current="true">{{ label }}</span>
+        <span class="pill on" aria-current="true">{{ label }}</span>
         {% else %}
-        <button class="precon-era" type="submit" name="era" value="{{ key }}">{{ label }}</button>
+        <button class="pill" type="submit" name="era" value="{{ key }}">{{ label }}</button>
         {% endif %}
     {% endfor %}
 </form>
@@ -53,7 +49,7 @@
         <div class="box box-wash deck-standing">
             <div class="deck-standing-place">
                 <span class="deck-standing-figure">{{ r.place }}</span>
-                <span class="deck-standing-of">of {{ r.of }}</span>
+                <span class="caps deck-standing-of">of {{ r.of }}</span>
             </div>
             <div class="deck-standing-text">
                 <strong>{{ p.prefix }}{{ ('%.' ~ p.decimals ~ 'f')|format(p.figure) }}{{ p.suffix }} {{ p.noun }}.</strong>
@@ -69,7 +65,7 @@
                 <span class="note deck-standing-extra">{{ '%.0f'|format(p.total_years) }} years all
                 told, across {{ p.age_cards }} cards.</span>
                 {% endif %}
-                <details class="note deck-standing-what">
+                <details class="note fold deck-standing-what">
                     <summary>What {{ p.noun }} means here{% if is_new %}, and what is still
                     settling{% endif %}</summary>
                     <p>{{ p.means }}</p>
@@ -78,7 +74,7 @@
             </div>
         </div>
 
-        <ol class="deck-neighbours">
+        <ol class="plain-list deck-neighbours">
             {% for n in r.window %}
             <li class="deck-neighbour{{ ' is-you' if n.you }}">
                 <span class="note deck-neighbour-place">{{ n.place }}</span>
@@ -98,7 +94,7 @@
     {# held once: the script reorders it for the other end #}
     <h2 class="deck-cards-head" data-label="{{ p.readings.desc.cards_label }}"
         data-label-asc="{{ p.readings.asc.cards_label }}">{{ p.readings.desc.cards_label }}</h2>
-    <ol class="deck-cards" data-step="{{ section }}">
+    <ol class="plain-list deck-cards" data-step="{{ section }}">
         {% for c in p.cards %}
         <li class="deck-card" data-i="{{ loop.index0 }}">
             <a class="deck-card-name" href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}">{{ c.name }}</a>
@@ -107,7 +103,7 @@
         {% endfor %}
     </ol>
     {# all in the page, because /deck/read has no url to fetch from #}
-    <details class="deck-card-open" data-step="{{ section }}">
+    <details class="fold deck-card-open" data-step="{{ section }}">
         <summary>View these card images</summary>
         <div class="card-grid deck-card-grid">
             {% for c in p.cards %}
@@ -132,7 +128,7 @@
             </div>
             {% endfor %}
         </div>
-        <div class="deck-card-more">
+        <div class="row deck-card-more">
             <button type="button" class="button deck-card-more-btn">View more card images</button>
             <span class="note deck-card-more-left"></span>
         </div>
@@ -142,7 +138,7 @@
 {% endfor %}
 
 {# what the tooltips say, for anyone without a script #}
-<details class="note card-legend">
+<details class="note fold card-legend">
     <summary>What the figures on each card mean</summary>
     <dl>
         <dt>Originality</dt>

@@ -7,16 +7,7 @@
 
 {% block content %}
 <div class="guide precons deck-detail deck-swap {{ focus }}">
-    {# a link would lose the deck and its name #}
-    <form class="precon-back deck-back" method="post" action="/deck/open">
-        <input type="hidden" name="list" value="{{ pasted }}">
-        <input type="hidden" name="did" value="{{ did }}">
-        <input type="hidden" name="name" value="{{ deck_name }}">
-        <input type="hidden" name="commander" value="{{ commander }}">
-        <input type="hidden" name="seen" value="1">
-        <button type="submit" class="button-link">&larr; Back to this deck</button>
-        <a href="/deck">Read another deck</a>
-    </form>
+    {% include "partials/deckback.html" %}
 
     <h1>Making {{ deck_name or 'this deck' }} {{ goal }}</h1>
     {# cards with no replacement are skipped, so the position can jump #}
@@ -27,11 +18,8 @@
         the worst card</button></p>
 
     {# a new metric is a new walk, so this posts again #}
-    <form class="note-large deck-swap-axis" method="post" action="/deck/swap">
-        <input type="hidden" name="list" value="{{ pasted }}">
-        <input type="hidden" name="did" value="{{ did }}">
-        <input type="hidden" name="name" value="{{ deck_name }}">
-        <input type="hidden" name="commander" value="{{ commander }}">
+    <form class="note-large row deck-swap-axis" method="post" action="/deck/swap">
+        {% include "partials/deckfields.html" %}
         <input type="hidden" name="seen" value="1">
         <label for="swap-axis-pick">Make it</label>
         <select class="field field-small" name="goal" id="swap-axis-pick">
@@ -43,7 +31,7 @@
         <button type="submit" id="swap-axis-go" class="button button-small">Walk it again</button>
     </form>
 
-    <div class="swap-actions swap-more" id="swap-more" hidden>
+    <div class="row swap-actions swap-more" id="swap-more" hidden>
         <button type="button" class="button button-gold" id="swap-keep-going">Check
         <span id="swap-more-left"></span> more cards</button>
     </div>
@@ -59,11 +47,11 @@
 
     <div id="swap-live" hidden>
         <div class="swap-out">
-            <span class="swap-label">Out</span>
+            <span class="caps">Out</span>
         </div>
         <div class="swap-out-card" id="swap-out-card"></div>
 
-        <div class="swap-actions swap-actions-top">
+        <div class="row swap-actions swap-actions-top">
             <button type="button" class="button" id="swap-skip">Keep it, next card</button>
             <button type="button" class="button" id="swap-back" hidden>&larr; Back a card</button>
         </div>
@@ -85,8 +73,8 @@
         <p class="note-large deck-section-note">No card does what these do and moves the deck
         {{ goal }}, so they were passed over rather than swapped for something worse.
         <span id="swap-nothing-cost"></span></p>
-        <ul class="swap-made" id="swap-nothing-list"></ul>
-        <details class="deck-card-open" id="swap-nothing-box">
+        <ul class="plain-list swap-made" id="swap-nothing-list"></ul>
+        <details class="fold deck-card-open" id="swap-nothing-box">
             <summary>View these card images</summary>
             <div class="card-grid swap-grid" id="swap-nothing-cards"></div>
         </details>

@@ -78,9 +78,6 @@ body.home { background: var(--bar); }
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
 }
 
 .home-bars li { flex: 1 0 auto; display: flex; }
@@ -161,9 +158,6 @@ body.home { background: var(--bar); }
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 32px 24px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
 }
 
 @media (max-width: 900px) {

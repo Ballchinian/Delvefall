@@ -1,0 +1,4 @@
+{% macro pill(label, href, on, nofollow=False) -%}
+{% if on %}<span class="pill on" aria-current="true">{{ label }}</span>
+{%- else %}<a class="pill"{% if nofollow %} rel="nofollow"{% endif %} href="{{ href }}">{{ label }}</a>{% endif %}
+{%- endmacro %}

@@ -7,16 +7,7 @@
 
 {% block content %}
 <div class="guide precons deck-detail" data-opened="{{ opened }}">
-    {# a link would lose the deck and its name #}
-    <form class="precon-back deck-back" method="post" action="/deck/open">
-        <input type="hidden" name="list" value="{{ pasted }}">
-        <input type="hidden" name="did" value="{{ did }}">
-        <input type="hidden" name="name" value="{{ deck_name }}">
-        <input type="hidden" name="commander" value="{{ commander }}">
-        <input type="hidden" name="seen" value="1">
-        <button type="submit" class="button-link">&larr; Back to this deck</button>
-        <a href="/deck">Read another deck</a>
-    </form>
+    {% include "partials/deckback.html" %}
 
     <h1>{{ deck_name or 'Your deck' }}</h1>
     <p class="deck-detail-sub">{{ matched }} card{{ '' if matched == 1 else 's' }} read.</p>

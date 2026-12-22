@@ -93,19 +93,9 @@
     word-break: break-word;
 }
 
-.deck-missing-list {
-    list-style: none;
-    margin: 8px 0 6px;
-    padding: 0;
-}
+.deck-missing-list { margin: 8px 0 6px; }
 
-.deck-missing-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 4px 0;
-}
+.deck-missing-row { padding: 4px 0; }
 
 .deck-missing-raw {
     font-family: var(--mono);

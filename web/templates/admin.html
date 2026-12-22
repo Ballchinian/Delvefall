@@ -67,7 +67,7 @@
         <div class="fb-cards">
             {% for c in r.cards %}
             <div class="fb-card">
-                <div class="fb-role">{{ c.role }}</div>
+                <div class="caps fb-role">{{ c.role }}</div>
                 {% if c.image %}<img src="{{ c.image }}" alt="{{ c.name }}" width="488" height="680" loading="lazy">{% endif %}
                 <div>{{ c.name }}{% if c.pct is not none %} · {{ c.pct }}%{% endif %}</div>
             </div>
@@ -89,7 +89,7 @@
         {% if r.picked %}<div class="note fb-meta">picked lines: {{ r.picked }}</div>{% endif %}
         <div class="note fb-meta">filters: {{ r.filters }}</div>
         <div class="note fb-meta">model: {{ r.model }}</div>
-        <div class="fb-actions">
+        <div class="row fb-actions">
             <form method="post" action="/admin/act?key={{ key }}">
                 <input type="hidden" name="id" value="{{ r.id }}">
                 <button name="action" value="accepted" class="button button-gold fb-accept">Accept</button>
@@ -123,7 +123,7 @@
     <div class="fb-export"><pre>{{ tag_md }}</pre></div>
     {% endif %}
     {% for r in accepted %}
-    <div class="box fb-done-row">
+    <div class="box row fb-done-row">
         <span>#{{ r.id }} · {{ r.kind }} ·
             {% if r.kind == 'deckline' %}"{{ r.reason }}" -&gt; {{ r.cards[0].name }}
             {%- else %}{{ r.cards[0].name }} -&gt;
