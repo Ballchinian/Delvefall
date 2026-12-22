@@ -8,16 +8,16 @@
 {% block head_extra %}{% if noindex %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 
 {% block content %}
-<div class="custom">
+<div class="page custom">
     <h1>Has your custom card been made before?</h1>
-    <p class="custom-lede">Type what your card does, one ability per line. This shows the
+    <p class="page-sub">Type what your card does, one ability per line. This shows the
     printed cards that already do something like it, closest first, and how original the
     rules text reads against the rest of the game. It is a list of evidence, never a
     verdict.</p>
 
     {# one form, because the filters and load more send the text again and forms cannot nest #}
     <form class="custom-form" action="/custom" method="post">
-        <div class="custom-cols">
+        <div class="form-and-side">
             <div class="custom-fields">
                 <label class="field-label" for="custom-name">Card name
                     <span class="custom-optional" title="a card that names itself is rewritten to say &quot;this card&quot;, which is how every printed card writes it. 6,558 stored lines say that and none say a card's own name, so without the name a self-referring line matches nothing">optional</span>
@@ -50,7 +50,8 @@
 
             </div>
 
-            <div class="custom-preview">
+            <div class="box box-wash custom-preview">
+                <h2>Your card</h2>
                 <div class="ink-card">
                     <div class="ink-card-bar"><span class="ink-card-name" id="preview-name">{{ name }}</span></div>
                     <div class="ink-card-art" aria-hidden="true"></div>

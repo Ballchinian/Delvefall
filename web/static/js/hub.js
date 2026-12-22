@@ -100,7 +100,7 @@ import { read, drop, patch, clear, full, KEEP } from "decks";
         if (!decks.length) return;
 
         decks.forEach(function (d) {
-            var li = el("li", "deck-recent-row", list);
+            var li = el("li", "list-row deck-recent-row", list);
             opener(d, li);
             changes(li, d);
 
