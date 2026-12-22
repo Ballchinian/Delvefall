@@ -1,10 +1,4 @@
-//the builders for markup two or more pages both draw. card-frames.js is about card
-//FRAMES rather than markup in general, which is why this is separate.
-//
-//the rule: anything two pages both draw belongs here
-
-//text goes in as textContent and NEVER as html, which is why card names out of
-//the database can go straight through it
+//textContent only, so a card name can never become markup
 export function el(tag, cls, parent, text) {
     var node = document.createElement(tag);
     node.className = cls;
@@ -17,8 +11,7 @@ export function announce(text) {
     document.getElementById("live").textContent = text;
 }
 
-//what a reload brought back: the page's own complaint, or how many cards. late,
-//because a live region filled while the page loads is not read out
+//late, because a live region filled during load is not read out
 export function announceResults() {
     var said = Array.prototype.map.call(document.querySelectorAll(".message"), function (m) {
         return m.textContent.trim();
@@ -29,7 +22,6 @@ export function announceResults() {
     }, 500);
 }
 
-//the cards load more added, and the focus moved on when its button is gone
 export function announceMore(cards, btn) {
     var n = document.querySelectorAll(".results-grid .result").length;
     announce(cards.length + " more" + (cards.length === 1 ? " card" : " cards") +
@@ -37,9 +29,7 @@ export function announceMore(cards, btn) {
     if (!btn.isConnected && cards.length) cards[0].querySelector(".card-name").focus();
 }
 
-//data-card is what base.html reads to wire the ctrl-click out to scryfall.
-//parent is OPTIONAL: leaving it out hands back a detached link rather than
-//throwing, which is what one of the two callers wants
+//data-card is what base.js reads for ctrl-click
 export function cardLink(name, cls, parent) {
     var a = document.createElement("a");
     a.className = cls;
@@ -50,7 +40,7 @@ export function cardLink(name, cls, parent) {
     return a;
 }
 
-//a figure's meaning in words, for whoever cannot see its icon, arrow or tooltip
+//for whoever cannot see the icon, arrow or tooltip
 function spoken(parent, text) {
     el("span", "sr-only", parent, text);
 }
@@ -61,18 +51,6 @@ function arrow(cls, parent, up) {
     return mark;
 }
 
-//ONE result card, for every page that draws one out of json.
-//
-//`against` is the card this one is measured AGAINST: the searched card on
-///search, the card leaving on the swap tool. giving it turns every figure into a
-//verdict with arrows; leaving it out draws plain figures, which is what the card
-//leaving itself wants.
-//
-//`opts.anchor` is that card's own figures, so a tooltip can finish the sentence
-//("cheaper than Sol Ring at $1.20"). `opts.flag` adds the bad-match button.
-//everything else draws when the data is there and is skipped when it is not, so
-//one function serves a full search result and a swap saved back with three
-//numbers
 export function resultCard(c, against, opts) {
     opts = opts || {};
     var anchor = opts.anchor || {};
@@ -87,14 +65,14 @@ export function resultCard(c, against, opts) {
     a.dataset.card = c.name;
     if (c.scryfall_uri) a.dataset.scryfall = c.scryfall_uri;
     a.title = "search " + c.name + " here. ctrl-click to open it on scryfall";
-    //the name under it is the same link, so the picture is not a second stop
+    //the name below is the same link
     a.tabIndex = -1;
     a.setAttribute("aria-hidden", "true");
     var img = el("img", "", a);
     img.src = c.image;
     img.alt = "";
-    img.width = 488;   //scryfall's normal size, same as the
-    img.height = 680;  //server-rendered cards declare
+    img.width = 488;   //scryfall's normal size
+    img.height = 680;
     img.loading = "lazy";
     if (opts.flag && c.oracle_id) {
         var flag = el("button", "report-flag", frame, "?");
@@ -106,8 +84,7 @@ export function resultCard(c, against, opts) {
     }
 
     var head = el("div", "result-head", div);
-    //`percent` on a search result, `match` on a swap candidate: two names for
-    //the badge, and a saved pair has neither
+    //search sends `percent`, the swap page `match`
     var pct = c.percent !== undefined ? c.percent : c.match;
     if (pct !== undefined) {
         var badge = el("span", "percent" + (c.concept_only ? " concept" : ""), head, pct + "% match");
@@ -117,8 +94,6 @@ export function resultCard(c, against, opts) {
         }
     }
 
-    //" at $1.20", when the caller knows what the anchor's own figure was. the
-    //swap tool draws the card leaving directly above, so it does not need it
     function at(figure) {
         return figure ? " at " + figure : "";
     }
@@ -150,7 +125,6 @@ export function resultCard(c, against, opts) {
                 spoken(rank, ", " + c.rank_vs.replace("-", " "));
             }
         }
-        //empty means the card has no score at all, not that it is mild
         if (c.salt) {
             var salt = el("span", "result-salt " + (against && c.salt_vs || ""), row);
             el("i", "salt-mark", salt).setAttribute("aria-hidden", "true");
@@ -166,8 +140,7 @@ export function resultCard(c, against, opts) {
                     "where players vote on the cards they least enjoy facing";
             }
         }
-        //an arrow and NEVER a colour: older and newer are not better and worse,
-        //so there is a direction to point and no verdict to spend red on
+        //no colour: older is not better
         if (c.age) {
             var age = el("span", "result-age", row);
             spoken(age, "age ");
@@ -196,27 +169,16 @@ export function resultCard(c, against, opts) {
         el("p", "", more, c.more_text);
     }
     if (c.concept_tags) {
-        //no percentage alongside: the card already prints its match on the badge
         el("div", "concept-tags", div, c.concept_tags).title =
             "community tags shared with " + (against || "your card");
     }
     return div;
 }
 
-//a saved swap pair holds no badge and no matched line, so this is resultCard
-//with nothing extra to draw
 export function pairCard(c, against) {
     return resultCard(c, against);
 }
 
-//one swap, as the card leaving beside the card arriving.
-//
-//`draw` is passed in because the three pages showing a pair disagree about what
-//a card is: the swap tool wants its own builder with the match percent and
-//verdicts, the other two want the plain picture. the ROW is what they share.
-//
-//hands the row back so a caller can hang more off it, which is how the swap tool
-//places its "put it back" button
 export function swapPair(parent, swap, draw) {
     var row = el("div", "swap-pair", parent);
     var left = el("div", "swap-pair-side swap-pair-out", row);
@@ -225,17 +187,13 @@ export function swapPair(parent, swap, draw) {
     el("div", "swap-pair-arrow", row, "→");
     var right = el("div", "swap-pair-side swap-pair-in", row);
     el("span", "swap-pair-label", right, "In");
-    //the card leaving is what the card arriving is measured against
     right.appendChild(draw(swap["in"], swap.out.name));
     return row;
 }
 
-//the rows attribute is a FLOOR, not the size: these sit behind a fold, so
-//opening one is already a decision to see the whole list
 export function fitText(box) {
     if (!box) return;
-    //to zero first, or a box that has grown can never shrink: scrollHeight of an
-    //oversized box is its own height, so it only ever ratchets up
+    //to zero first, because scrollHeight never reads smaller than the box
     box.style.height = "0";
     box.style.height = box.scrollHeight + "px";
 }

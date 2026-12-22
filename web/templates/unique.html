@@ -1,19 +1,10 @@
 {% extends "base.html" %}
 {% import "partials/jsonld.html" as jsonld %}
 
-{# 37 characters, under the 60 where google truncates: an early version ran to
-   82 and lost everything past "MTG one of a". MTG rather than the full name,
-   which is what gets typed. the superlative stays because the page is a
-   RANKING and the h1 makes the same claim #}
 {% block title %}The most unique MTG cards - Delvefall{% endblock %}
 
-{# about 155, the whole snippet google prints. the first was 266 #}
 {% block metadesc %}The weirdest, most unusual Magic cards, dealt one at a time: MTG cards whose abilities nothing else in the game comes close to.{% endblock %}
 
-{# the ranking IS this page, so it is the one list on the site worth declaring.
-   the standing list below carries the same urls as real links, which is what
-   makes this a description rather than a claim: it is behind a fold, and google
-   weights folded content fully as long as it is in the html, which it is #}
 {% block head_extra %}
 {{ jsonld.crumbs([("Delvefall", request.url_root), ("The most unique Magic cards", None)]) }}
 {% if top %}
@@ -26,8 +17,6 @@
 {% block bodyclass %}wide{% endblock %}
 
 {% block content %}
-    {# the h1 carries the query, not the nav label. both names of the game
-       appear once between it and the sentence below, never more #}
     <div class="split unique-top on-dark">
     <div class="unique-intro">
         <h1>The most unique Magic cards</h1>
@@ -36,12 +25,8 @@
         most unusual cards you haven't seen yet, picked at random from among the closely
         matched ones, so no two people walk the same order. It works its way toward ordinary
         as you go.</p>
-    {# beside the card, so spamming through deals never makes you chase the
-       button down the page #}
     <div class="unique-controls">
         <button id="unique-back" title="the previous card you were dealt" aria-label="previous card on your trail">&#9664;</button>
-        {# the label stays put (see flashSound in the script): the noises are a
-           flash after each deal, not a permanent replacement #}
         <button id="unique-again" title="deal another unseen card that fits this search">Deal another card</button>
         <button id="unique-fwd" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
     </div>
@@ -51,30 +36,19 @@
     <div class="unique-table"><div id="unique-card" class="unique-single"></div></div>
     </div>
 
-    {# no submit button: the deal happens on load and through the repeat button,
-       and enter in a field deals because the form's submit handler IS the
-       dealer #}
+    {# no submit button, because the form's submit is the deal #}
     <form id="unique-form" class="filter-bar">
-        {# the slider went with /search's on 2026-07-22. uniqueness always
-           blends both axes evenly now #}
         {% include "partials/filters.html" %}
     </form>
 
     <div class="band">
-    {# start over sits way down here alone so a misclick around the controls
-       can never wipe the seen list. the confirm is the second net #}
     <div class="unique-reset-wrap">
         <button id="unique-reset">Start over</button>
     </div>
 
-    {# server rendered, and that is the whole reason it exists: the dealer above
-       is javascript, so a crawler met a title, one paragraph and an empty div.
-       213 words and not one card name, on the page about which cards are
-       unique #}
+    {# in the html, because a crawler cannot use the dealer above #}
     {% if top %}
-    {# CLOSED by default, and it costs nothing to be: google gives content
-       inside a details full weight under mobile-first indexing as long as it is
-       in the html rather than fetched on open, which this is #}
+    {# google counts folded text in full as long as it is in the html #}
     <details class="unique-board-fold">
         <summary>See the {{ top_n }} most unique cards in Magic</summary>
         <p class="unique-board-note">Ranked by how far away the closest thing to each one
@@ -87,10 +61,7 @@
             {% for c in top %}
             <li class="unique-row">
                 <span class="unique-rank">{{ loop.index }}</span>
-                {# scryfall's small size, 146px wide against normal's 488, because
-                   this is a hundred of them. every stored url is a /normal/ one,
-                   and a miss leaves the normal image rather than a broken one.
-                   the page is a list of unique CARDS and had no card art on it #}
+                {# every stored url is a /normal/ one, and a miss keeps that picture #}
                 {% if c.image %}<img class="unique-thumb" src="{{ c.image | replace('/normal/', '/small/') }}"
                      alt="{{ c.name }}" width="146" height="204" loading="lazy">{% endif %}
                 <span class="unique-body">
@@ -107,19 +78,8 @@
 
 {% block scripts %}
 <script>
-//the token -> url map manaFill in card-frames.js renders rules text with
 window.MANA_URLS = {{ mana_urls() | tojson }};
-/*
-    the dealer. the page deals one card on load, and every "repeat this
-    search" (or enter in a filter field) asks the server for one random card
-    above the uniqueness bar that this browser hasn't seen yet. the seen
-    list lives in localStorage and doubles as the history the arrows walk:
-    fresh deals go on the end, the back arrow steps into everything you've
-    ever been dealt here, even from earlier visits.
-
-    the list is deliberately shared across filter combos: seeing a card while
-    browsing red creatures should stop it reappearing when the filters open up
-*/
+//shared by every filter, so a card seen among red creatures does not come back
 var form = document.getElementById("unique-form");
 var cardBox = document.getElementById("unique-card");
 var statusEl = document.getElementById("unique-status");
@@ -131,34 +91,15 @@ var seen = [];
 try {
     seen = JSON.parse(localStorage.getItem("unique_seen") || "[]");
 } catch (e) {}
-//the trail keeps its newest 2000 cards. the whole list rides in the POST
-//body of every deal so the dealer can skip what you've seen, and unbounded
-//it would grow into a chunky request for no real gain. past the cap the
-//oldest cards become dealable again, which nobody who has drawn 2000 cards
-//will notice
+//every deal posts the whole list, so it is capped
 var SEEN_CAP = 2000;
 if (seen.length > SEEN_CAP) {
     seen = seen.slice(seen.length - SEEN_CAP);
 }
-var pos = seen.length - 1;  //which card in the trail is on screen
-var cache = {};             //oracle_id -> card json, so the arrows dont refetch
+var pos = seen.length - 1;
+var cache = {};
 
-/*
-    the trail, written back. it is a FUNCTION with a catch around it for the
-    same reason decks.js wraps its own writes: private browsing, a full quota
-    or storage switched off entirely make setItem throw, and the read above was
-    already guarded while the write was not.
-
-    unguarded it did more than lose the trail. the write sits between the card
-    arriving and the card being drawn, inside the deal's promise, so the throw
-    was caught by the .catch() at the bottom of dealOne and reported as "the
-    deal didn't reach the server" -- about a deal that had reached the server
-    and come back with a card. on a browser with storage off, that was every
-    press: the page never dealt anything and blamed the network for it.
-
-    losing the trail is the honest cost of having no storage. the dealer still
-    deals, it just stops remembering what it showed you
-*/
+//storage can be off, and an error here would stop the dealt card being drawn
 function saveSeen() {
     try {
         localStorage.setItem("unique_seen", JSON.stringify(seen));
@@ -167,9 +108,6 @@ function saveSeen() {
 }
 
 function render(c) {
-    //one card. the rotate/flip/transform buttons come from the shared
-    //card-frame overlay (static/js/card-frames.js), this just marks the frame up the
-    //same way the search page does
     var div = document.createElement("div");
     div.className = "result";
 
@@ -181,18 +119,18 @@ function render(c) {
     var link = document.createElement("a");
     link.href = "/search?q=" + encodeURIComponent(c.name);
     link.title = "search " + c.name + " here. ctrl-click to open it on scryfall";
-    //the name under it is the same link, so the picture is not a second stop
+    //the name below is the same link
     link.tabIndex = -1;
     link.setAttribute("aria-hidden", "true");
     link.dataset.name = c.name;
     link.dataset.card = c.name;
     link.dataset.scryfall = c.scryfall_uri;
     var img = document.createElement("img");
-    //every stored url is a /normal/ one, 488px wide and soft at this size
+    //stored urls are 488px wide, which is soft at this size
     img.src = c.image.replace("/normal/", "/large/");
     img.alt = "";
-    img.width = 672;   //scryfall's large size, so the box holds its
-    img.height = 936;  //shape before the picture arrives
+    img.width = 672;   //scryfall's large size
+    img.height = 936;
     link.appendChild(img);
     frame.appendChild(link);
     div.appendChild(frame);
@@ -231,11 +169,7 @@ function render(c) {
             rank.appendChild(document.createTextNode(c.rank));
             price.appendChild(rank);
         }
-        //no colour and no arrow here, unlike the search results. those carry a
-        //verdict because there IS a card to compare against, the one you
-        //searched; this page deals one card at a time with nothing beside it,
-        //so a red number would have to mean "salty in the abstract", and the
-        //site does not otherwise use colour to grade a card on its own
+        //no colour: there is no other card here to be better or worse than
         if (c.salt) {
             var salt = document.createElement("span");
             salt.className = "result-salt";
@@ -250,9 +184,6 @@ function render(c) {
             salt.appendChild(document.createTextNode(c.salt));
             price.appendChild(salt);
         }
-        //the fourth number, on the same terms as the other three here: no
-        //arrow and no colour, because there is no card beside this one to be
-        //older or newer than
         if (c.age) {
             var age = document.createElement("span");
             age.className = "result-age";
@@ -278,14 +209,12 @@ function updateArrows() {
     var used = document.activeElement;
     backBtn.disabled = pos <= 0;
     fwdBtn.disabled = pos >= seen.length - 1;
-    //a button switched off under the keyboard drops the focus
+    //a button disabled under the keyboard drops the focus
     if (used.disabled) {
         againBtn.focus();
     }
 }
 
-//`c` is the card just put on screen, whose name the picture says and the line
-//below it does not
 function tell(words, c) {
     statusEl.textContent = words;
     if (c) {
@@ -330,38 +259,25 @@ function showAt(i) {
         });
 }
 
-//searching the dealt card here is the plain click now, and the ctrl-click out
-//to scryfall belongs to the one card-link rule in base.html
-
 backBtn.onclick = function() { if (pos > 0) { showAt(pos - 1); } };
 fwdBtn.onclick = function() { if (pos < seen.length - 1) { showAt(pos + 1); } };
 
-//flipping the currency repaints the card on screen with the other price.
-//the cache holds server-formatted price strings, so it empties and the
-//current trail entry refetches in the new currency
+//prices arrive formatted, so a new currency empties the cache
 form.elements.cur.onchange = function() {
     cache = {};
     if (pos >= 0) {
         showAt(pos);
     }
 };
-//the standing is counted against the pool this box names, so it repaints the same way
+//the standing is counted against this pool, so it redraws too
 form.elements.illegal.onchange = form.elements.cur.onchange;
 
-/*
-    the button's label. the sounds used to REPLACE it for good after the
-    first click, which meant the main action on the page spent the rest of
-    the session labelled "KABOOM!" and nothing said what it did. now the
-    label is fixed and the noise is a flash: the sound of the card coming
-    off the deck, then the button goes back to saying what it is
-*/
 var DEAL_LABEL = "Deal another card";
 var SOUNDS = ["BAA", "BANG!", "BEEP!", "BLOOP", "BOING", "BOOM!", "BOP", "BRRING", "BUZZ", "CHING!", "CLANG!", "CLINK", "CLUNK", "DING!", "DONG!", "DOORAH", "BEEP BOP", "BEEP BOP BEEP BOP", "BEEP BOP BEEP BOP BEEP BOP","HONK!", "KABOOM!", "KACHING!", "KLANG!", "KLUNK!", "PING!", "PLONK!", "POW!", "POP!", "KACHOW"]
 var lastSound = "";
 var soundTimer;
 
-//the flash. a later deal landing mid-flash clears the pending revert, so
-//the label can never get stranded on a noise
+//a deal during the flash clears it, so the noise never sticks
 function flashSound() {
     var s;
     do {
@@ -375,7 +291,6 @@ function flashSound() {
     }, 700);
 }
 
-//the deal on load doesn't get a noise, only deals the user asked for
 var clicked = false;
 var dealing = false;
 
@@ -384,17 +299,12 @@ function dealOne() {
         return;
     }
     dealing = true;
-    //the filters fold shuts on the way out, the way applying them does on the
-    //search page: a panel left hanging open over the card you just dealt is
-    //covering the one thing you pressed the button to see
     var fold = document.querySelector(".adv-filters");
     if (fold) {
         fold.open = false;
     }
     clearTimeout(soundTimer);
     againBtn.textContent = "Dealing...";
-    //the filters and the uniqueness bar travel as a query string, exactly
-    //like the search page's filter form would send them
     var params = new URLSearchParams(new FormData(form));
     fetch("/unique/cards?" + params.toString(), {
         method: "POST",
@@ -432,9 +342,7 @@ function dealOne() {
             }
         })
         .catch(function() {
-            //a failed deal shouldn't jam the dealer: dealing would stay
-            //true and every later click would bounce off it. no noise on a
-            //failure either, the card never came off the deck
+            //or every later click bounces off it
             dealing = false;
             againBtn.textContent = DEAL_LABEL;
             statusEl.textContent = "The deal didn't reach the server, try again.";
@@ -452,20 +360,13 @@ againBtn.onclick = function() {
 };
 
 document.getElementById("unique-reset").onclick = function() {
-    /*
-        the confirm stays: this wipes a trail that can be thousands of
-        cards deep and built up over months, with no undo. what changed is
-        the tone. the old copy was three clauses of warning for what is,
-        in the end, a decision to see cards again, and it read like a
-        destructive-action dialog
-    */
+    //there is no undo, and a trail can be thousands of cards
     if (!confirm("Clear your trail of " + seen.length + " cards? They'll be dealable again.")) {
         return;
     }
     seen = [];
     pos = -1;
-    //removeItem throws in exactly the same places setItem does, and stranding
-    //the reset before the deal would be the same bug in the other direction
+    //storage can be off, and the deal below still has to happen
     try {
         localStorage.removeItem("unique_seen");
     } catch (e) {
@@ -473,7 +374,6 @@ document.getElementById("unique-reset").onclick = function() {
     dealOne();
 };
 
-//a card greets you instead of an empty page, like scryfall's random button
 dealOne();
 </script>
 {% endblock %}

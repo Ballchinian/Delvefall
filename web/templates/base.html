@@ -4,60 +4,32 @@
         <meta charset="utf-8">
         <title>{% block title %}Delvefall{% endblock %}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        {# no sitewide fallback. a page with nothing of its own gets no tag at
-           all, and google writes the snippet from the page, which beats one
-           generic sentence describing a different page. every indexed page
-           sets its own, so the only callers that land here empty are /admin
-           and the noindex deck pages. keep them near 155 characters, which is
-           the whole snippet google prints #}
+        {# no default: google writes a better snippet from the page than one generic sentence #}
         {%- set metadesc %}{% block metadesc %}{% endblock %}{% endset -%}
         {% if metadesc | trim %}<meta name="description" content="{{ metadesc | trim }}">{% endif %}
-        {# the unfurl card a pasted link grows in discord. search.html
-           overrides it with the card's own art and name #}
         {% block og %}
         <meta property="og:site_name" content="Delvefall">
         <meta property="og:type" content="website">
         <meta property="og:title" content="{{ self.title() }}">
-        {# self.metadesc() rather than the variable above: a block cannot see
-           the enclosing scope unless it is declared scoped #}
+        {# self., because a block cannot see the variable above #}
         {% if self.metadesc() | trim %}<meta property="og:description" content="{{ self.metadesc() | trim }}">{% endif %}
-        {# 1200x630, the size every unfurl wants. the logo sits inside the middle
-           630 square so the small square crop keeps all of it #}
+        {# the logo fits the middle 630 square, which small previews crop to #}
         <meta property="og:image" content="{{ request.url_root.rstrip('/') ~ static_url('images/DelvefallShare.png') }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
-        {# summary_large_image is the tag that decides this, not the file: discord
-           draws an 80px square without it whatever size the image is. the card
-           pages override it back to summary, portrait art being the one shape a
-           banner letterboxes #}
+        {# discord draws an 80px square without this #}
         <meta name="twitter:card" content="summary_large_image">
         {% endblock %}
-        {# search console ownership, one tag per verified property #}
+        {# search console ownership #}
         <meta name="google-site-verification" content="oWhTi5fndKHhGtea_eqlff2CttnTOc6FSFMMsxTmYV8">
-        {# every meaningful page is card pictures from this one host, so this
-           shaves the dns+tls handshake off the first of them #}
         <link rel="preconnect" href="https://cards.scryfall.io">
         <link rel="icon" type="image/png" href="{{ static_url('images/DelvefallLogo.png') }}">
         <link rel="stylesheet" href="{{ static_url('css/site.css') }}">
-        {# /precons carries a sort, an era and a depth, so the same board is
-           reachable at 32 addresses that would otherwise compete.
-           the default drops the query string, right wherever it is a control.
-           search.html is the one page where the query string IS the content,
-           so it overrides this #}
+        {# the query string is a control everywhere but /search and /precons, which override this #}
         {% block canonical %}<link rel="canonical" href="{{ request.url_root.rstrip('/') ~ request.path }}">{% endblock %}
         {% block head_extra %}{% endblock %}
 
-        {# static files are cached for a year, safe only because static_url
-           stamps a content hash on every url the templates emit. a plain
-           `import "./dom.js"` would go out unstamped and a fix to it would sit
-           behind a year-old cache. the map puts the stamped url back in front
-           of the bare name.
-
-           IN THE HEAD, and it has to be: an import map only applies to module
-           tags the parser meets AFTER it. at the foot of the body, a partial
-           including a module halfway up the page got `Failed to resolve module
-           specifier "decks"` and was dropped, silently. the head is the one
-           place no include can get in front of #}
+        {# the stamped url behind each bare import. in the head, because it only applies to modules after it #}
         <script type="importmap">
         {"imports": {
             "dom": "{{ static_url('js/dom.js') }}",
@@ -71,35 +43,25 @@
     </head>
     <body class="{% block bodyclass %}{% endblock %}">
 
-        {# off screen until tabbed to. the header carries a nav and a search box,
-           so without it every page starts with the same six stops #}
         <a class="skip-link" href="#main">Skip to the content</a>
 
         {% block header %}
         <header>
             <div class="header-inner">
                 <a class="site-name" href="/">Delvefall</a>
-                {# the home page empties this block, its own search is the page #}
                 {% block headersearch %}
-                {# no autofocus on purpose: on a results page space and the
-                   arrow keys would type instead of scroll, and phones would pop
-                   the keyboard over the results #}
+                {# no autofocus: space and the arrow keys would type instead of scroll #}
                 <form action="/search" method="get" class="search-form" autocomplete="off">
                     <input type="text" name="q" placeholder="Search for a card by name..." aria-label="card name" value="{{ query or '' }}">
                     <button type="submit">Search</button>
                     <div id="suggestions"></div>
                 </form>
                 {% endblock %}
-                {# once here, rendered twice below: the desktop row and the
-                   collapsed menu. only one is ever displayed, so screen readers
-                   meet one nav and a new link lands in both #}
+                {# drawn twice below, as the desktop row and as the menu #}
                 {% set nav_items %}
                     <a href="/unique">Unique cards</a>
                     <a href="/custom">Custom card</a>
                     <a href="/deck">Deck lens</a>
-                    {# its own item rather than reached from the lens: the ten
-                       rankings are what the search traffic lands on, and two
-                       clicks deep is the one place a crawler weights least #}
                     <a href="/precons">Precons</a>
                     <a href="/guide">How it works</a>
                 {% endset %}
@@ -119,8 +81,7 @@
         {# WCAG 4.1.3: scripts write here what changed, dom.js announce() #}
         <p class="sr-only" id="live" role="status"></p>
 
-        {# every page that shows card data carries this, which is what the fan
-           content policy and scryfall's terms ask for #}
+        {# the fan content policy and scryfall's terms ask for this on every page with card data #}
         {% block footer %}
         <footer>
             <p>Card data and images from <a href="https://scryfall.com">Scryfall</a>.
@@ -134,11 +95,8 @@
 
         <script src="{{ static_url('js/base.js') }}"></script>
 
-        {# wires every .card-frame on the page after load. pages that add cards
-           later call enhanceCardFrames themselves #}
         <script src="{{ static_url('js/card-frames.js') }}"></script>
 
-        {# the import map these need is in the head, see above #}
         {% block scripts %}{% endblock %}
 
     </body>

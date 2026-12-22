@@ -1,17 +1,8 @@
-//the unmatched lines of a pasted deck, filling in partials/missing.html.
-//
-//a file rather than an inline block, so it gets the content-hashed url
-//static_url stamps and can be cached at all.
-//
-//wireSuggest is base.html's, reached as a global the way search.js reaches it
-
 (function () {
     var box = document.getElementById("deck-missing");
     if (!box) return;
 
-    /* ALL of them at once: the paste box, the two mode buttons and the swap form
-       each hold their own copy, and one field updated without the others is a
-       reading of a deck the user is no longer looking at */
+    //every form holds its own copy of the list
     function fields() {
         return Array.prototype.slice.call(
             document.querySelectorAll('input[name="list"], textarea[name="list"]'));
@@ -39,13 +30,7 @@
             input.value = name;
             take(row, btn.dataset.raw, name);
         });
-        /* typing the whole name and pressing enter works too. it asks the EVENT
-           whether wireSuggest already handled it, never the dom: wireSuggest
-           ignores enter with no row highlighted, so keying off "is the dropdown
-           open" made the common case (a full name typed, suggestions showing) do
-           nothing at all. and it hides the box and clears the highlight BEFORE
-           this listener runs, so every trace is gone by the time we could look.
-           defaultPrevented is the one flag that survives */
+        //wireSuggest has closed the list by now, so defaultPrevented is the only sign it took the key
         input.addEventListener("keydown", function (e) {
             if (e.key !== "Enter" || e.defaultPrevented) return;
             e.preventDefault();
@@ -53,9 +38,7 @@
         });
     });
 
-    /* one flight per ROW, not per box, so two lines can be fixed at once.
-       without it, two quick presses of enter sent two posts and addLine ran twice,
-       putting the recovered card in the decklist twice */
+    //one request per row, or a double press adds the card twice
     function take(row, raw, name) {
         if (row.dataset.sending) {
             return;
@@ -74,9 +57,7 @@
             row.querySelector(".deck-missing-fix").hidden = true;
             said.textContent = "added " + j.name;
             box.querySelector(".deck-missing-again").hidden = false;
-            /* the payload modes.js remembers the deck from has to move too, or a
-               card fixed here is in the reading and gone the next time the deck
-               is opened off the shelf */
+            //modes.js saves the deck from this, so it has to move too
             var mem = document.getElementById("deck-remember");
             if (mem) {
                 try {
@@ -88,7 +69,6 @@
         }).catch(function () {
             said.textContent = "Couldn't reach the card database. Try again in a moment.";
         }).finally(function () {
-            /* released either way, so a row that failed can be tried again */
             delete row.dataset.sending;
         });
     }

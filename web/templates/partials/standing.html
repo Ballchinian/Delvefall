@@ -1,18 +1,5 @@
-{# the deck's five standings, same markup for a precon and for a pasted list.
-
-   every panel is on the page: the arrows SHOW one at a time, they do not fetch
-   one at a time, so it reads top to bottom with no script running and a
-   crawler meets all five readings rather than one #}
-
+{# every panel is in the page, so it reads without a script and a crawler sees all five #}
 {% if panels %}
-{# the same four rows /precons carries, in the same order, drawn as the same
-   pills. these are BUTTONS rather than links because both pages holding this
-   partial have every panel in the page already: /deck/read is a POST result
-   with no url, and a precon page's five readings are one page.
-
-   a sticky arrow pager was here until 2026-08-02. it worked, and it was the one
-   place on the site where picking a measurement read differently than it does
-   on /precons, where the same five are pills #}
 <nav class="precon-eras deck-sorts" id="deck-sorts" hidden aria-label="rank by">
     <span class="precon-depth-label">Rank by:</span>
     {% for p in panels %}
@@ -21,13 +8,7 @@
     {% endfor %}
 </nav>
 
-{# ONE row for every panel, relabelled as they are paged: the two ends are the
-   metric's own words ("Saltiest" against "Most expensive"), so the labels move
-   but the control does not. each panel keeps its own end while it is off
-   screen, see standing.js.
-
-   hidden until the script fills it: without one there is nothing to label it
-   with, and every panel is stacked and readable anyway #}
+{# hidden until the script labels it #}
 <nav class="precon-eras deck-ends" id="deck-ends" hidden aria-label="which end">
     <span class="precon-depth-label">From the:</span>
     {% for d in ['desc', 'asc'] %}
@@ -36,18 +17,13 @@
     {% endfor %}
 </nav>
 
-{# the page level controls, together and above the panels they narrow, the way
-   /precons carries its own #}
 {% if eras %}
-{# /deck/read only, see the route. the cut rides each button's name and value,
-   so one form serves four of them #}
 <form class="precon-eras deck-cut" method="post" action="/deck/read"
       aria-label="which precons to rank against">
     <input type="hidden" name="list" value="{{ pasted }}">
     <input type="hidden" name="name" value="{{ deck_name }}">
     <input type="hidden" name="commander" value="{{ commander }}">
-    {# without this the repost comes back with did empty, and the Change it form
-       under it hands the swap tool a deck missing from the shelf #}
+    {# without it the swap page cannot find the deck on the shelf #}
     <input type="hidden" name="did" value="{{ did }}">
     <span class="precon-depth-label">Era:</span>
     {% for key, label, lo, hi in eras %}
@@ -60,26 +36,17 @@
 </form>
 {% endif %}
 
-{# money only, same rule /precons keeps: the other four readings do not change
-   with it. VISIBLE in the markup and hidden by standing.js when the panel on
-   screen is not the price one, so with no script running every panel is on the
-   page and so is the control #}
+{# visible until standing.js hides it, so it works without a script #}
 <div class="deck-money" id="deck-money">{% include "partials/currency.html" %}</div>
 
 {% for p in panels %}
-{# the focus class rides the SECTION, not the card grid inside it, so the
-   panel's list and its pictures ink the same figure. same class /search's
-   results grid wears, off the same map #}
 <section class="deck-metric {{ p.focus }}" id="metric-{{ p.key }}"
          data-label="{{ p.readings.desc.label }}"
          data-label-asc="{{ p.readings.asc.label }}">
     {% for d in ['desc', 'asc'] %}
     {% set r = p.readings[d] %}
     <div class="deck-reading" data-end="{{ d }}" {{ 'hidden' if d == 'asc' }}>
-        {# names the population, or "the whole board" next to a page about YOUR
-           deck reads as though your deck is on it #}
-        {# the era rides the link, or the board opens on all 167 after the page
-           beside it just placed the deck against forty #}
+        {# the era goes along, or the board compares against every deck #}
         <p class="deck-section-note deck-board-link"><a href="/precons?sort={{ r.sort_key }}{% if era and era != 'all' %}&amp;era={{ era }}{% endif %}">See all
         {{ total }} Commander precons ranked by {{ r.reading }} &rarr;</a></p>
 
@@ -89,37 +56,28 @@
                 <span class="deck-standing-of">of {{ r.of }}</span>
             </div>
             <div class="deck-standing-text">
-                {# the placing is the sentence, the score is the receipt: a bare
-                   0.243 means nothing without the board behind it #}
                 <strong>{{ p.prefix }}{{ ('%.' ~ p.decimals ~ 'f')|format(p.figure) }}{{ p.suffix }} {{ p.noun }}.</strong>
                 {% if r.place == 1 %}
                     {{ r.more|capitalize }} than every Commander precon.
                 {% elif r.beaten == 0 %}
                     The far end of all {{ r.of }} Commander precons for {{ p.noun }}.
                 {% else %}
-                    {# the percentage and nothing else. "saltier than 26 of the
-                       167" read as 26th to about half the people who saw it, and
-                       the count it was making that mistake with is already on
-                       screen twice: the place figure beside this, and the board
-                       link above it #}
+                    {# only the percentage, because "26 of the 167" reads as 26th place #}
                     In the {{ r.band_end }} {{ r.band_pct }}%.
                 {% endif %}
                 {% if p.total_years %}
                 <span class="deck-standing-extra">{{ '%.0f'|format(p.total_years) }} years all
                 told, across {{ p.age_cards }} cards.</span>
                 {% endif %}
-                {# folded: the same three sentences on every panel #}
                 <details class="deck-standing-what">
                     <summary>What {{ p.noun }} means here{% if is_new %}, and what is still
                     settling{% endif %}</summary>
                     <p>{{ p.means }}</p>
-                    {# only on a deck young enough for it to be true #}
                     {% if is_new %}<p><strong>Still settling.</strong> {{ p.settling }}</p>{% endif %}
                 </details>
             </div>
         </div>
 
-        {# the decks either side are what turn a placing into a sentence #}
         <ol class="deck-neighbours">
             {% for n in r.window %}
             <li class="deck-neighbour{{ ' is-you' if n.you }}">
@@ -136,11 +94,8 @@
     </div>
     {% endfor %}
 
-
     {% if p.cards %}
-    {# held ONCE and read from either end: the flipped reading is these same
-       cards backwards, so the browser reorders rather than the page shipping a
-       second copy of all five lists #}
+    {# held once: the script reorders it for the other end #}
     <h2 class="deck-cards-head" data-label="{{ p.readings.desc.cards_label }}"
         data-label-asc="{{ p.readings.asc.cards_label }}">{{ p.readings.desc.cards_label }}</h2>
     <ol class="deck-cards" data-step="{{ section }}">
@@ -151,8 +106,7 @@
         </li>
         {% endfor %}
     </ol>
-    {# the whole batch is in the page and the button reveals the next
-       {{ section }}: /deck/read is a POST result with no url to ask again at #}
+    {# all in the page, because /deck/read has no url to fetch from #}
     <details class="deck-card-open" data-step="{{ section }}">
         <summary>View these card images</summary>
         <div class="card-grid deck-card-grid">
@@ -166,15 +120,9 @@
                         <img src="{{ c.image }}" alt="{{ c.name }}" width="488" height="680" loading="lazy">
                     </a>
                 </div>
-                {# ORIGINALITY on every panel, never the figure this panel
-                   ranks on: the badge beside a name is the site's own number
-                   wherever a card is drawn. holding the panel's stat made the
-                   one constant slot the thing that changed as you paged, and
-                   printed a price where a search prints a percentage #}
+                {# always originality, so this slot means the same on every panel #}
                 <div class="result-name"><span class="card-name" title="{{ c.name }}">{{ c.name }}</span>
                     {%- if c.badge %}<span class="percent" data-tip="originality">{{ c.badge }}</span>{% endif %}</div>
-                {# all four, not just the one this panel ranks on: "it is here
-                   for its price, but what does it cost in salt" comes next #}
                 <div class="result-price">
                     {% if c.price_label %}<span class="price-figure">{{ c.price_label }}</span>{% endif %}
                     {% if c.rank_label %}<span class="result-rank" data-tip="rank"><span class="sr-only">play rank </span>{{ c.rank_label }}</span>{% endif %}
@@ -193,15 +141,7 @@
 </section>
 {% endfor %}
 
-{# ONE legend, and until 2026-08-26 these four sentences were a title attribute
-   on every badge of every tile. at 361 cards over five panels that was 149kb of
-   the 831kb a precon page weighed, the same four sentences 361 times each.
-   a dl and not four paragraphs: it IS a term and its definition, four times.
-
-   the data-tip on each badge above is the same four sentences again, held once
-   in card-frames.js and written onto a badge when a pointer reaches it. that half is
-   the hover; THIS half is what a reader with no javascript gets, and it is why
-   the words live in the markup as well #}
+{# what the tooltips say, for anyone without a script #}
 <details class="card-legend">
     <summary>What the figures on each card mean</summary>
     <dl>

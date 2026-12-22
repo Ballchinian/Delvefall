@@ -1,35 +1,19 @@
-{# the card a page is ABOUT, with its rules lines and its tags as pickers.
-   /search draws it for the card you looked up, /deck/swap for the card the
-   queue is offering to replace.
-
-   `mode` is 'search' or 'swap', and four things turn on it: the picture's
-   link and tooltip, whether the name is the h1, the line hint's verb, and
-   whether the panel takes the card's colour and the whole width.
-   the pickers also differ (a click reloads on /search and refetches on swap)
-   but that lives in swap.js, not here #}
+{# mode is 'search' or 'swap' #}
 {% set mode = mode | default('search') %}
 {% set hero = card.mana_cost | cost_colour %}
-{# beside the picture on /search, whose panel is wide enough for both. on the swap
-   page they sit under the rules text, because stacked under the picture they
-   leave the text column empty #}
 {% set tags %}
-        {# LINE_TAGS=0 is the kill switch: the route hands back no chips, so
-           everything below falls away with them, hint included. the concepts
-           SCORE is not gated either way #}
+        {# LINE_TAGS=0 sends no chips, and all of this goes with them #}
         {% if tag_chips %}
         <div class="tag-side">
         <p class="tag-title" id="tag-title">Matching on these tags</p>
         <div class="tag-picker" role="group" aria-labelledby="tag-title">
             {% for chip in tag_chips %}
-            {# pressed is "counting towards the score": on and kept are in, off
-               and aside are out. the four states are colour AND strikethrough,
-               so this is the only reading of them a screen reader gets #}
+            {# the states are colour and strikethrough, so pressed is what a screen reader gets #}
             <button type="button" class="tag-chip{% if chip.state != 'on' %} {{ chip.state }}{% endif %}" data-tag="{{ chip.tag }}"
                     data-state="{{ chip.state }}" title="{{ chip.description or chip.tag }}"
                     aria-pressed="{{ 'true' if chip.state in ('on', 'kept') else 'false' }}">{{ chip.tag }}</button>
             {% endfor %}
         </div>
-        {# speaks only when the picker is in a state worth explaining #}
         {% if aside_count or dropped_count or (picked_count and line_tags_on) %}
         <p class="line-hint">
             {% if aside_count %}
@@ -39,8 +23,7 @@
             {% elif dropped_count %}
             concepts: the crossed out tags are switched off, the concepts side is ignoring them
             {% endif %}
-            {# with no pick every tag is on, and "this tag is wrong for the
-               whole card" is a complaint for tagger rather than for us #}
+            {# with no line picked, a wrong tag is scryfall tagger's to fix #}
             {% if picked_count and line_tags_on %}
              <a href="#" id="report-tag" class="report-open">a tag on the wrong line?</a>
             {% endif %}
@@ -51,8 +34,6 @@
 {% endset %}
 <div class="searched-card{% if mode == 'search' %} card-hero split hero-{{ hero }}{% endif %}">
     <div class="searched-info{% if mode == 'search' and hero == 'b' %} on-dark{% endif %}">
-        {# the swap page has its own h1, a second one would be two headings
-           claiming the page #}
         {% if mode == 'search' %}
         <h1{% if card.name | length > 24 %} class="is-long"{% endif %}>{{ card.name }}</h1>
         {% else %}
@@ -62,10 +43,7 @@
         <div class="oracle{% if card.oracle_text | default('', true) | length > 220 %} is-long{% endif %}">
             {% for line in card_lines %}
             {% if line.searchable %}
-            {# a div and not a button: the text carries inline mana images and a
-               button's own font and line-height fight the rules text around it.
-               role and tabindex are what make it a control anyway, base.html
-               turns Enter and Space into the click #}
+            {# not a button, whose own font fights the rules text. base.js turns enter and space into a click #}
             <div class="oracle-line{% if line.selected %} picked{% endif %}" data-idx="{{ line.idx }}"
                  role="button" tabindex="0" aria-pressed="{{ 'true' if line.selected else 'false' }}"
                  aria-label="{% if mode == 'swap' %}replace{% else %}search{% endif %} this line only: {{ line.text }}">{{ line.text | mana }}</div>
@@ -74,19 +52,15 @@
             {% endif %}
             {% endfor %}
         </div>
-        {# only when something IS picked, and it reports rather than instructs #}
         {% if picked_count %}
         <p class="line-hint">
             {% if mode == 'swap' %}replacing {{ 'this line' if picked_count == 1 else 'these lines' }}
             only{% else %}searching {{ 'this line' if picked_count == 1 else 'these lines' }} only{% endif %}{% if line_tags_on %}, on both scores{% endif %}. click to toggle
         </p>
         {% endif %}
-        {# one invitation for both pickers, only while both are untouched #}
         {% if not picked_count and not aside_count and not dropped_count %}
         <p class="line-hint">Click a line or tag to filter</p>
         {% endif %}
-        {# every result carries arrows measured against these four, so all four
-           have to be here #}
         {% if card.price or card.rank or card.salt_text or card.age %}
         <dl class="anchor-figures">
             {% if card.price %}<div title="the cheapest paper printing of {{ card.name }} in any finish, from scryfall. digital, oversized and gold border versions don't count. every price arrow below is measured against this number"><dt>Price</dt><dd>{{ card.price }}</dd></div>{% endif %}
@@ -98,20 +72,16 @@
         {% if mode == 'swap' %}{{ tags }}{% endif %}
     </div>
     <div class="searched-side{% if mode == 'search' %} on-dark{% endif %}">
-    {# 488x680 on every card img is scryfall's normal size, so the browser
-       knows the shape before the picture arrives. the css scales the width,
-       height: auto keeps the ratio #}
+    {# scryfall's normal size, so the space is held before the picture arrives #}
     <div class="card-frame" data-sideways="{{ '1' if card.sideways else '' }}" data-flip="{{ '1' if card.flip else '' }}" data-back="{{ card.image_back }}">
         {% if mode == 'search' %}
-        {# /search?q= this card and NOTHING ELSE is the bare search, so from a
-           page carrying a sort, colours and bounds, clicking the searched card
-           drops all of it. it is also this page's own canonical url #}
+        {# the bare search drops the filters, sort and picks #}
         {% set narrowed = request.args|list|length > 1 %}
         <a href="/search?q={{ card.name | urlencode }}" data-card="{{ card.name }}" data-scryfall="{{ card.scryfall_uri }}" title="{% if narrowed %}clear the filters and search {{ card.name }} on its own{% else %}search {{ card.name }} on its own{% endif %}. ctrl-click to open it on scryfall">
             <img src="{{ card.image }}" alt="{{ card.name }}" width="488" height="680" fetchpriority="high">
         </a>
         {% else %}
-        {# out to the card's own page, reloading the tool would cost the session #}
+        {# to the card's own page, because reloading here would lose the session #}
         <a href="/search?q={{ card.name | urlencode }}" data-card="{{ card.name }}" data-scryfall="{{ card.scryfall_uri }}" title="search {{ card.name }} here. ctrl-click to open it on scryfall">
             <img src="{{ card.image }}" alt="{{ card.name }}" width="488" height="680" loading="lazy">
         </a>

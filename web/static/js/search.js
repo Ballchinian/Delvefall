@@ -1,30 +1,20 @@
-//the results page. module scope, so it does not leak 23 names onto window: the
-//four values the template computes arrive there instead, set by the inline
-//script above this one in search.html
-
 import { announce, announceMore, announceResults, el, resultCard } from "dom";
 import { wireReports } from "report";
 import { hold, holdFilters, keep } from "place";
 import { wireSort } from "sort";
 
-//before anything below can change the page height under it
+//before anything below changes the page height
 if (keep()) {
     announceResults();
 }
 
-//the searched card's figures, so results added by load more can name what their
-//arrows are measured against
 var ANCHOR = window.ANCHOR;
 
 wireSort(document.querySelector(".filter-bar"));
 
-/* setCustomValidity is what makes the form refuse to submit, so it is kept
-   current as you type rather than checked on the way out. the red note above the
-   results stays as the backstop for a url typed by hand */
+//kept current while typing, because this is what stops the form submitting
 var filterForm = document.querySelector(".filter-bar");
-/* every pair the server checks, and it HAS to stay every pair: salt arrived as
-   a range after this list was written and was not added, so an inverted salt
-   range got no bubble and had to be met as the red note after a reload */
+//every pair the server checks
 var RANGES = [["pmin", "pmax", "price"], ["mvmin", "mvmax", "mana value"],
               ["smin", "smax", "salt"]];
 
@@ -48,8 +38,7 @@ checkRanges();
 
 filterForm.addEventListener("submit", holdFilters);
 
-/* a box inside a shut panel cannot be focused, so the browser refuses to submit
-   and shows nothing at all. covers the native min and max messages too */
+//a box in a shut panel cannot take focus, so the browser would refuse to submit and say nothing
 filterForm.addEventListener("invalid", function(e) {
     var fold = e.target.closest("details");
     if (fold) {
@@ -57,32 +46,17 @@ filterForm.addEventListener("invalid", function(e) {
     }
 }, true);
 
-/* ANCHOR finishes the verdict sentences ("cheaper than Bolt at $0.25"), which
-   is what the server-rendered cards above say too */
 function buildResult(r) {
     var card = resultCard(r, cardName, {anchor: ANCHOR, flag: true});
     card.setAttribute("role", "listitem");
     return card;
 }
 
-/*
-    load more does two jobs: inside a tier it pages 20 at a time, and when a tier
-    runs out it steps down to the next BAND of weaker matches, ten percentage
-    points at a time.
-
-    the bands are what keep the sorts meaningful down here. opening everything
-    below the line at once meant "cheapest first" handed back the cheapest 0%
-    match in the database.
-
-    how deep you have gone lives ONLY in these variables, never the url, so
-    every reload puts you back at the strong matches
-*/
+//the depth is never in the url, so a reload is back at the strong matches
 var offset = 20;
-var band = null;     //null is the strong tier, a number is that band
+var band = null;     //null is the strong matches, a number is that band
 var btn = document.getElementById("load-more");
-/* ONE FLIGHT AT A TIME. the "Loading..." label reads as busy without being
-   busy: a second click landing before the first came back asked for the same
-   twenty cards and appended them again, labelled divider and all */
+//one at a time, or a second click appends the same twenty again
 var loading = false;
 
 function loadNext() {
@@ -90,7 +64,7 @@ function loadNext() {
         return;
     }
     loading = true;
-    var stepping = btn.dataset.next !== undefined;  //moving to a new band
+    var stepping = btn.dataset.next !== undefined;
     var target = stepping ? Number(btn.dataset.next) : band;
     var words = btn.dataset.words;
     var resting = btn.textContent;
@@ -109,7 +83,6 @@ function loadNext() {
             if (stepping) {
                 band = target;
                 offset = 0;
-                //a labelled divider per band, so the drop is never silent
                 if (data.results.length) {
                     el("div", "weak-divider", grid, words).setAttribute("role", "listitem");
                 }
@@ -117,7 +90,6 @@ function loadNext() {
             var added = data.results.map(function(r) {
                 return grid.appendChild(buildResult(r));
             });
-            //the fresh frames need their rotate/flip/transform buttons
             enhanceCardFrames(grid);
             offset = offset + data.results.length;
             if (data.has_more) {
@@ -129,36 +101,28 @@ function loadNext() {
                 btn.dataset.words = data.next_band.words;
                 btn.textContent = "Show " + data.next_band.count + " " + data.next_band.words;
             } else {
-                //truly nothing left, no point keeping the button around
                 btn.remove();
             }
             announceMore(added, btn);
             return data;
         })
         .catch(function() {
-            //a network hiccup shouldn't strand the button on "Loading..."
             btn.textContent = resting;
             announce("Couldn't load more cards. Try again.");
             return null;
         })
         .finally(function() {
-            //released whichever way it went, or one failed fetch leaves the
-            //button permanently deaf
             loading = false;
         });
 }
 
 if (btn) {
-    //a page that opened with no strong matches at all starts pointed straight
-    //at the first band
     if (btn.dataset.next !== undefined) {
         offset = 0;
     }
     btn.onclick = loadNext;
 }
 
-/* toggles the line's index in the lines param and reloads, so the url stays
-   shareable */
 document.querySelectorAll(".oracle-line").forEach(function(el) {
     el.onclick = function() {
         var params = new URLSearchParams(window.location.search);
@@ -177,22 +141,13 @@ document.querySelectorAll(".oracle-line").forEach(function(el) {
         } else {
             params.delete("lines");
         }
-        //the block, not the line: a pick adds the hint under it and shifts the rest
+        //the block, because a pick adds a hint under the line
         hold(".oracle", '.oracle-line[data-idx="' + el.dataset.idx + '"]');
         window.location.search = params.toString();
     };
 });
 
-/*
-    four chip states, each click meaning the opposite of whichever it is in:
-      on    -> notags, switch it off
-      off   -> out of notags, back on
-      aside -> yestags, the line picker guessed wrong, put it back
-      kept  -> out of yestags, accept the guess after all
-    two params because they answer two questions: notags is "ignore this",
-    yestags is "the attribution missed this". both stay empty until something is
-    touched, so a plain url still means the whole card
-*/
+//notags means ignore this tag, yestags means the line picker missed it
 document.querySelectorAll(".tag-chip").forEach(function(el) {
     el.onclick = function() {
         var params = new URLSearchParams(window.location.search);
@@ -210,14 +165,12 @@ document.querySelectorAll(".tag-chip").forEach(function(el) {
         } else {
             params.delete(key);
         }
-        //the picker, not the chip: a chip changing state can reflow to another row
+        //the picker, because a chip changing state can move to another row
         hold(".tag-picker", '.tag-chip[data-tag="' + el.dataset.tag + '"]');
         window.location.search = params.toString();
     };
 });
 
-/* what is specific to THIS page: its three entry points, and the fact that the
-   query string /feedback judges against is simply the page's own url */
 var reports = wireReports({
     query: function () { return new URLSearchParams(window.location.search).toString(); },
     grid: document.querySelector(".card-grid")
@@ -228,7 +181,7 @@ document.getElementById("report-missing").onclick = function(e) {
     reports.open("missing", null);
 };
 
-//only rendered when a line is picked, so it is absent most of the time
+//only there when a line is picked
 var reportTagLink = document.getElementById("report-tag");
 if (reportTagLink) {
     reportTagLink.onclick = function(e) {
@@ -237,12 +190,10 @@ if (reportTagLink) {
     };
 }
 
-//wireSuggest is base.html's, and here picking only fills the box in
 wireSuggest(document.getElementById("report-input"), document.getElementById("report-suggest"),
     function(name) { document.getElementById("report-input").value = name; });
 
-/* the home page floats these. the CANONICAL name goes in, whatever find_card
-   landed on, not the typo that was typed, so clicking it later hits exact match */
+//the card's own name and not what was typed
 var recent = [];
 try {
     recent = JSON.parse(localStorage.getItem("recent_searches") || "[]");
@@ -250,10 +201,7 @@ try {
 var cardName = window.CARD_NAME;
 recent = recent.filter(function(n) { return n != cardName; });
 recent.unshift(cardName);
-/* caught like the read above it: private browsing, a full quota or storage
-   switched off all make setItem throw. it is harmless only because this is the
-   LAST statement in the file, so an uncaught throw would land after everything
-   is wired. one appended line changes that */
+//storage can be off
 try {
     localStorage.setItem("recent_searches", JSON.stringify(recent.slice(0, 8)));
 } catch (e) {

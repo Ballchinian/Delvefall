@@ -2,29 +2,18 @@
 {% import "partials/deckways.html" as ways with context %}
 {% import "partials/jsonld.html" as jsonld %}
 
-{# the deck's name is the query, so nothing gets in front of it. "through the
-   deck lens" was the site's own vocabulary; "precon" is in the real query
-   almost every time #}
+{# the deck's name first, because it is what people search for #}
 {% block title %}{{ deck.name }} precon: salt, price and age - Delvefall{% endblock %}
 
 {% block metadesc %}{{ deck.name }}{% if deck.leaders %}, the {{ deck.leaders|join(' / ') }} precon{% endif %}: how original its cards are, how salty, what it costs and how played, against all {{ total }} Commander precons.{% endblock %}
 
-{# three deep, the only page on the site that is. no ItemList: this page ranks
-   nothing, it places ONE deck against the board that does.
-   the middle crumb drops the arrival sort, unlike the back link above it: the
-   trail says where the page lives, and it lives under the default board #}
 {% block head_extra %}{{ jsonld.crumbs([("Delvefall", request.url_root),
                                         ("Commander precons", request.url_root ~ "precons"),
                                         (deck.name, None)]) }}{% endblock %}
 
 {% block content %}
-{# data-opened is which standing the arrows should open on: the sort the
-   visitor arrived with, so a click off the salt board lands on salt #}
-{# an article and not a div: the page IS one deck, and its title block is that
-   deck's header rather than the site's #}
+{# data-opened is the ranking the visitor came from #}
 <article class="guide precons deck-detail" data-opened="{{ opened }}">
-    {# keeps the sort: dropping it put people back on the originality board
-       after they had clicked through from the price one #}
     <p class="precon-back"><a href="/precons{% if back != 'original' %}?sort={{ back }}{% endif %}">&larr; All precons</a></p>
 
     <header>
@@ -51,14 +40,7 @@
     {% include "partials/standing.html" %}
     {% endif %}
 
-    {# no whole-deck grid here on purpose: every standing panel above already
-       opens into its own pictures, so a second one said "view every card image"
-       six times #}
     {% if cards %}
-    {# posts the deck's own list to the same front door a paste goes through, so
-       a precon lands on the shelf as a deck like any other. the one way on:
-       /deck/open offers view, compare and change on arrival, so a second row
-       here was the same destination one click early #}
     <div class="deck-modes-pick deck-modes-after">
         {{ ways.way("/deck/open", "Run it through the deck lens", "Open it as a deck",
                     decklist,

@@ -1,22 +1,9 @@
-{# a deck drawn as its cards, for /deck/view and /precons/<slug>. takes
-   `cards` and nothing else.
-
-   DISTINCT cards, not copies: the parser folds a list, so a mana base arrives
-   as one Forest. the exact list with its counts sits on the same page.
-
-   `section` is DECK_SECTION, the same batch size every other card list on the
-   site reveals at a time. the first batch is the one the SERVER leaves
-   visible, so the fold is right with no script running.
-
-   the class is deck-card-grid and NOT deck-cards, which is already an ol in
-   partials/standing.html. .card-frame is what card-frames.js wires for the rotate
-   and flip overlay #}
+{# distinct cards, so a mana base arrives as one Forest #}
 <details class="deck-card-open deck-card-fold">
     <summary>{{ cards_summary or 'View every card image' }}
         <span class="deck-card-total">{{ cards|length }} cards</span></summary>
     <div class="card-grid deck-card-grid" data-step="{{ section }}" role="list">
-        {# data-oid is for the swap page, which rewrites the tiles whose card
-           has been replaced. every other page ignores it #}
+        {# data-oid lets a script find a swapped card's tile #}
         {% for c in cards %}
         <div class="result{% if loop.index0 >= section %} is-over{% endif %}" role="listitem" data-oid="{{ c.oracle_id }}">
             <div class="card-frame" data-sideways="{{ '1' if c.sideways else '' }}" data-flip="{{ '1' if c.flip else '' }}" data-back="{{ c.image_back }}">
@@ -25,9 +12,6 @@
                 </a>
             </div>
             <div class="result-name"><span class="card-name" title="{{ c.name }}">{{ c.name }}</span></div>
-            {# no focus class: this page is not sorted by anything, so nothing
-               has earned the ink. in the css, being sorted on is the only
-               thing that promotes a figure out of grey #}
             {% if c.price_label or c.rank_label or c.salt_label or c.age_label %}
             <div class="result-price">
                 {% if c.price_label %}<span class="price-figure">{{ c.price_label }}</span>{% endif %}

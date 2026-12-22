@@ -1,9 +1,4 @@
-//the sort beside Apply, on /search and /custom. window.SORT_DIRS is each field's
-//two directions, written by the template.
-//
-//WCAG 3.2.2: it waits for Apply, because a select fires change on every arrow
-//key and submitting there reloads the page mid-choice
-
+//WCAG 3.2.2: waits for Apply, because arrow keys fire change on every step
 export function wireSort(bar) {
     var field = bar.querySelector('select[name="sort"]');
     var dir = bar.querySelector('select[name="dir"]');
@@ -22,7 +17,7 @@ export function wireSort(bar) {
 
     field.addEventListener("change", function () {
         var spec = window.SORT_DIRS[field.value] || {};
-        //disabled as well as hidden, so it stays out of what is sent
+        //disabled too, so it is not sent
         dir.hidden = dir.disabled = !spec.asc;
         if (spec.asc) {
             dir.options[0].textContent = spec.asc[1];

@@ -3,13 +3,11 @@
 
 {% block title %}{{ deck_name or 'Your deck' }} through the lens - Delvefall{% endblock %}
 
-{# a pasted list is nobody's business, and there is no url to index anyway #}
 {% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
 <div class="guide precons deck-detail" data-opened="{{ opened }}">
-    {# the list rides the link, so going back keeps the deck AND its name. a
-       plain href to /deck lost both and invented an entry called "72 cards" #}
+    {# a link would lose the deck and its name #}
     <form class="precon-back deck-back" method="post" action="/deck/open">
         <input type="hidden" name="list" value="{{ pasted }}">
         <input type="hidden" name="did" value="{{ did }}">
@@ -21,33 +19,23 @@
     </form>
 
     <h1>{{ deck_name or 'Your deck' }}</h1>
-    {# what did not match is settled on the page BEFORE this one and does not
-       follow the deck here #}
     <p class="deck-detail-sub">{{ matched }} card{{ '' if matched == 1 else 's' }} read.</p>
 
     {% if ranked and panels %}
     {% include "partials/standing.html" %}
     {% elif not ranked %}
-    {# the score averages the top half of the list, so a shorter one would
-       average fewer numbers than every deck it is ranked against.
-       both numbers, because "needs 20" alone leaves you counting your own
-       paste, and the answer is usually that the lands did not count #}
+    {# the score averages the top half, so a short list cannot be compared #}
     <p class="deck-section-note deck-unranked">Too few cards to place against the precons.
     That needs at least {{ min_cards }} nonland cards and this deck has
     {{ counted }}.</p>
     {% endif %}
 
-    {# at the BOTTOM on purpose: the reading is what was asked for. the same
-       rows /deck/open offers, minus the one you are standing on #}
     <div class="deck-modes-pick deck-modes-after">
         {{ ways.way("/deck/view", "View it", "See the cards", pasted,
                     body="Every card in the deck, as cards, with the list to copy and
                           whatever has been changed since it was imported.",
                     name=deck_name, commander=commander, did=did) }}
 
-        {# ALWAYS drawn, whatever panel is on screen: the pager moves the picker
-           to whichever axis the reading suggests, and originality, which
-           suggests none, leaves it wherever it was #}
         <div id="deck-swap-start">
             {{ ways.way("/deck/swap", "Change it", "", pasted,
                         body="Walk the deck one card at a time, worst first, and swap what
@@ -59,11 +47,6 @@
     <script id="deck-swap-axes" type="application/json">{{ swaps | tojson }}</script>
     {% endif %}
 
-    {# what the reading is made of, and which lands it drops, is the deck lens
-       section of /guide. it was here too until 2026-08-02 #}
-
-    {# the only place besides the footer link that asks, and it is here because
-       the reading finishes directly above. a sentence, never a button #}
     <p class="deck-detail-foot deck-support">Delvefall is free and has no ads. It costs
     {{ running_cost }} to run. <a href="/support">You can chip in</a> if you found this
     useful.</p>

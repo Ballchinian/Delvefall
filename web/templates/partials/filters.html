@@ -1,10 +1,3 @@
-{# the shared filter controls, included inside a <form> by /search and /unique.
-   the box takes scryfall style syntax, the widgets live in the fold before it.
-
-   a narrowing filter is not on the page until you add it, so a widget you can
-   see is a widget that applies. the eligibility toggles are the exception,
-   they are there from the start #}
-{# the ones that arrive already added are the ones the url carries a value for #}
 {% set on_colors = request.args.getlist('colors') | length > 0 %}
 {% set on_price = request.args.get('pmin') or request.args.get('pmax') %}
 {% set on_mv = request.args.get('mvmin') or request.args.get('mvmax') %}
@@ -15,15 +8,9 @@
               request.args.get('cmdr'), request.args.get('gc'), request.args.get('illegal')] %}
     {% if on %}{% set ns.count = ns.count + 1 %}{% endif %}
 {% endfor %}
-{# opens on click, shuts on apply. never on its own, not on a reload and not
-   because filters are active #}
 <details class="adv-filters">
-    {# the count rides the summary, so "is anything narrowing my results" is
-       answered with the panel shut, which is how it is most of the time #}
     <summary>Filters{% if ns.count %} <span class="filter-count">{{ ns.count }} on</span>{% endif %}</summary>
     <div class="adv-panel">
-        {# a display setting rather than a filter, so it is always here rather
-           than arriving with the price filter #}
         <p class="adv-group">Prices show in</p>
         <div class="adv-row">
             <select name="cur" aria-label="currency"
@@ -34,8 +21,6 @@
             </select>
         </div>
 
-        {# these three ask which pool a card is drawn from rather than what it
-           IS, hence not in with the narrowing filters below #}
         <p class="adv-group">Which cards are eligible</p>
         <div class="adv-row">
             <label title="only legendary creatures, the cards that can lead a commander deck"><input type="checkbox" name="cmdr" value="1" {% if request.args.get('cmdr') %}checked{% endif %}>commanders only</label>
@@ -44,21 +29,16 @@
         </div>
 
         <p class="adv-group">Narrowing</p>
-        {# the script at the bottom disables a hidden slot's inputs, so nothing
-           can filter from off screen #}
+        {# the script below disables a hidden slot, so nothing filters from off screen #}
         <div class="adv-slot" data-filter="colors" {% if not on_colors %}hidden{% endif %}>
             <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the colors filter">&times;</button><span class="slot-name">Colors</span></span>
             <span class="filter-colors">
-                {# unpicked ones are drained to grey: a colour symbol at most of
-                   its own colour read as "on" to everybody #}
                 <label class="ci-w"><input type="checkbox" name="colors" value="W" {% if 'W' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/W.svg') }}" alt="white" width="26" height="26"></label>
                 <label class="ci-u"><input type="checkbox" name="colors" value="U" {% if 'U' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/U.svg') }}" alt="blue" width="26" height="26"></label>
                 <label class="ci-b"><input type="checkbox" name="colors" value="B" {% if 'B' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/B.svg') }}" alt="black" width="26" height="26"></label>
                 <label class="ci-r"><input type="checkbox" name="colors" value="R" {% if 'R' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/R.svg') }}" alt="red" width="26" height="26"></label>
                 <label class="ci-g"><input type="checkbox" name="colors" value="G" {% if 'G' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/G.svg') }}" alt="green" width="26" height="26"></label>
             </span>
-            {# at most is first and the default, it is the deckbuilding
-               question: what can this deck run #}
             <select name="cmode" aria-label="how the picked colors apply"
                 title="at most: fits inside the picked colors, like deckbuilding (colorless always fits). exactly: this identity and no other. including: these colors at least, more welcome">
                 <option value="atmost">at most these</option>
@@ -68,9 +48,7 @@
         </div>
         <div class="adv-slot" data-filter="price" {% if not on_price %}hidden{% endif %}>
             <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the price filter">&times;</button><span class="slot-name">Price</span></span>
-            {# no range slider: prices run from 0.01 to five figures with almost
-               everything under 5, so a linear track spends 99% of its length on
-               cards nobody filters for #}
+            {# no slider: almost every price is under 5 and the rest run to five figures #}
             <span class="filter-prices" title="cards with no listed price are hidden by any price filter">
                 <input type="number" name="pmin" min="0" step="0.01" placeholder="0.00" aria-label="minimum price" value="{{ request.args.get('pmin', '') }}">
                 to <input type="number" name="pmax" min="0" step="0.01" placeholder="any" aria-label="maximum price" value="{{ request.args.get('pmax', '') }}">
@@ -84,9 +62,7 @@
                 to <input type="number" name="mvmax" min="0" max="20" step="1" placeholder="20" aria-label="maximum mana value" value="{{ request.args.get('mvmax', '') }}">
             </span>
         </div>
-        {# the only filter here running on OPINION rather than on what a card
-           does, so the slot says where the number comes from. 0 to 3 is the
-           real range of the survey #}
+        {# 0 to 3 is the real range of the survey #}
         <div class="adv-slot" data-filter="salt" {% if not on_salt %}hidden{% endif %}>
             <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the salt filter">&times;</button><span class="slot-name"><i class="salt-mark" aria-hidden="true"></i>Salt</span></span>
             <span class="filter-prices" title="edhrec's salt survey: how much players dislike facing a card, 0 to about 3. anything over 1 is genuinely disliked, and only 2% of cards get there. cards nobody voted on are hidden by any salt filter">
@@ -94,15 +70,12 @@
                 to <input type="number" name="smax" min="0" max="4" step="0.1" placeholder="any" aria-label="maximum salt" value="{{ request.args.get('smax', '') }}">
             </span>
         </div>
-        {# every type a card answers to counts, so an Artifact Creature shows
-           for Artifact, for Creature, and for both together #}
         <div class="adv-slot" data-filter="type" {% if not on_type %}hidden{% endif %}>
             <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the type filter">&times;</button><span class="slot-name">Type</span></span>
             <span class="filter-types" role="group" aria-label="card types, any picked type matches">
                 {% for t in types %}
                 <label class="type-toggle"><input type="checkbox" name="type" value="{{ t }}" {% if t in request.args.getlist('type') %}checked{% endif %}>{{ t }}</label>
                 {% endfor %}
-                {# an empty type filter is a real state, not a broken one #}
                 <span class="type-note" {% if on_type %}hidden{% endif %}>nothing picked, so any type matches</span>
             </span>
         </div>
@@ -117,14 +90,9 @@
     </div>
 </details>
 <script>
-/*
-    a slot off the page is switched off for real: its inputs are disabled, so
-    they stay out of the query string and out of /unique's FormData. a filter
-    must never apply from somewhere you cannot see it
-*/
+//a hidden slot is disabled, so it stays out of the query string and /unique's FormData
 (function() {
-    //the <details> this script sits directly after, so the include stays self
-    //contained on both pages that pull it in
+    //the <details> just above, so this works on every page that includes it
     var fold = document.currentScript.previousElementSibling;
     var slots = {};
     fold.querySelectorAll(".adv-slot").forEach(function(slot) {
@@ -138,7 +106,6 @@
         });
     }
 
-    //with all of them on the page the row has nothing left to offer
     function refreshAdd() {
         var row = fold.querySelector(".adv-add");
         if (row) {
@@ -160,15 +127,10 @@
         };
     });
 
-    /*
-        escape closes the panel, and so does a click outside it. neither resets
-        anything: every control keeps its value, the panel is only folded away
-    */
     document.addEventListener("keydown", function(e) {
         if (e.key == "Escape" && fold.open) {
             fold.open = false;
-            //back to the summary, or a keyboard user is dropped at the top of
-            //the document
+            //or a keyboard user lands at the top of the page
             fold.querySelector("summary").focus();
         }
     });
@@ -179,7 +141,6 @@
         }
     });
 
-    //the note shows only while nothing is picked
     var types = fold.querySelector(".filter-types");
 
     function labelTypes() {
@@ -197,8 +158,7 @@
     fold.querySelectorAll(".slot-off").forEach(function(btn) {
         btn.onclick = function() {
             var slot = btn.closest(".adv-slot");
-            //cleared as well as hidden, or a stale value comes back the next
-            //time the filter is added
+            //cleared too, or the old value comes back with the filter
             slot.querySelectorAll("input").forEach(function(el) {
                 if (el.type == "checkbox") {
                     el.checked = false;
@@ -208,8 +168,7 @@
             });
             slot.hidden = true;
             setEnabled(slot, false);
-            //the note reads off those checkboxes, so it has to hear about the
-            //clearing or it keeps claiming a filter that is gone
+            //clearing a box from a script fires no change event
             labelTypes();
             var add = fold.querySelector('.slot-on[data-add="' + slot.dataset.filter + '"]');
             if (add) {
