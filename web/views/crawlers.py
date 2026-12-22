@@ -6,6 +6,8 @@ from urllib.parse import quote
 from flask import Blueprint, Response, abort, request
 
 from db import pool
+from logic.precon_board import precon_board
+from logic.precon_metrics import PRECON_DEFAULT, PRECON_SORTS
 
 bp = Blueprint("crawlers", __name__)
 
@@ -78,10 +80,6 @@ def urlset(rows):
 
 
 def page_locs():
-    #app.py registers this blueprint, so importing it up top closes the circle.
-    #once per sitemap build, which is a request a day at most
-    from app import PRECON_SORTS, PRECON_DEFAULT, precon_board
-
     root = request.url_root
     locs = [root + p for p in ("", "unique", "custom", "deck", "precons", "guide", "privacy", "support")]
     #every ranking is its own page answering its own question, so all ten are
@@ -235,6 +233,4 @@ def card_total():
 def precon_total():
     #the same board /precons ranks, so the file cannot claim a count the site
     #does not show. cached an hour at its own end
-    from app import precon_board
-
     return len(precon_board())

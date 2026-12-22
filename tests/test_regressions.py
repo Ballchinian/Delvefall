@@ -12,7 +12,9 @@ import pytest
 import app
 from logic.cards import CARD_FIELDS
 from logic.concepts import concept_between
+from logic.deck_figures import DECK_EVIDENCE_MAX, metric_cards
 from logic.similar import find_similar
+from logic.swaps import swap_candidates
 import seed
 from conftest import needs_db
 
@@ -92,8 +94,8 @@ class TestDeckPanelsReadBothEnds:
 
     def test_the_bottom_end_is_the_real_bottom(self, conn):
         ids = [seed.deck_id(i) for i in range(seed.DECK_FILLER)]
-        rows = app.metric_cards(conn, ids, "salt", "usd")
-        assert len(rows) == app.DECK_EVIDENCE_MAX * 2
+        rows = metric_cards(conn, ids, "salt", "usd")
+        assert len(rows) == DECK_EVIDENCE_MAX * 2
 
         true_mildest = conn.execute("""
             SELECT name FROM cards WHERE oracle_id = ANY(%s::uuid[]) AND salt IS NOT NULL
@@ -103,7 +105,7 @@ class TestDeckPanelsReadBothEnds:
 
     def test_the_top_end_is_still_the_top(self, conn):
         ids = [seed.deck_id(i) for i in range(seed.DECK_FILLER)]
-        rows = app.metric_cards(conn, ids, "salt", "usd")
+        rows = metric_cards(conn, ids, "salt", "usd")
         saltiest = conn.execute("""
             SELECT name FROM cards WHERE oracle_id = ANY(%s::uuid[]) AND salt IS NOT NULL
             ORDER BY salt DESC, name LIMIT 1
@@ -113,7 +115,7 @@ class TestDeckPanelsReadBothEnds:
     def test_a_small_deck_keeps_everything(self, conn):
         #the cheap case: the two slices overlap and nothing is dropped
         ids = [seed.deck_id(i) for i in range(10)]
-        rows = app.metric_cards(conn, ids, "salt", "usd")
+        rows = metric_cards(conn, ids, "salt", "usd")
         assert len(rows) == 10
 
 
@@ -171,7 +173,7 @@ class TestSwapToolAlwaysAnswers:
         return dict(row)
 
     def test_it_suggests_with_the_tags_on(self, conn):
-        cards, _, _ = app.swap_candidates(conn, self.anchor(conn), [seed.ANCHOR], None,
+        cards, _, _ = swap_candidates(conn, self.anchor(conn), [seed.ANCHOR], None,
                                           "salt", "asc", currency="usd")
         assert [c["name"] for c in cards] == ["Fixture Cousin"]
         assert cards[0]["blended"] is True
@@ -179,7 +181,7 @@ class TestSwapToolAlwaysAnswers:
     def test_it_still_suggests_with_every_tag_dropped(self, conn):
         dropped = [t["tag"] for t in conn.execute(
             "SELECT tag FROM card_tags WHERE oracle_id = %s", (seed.ANCHOR,)).fetchall()]
-        cards, _, _ = app.swap_candidates(conn, self.anchor(conn), [seed.ANCHOR], None,
+        cards, _, _ = swap_candidates(conn, self.anchor(conn), [seed.ANCHOR], None,
                                           "salt", "asc", currency="usd", dropped=dropped)
         #it used to be zero, which the page showed as "no suggestions"
         assert [c["name"] for c in cards] == ["Fixture Cousin"]
@@ -187,7 +189,7 @@ class TestSwapToolAlwaysAnswers:
     def test_and_says_it_did_not_blend(self, conn):
         dropped = [t["tag"] for t in conn.execute(
             "SELECT tag FROM card_tags WHERE oracle_id = %s", (seed.ANCHOR,)).fetchall()]
-        cards, _, _ = app.swap_candidates(conn, self.anchor(conn), [seed.ANCHOR], None,
+        cards, _, _ = swap_candidates(conn, self.anchor(conn), [seed.ANCHOR], None,
                                           "salt", "asc", currency="usd", dropped=dropped)
         #the tooltip must not claim a blend that never happened
         assert cards[0]["blended"] is False

@@ -15,7 +15,7 @@
 import datetime
 
 #conftest's stub stands in for the pool, so this import costs no database
-import app
+from logic.deck_standing import standing_band
 from logic.figures import (age_label, age_verdict, price_verdict, rank_label, rank_verdict,
                            salt_label, salt_verdict)
 
@@ -246,7 +246,7 @@ class TestStandingBand:
     #is a true and useless way to say 141st of 167
 
     def band(self, place, of):
-        return app.standing_band({"place": place, "of": of})
+        return standing_band({"place": place, "of": of})
 
     def test_the_best_deck_on_the_board_reads_from_the_top(self):
         #first of 167 is 0.6%, which ROUNDS to 1 on its own: the max(1, ...) in
