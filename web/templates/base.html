@@ -50,7 +50,9 @@
         {% block header %}
         <header>
             <div class="header-inner">
-                <a class="site-name" href="/">Delvefall</a>
+                <a class="site-name" href="/">
+                    <img src="{{ static_url('images/DelvefallLogoHeader.webp') }}" alt="" width="36" height="36">
+                    Delvefall</a>
                 {% block headersearch %}
                 {# no autofocus: space and the arrow keys would type instead of scroll #}
                 <form action="/search" method="get" class="search-form" autocomplete="off">
