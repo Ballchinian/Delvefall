@@ -3,7 +3,7 @@
 # 100% matched against the table has to read 100% typed into /custom.
 #
 # torch is NOT here: the Dockerfile installs the cpu wheel from pytorch's own
-# index first, the way update.yml does, so this file never pulls the 2gb+ cuda
+# index first, the way ingest/Dockerfile does, so this file never pulls the 2gb+ cuda
 # build. its version is pinned there, next to the index url that decides the
 # build.
 sentence-transformers==5.6.0

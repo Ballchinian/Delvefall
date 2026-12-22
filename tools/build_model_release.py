@@ -9,7 +9,7 @@
 #
 #run tools/check_embed_parity.py against the same folder FIRST. this script
 #checks that the files are there and the tar unpacks; it cannot tell one set of
-#weights from another, and the whole point of the release is that both runners
+#weights from another, and the whole point of the release is that both images
 #get the ones the table was embedded with.
 #
 #the tar is UNCOMPRESSED: safetensors is already dense float data and gzip

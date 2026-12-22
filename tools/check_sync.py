@@ -103,7 +103,7 @@ same("EMBED_PROMPT", assign_value("embed/app.py", "EMBED_PROMPT"),
      assign_value("ingest/update.py", "EMBED_PROMPT"),
      "between embed/app.py and ingest/update.py")
 
-#update.yml installs the cpu torch wheel by hand before the requirements step,
+#ingest/Dockerfile installs the cpu torch wheel by hand before the requirements step,
 #so the version is written down twice and only one of them is what the model
 #card was measured against. a disagreement embeds new lines with a different
 #torch than the table holds, and nothing anywhere says so
@@ -129,11 +129,10 @@ def torch_installed_by(path):
 
 
 ingest_torch = pinned("ingest/requirements.txt", "torch")
-#update.yml and the ingest image embed the daily new lines, the embed service's
+#the ingest image embeds the daily new lines, the embed service's
 #image embeds what a visitor types, and backfill.yml fills a trial column the
 #site can switch to. all of them have to be the torch the table was embedded with
-for path in (".github/workflows/update.yml", "ingest/Dockerfile", "embed/Dockerfile",
-             ".github/workflows/backfill.yml"):
+for path in ("ingest/Dockerfile", "embed/Dockerfile", ".github/workflows/backfill.yml"):
     same("the torch pin", torch_installed_by(path), ingest_torch,
          "between " + path + " and ingest/requirements.txt")
 

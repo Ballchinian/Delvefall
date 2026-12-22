@@ -243,8 +243,8 @@ class TestTheSwapOnlyHappensOverWhatWasCopied:
 class TestTheIngestAndTheToolTakeTurns:
 
     def test_the_tool_refuses_while_the_ingest_holds_the_lock(self, conn):
-        #the clock cannot be the guard: update.yml asks for 9 utc and github has
-        #started it anywhere from 12:43 to 15:46
+        #the clock cannot be the guard: a run started by hand, or one that
+        #overruns, lands at any hour
         import psycopg
 
         from common import locks

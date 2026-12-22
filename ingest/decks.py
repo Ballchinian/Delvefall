@@ -241,7 +241,7 @@ def main():
         #the version marker only goes in when EVERY deck landed, that being the
         #whole claim it makes. the cost of leaving it out is tomorrow
         #redownloading all 190 files, twenty seconds of small requests next to
-        #the two gigabytes this workflow already pulls. a file broken at
+        #the two gigabytes this job already pulls. a file broken at
         #mtgjson's end repeats that nightly, which is the right way round: the
         #log names the deck every time instead of the board quietly being wrong
         if missed:

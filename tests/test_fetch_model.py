@@ -1,7 +1,6 @@
 #embed/fetch_model.py is where both halves of the site get their weights: the
-#daily ingest unpacks the release on a github runner, and the model service's
-#image is built from the same tar, so a card has to read the same percent on
-#both.
+#daily ingest's image and the model service's are built from the same tar, so a
+#card has to read the same percent on both.
 #
 #the failure it has to survive is a body that arrives short and raises nothing.
 #python's http client returns what it got, so a cut download only shows up as a

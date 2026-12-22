@@ -47,8 +47,7 @@ Everything lives in a Postgres database with the pgvector extension. The embeddi
 | --- | --- |
 | `web/` | The Flask site. Talks to Postgres, needs no torch, no giant files, barely any memory |
 | `ingest/` | The update pipeline. Downloads Scryfall's bulk data, embeds whatever is new or changed, writes it to the database |
-| `.github/workflows/update.yml` | Runs the pipeline every day on GitHub Actions so the heavy dependencies never go near the web server |
-| `ingest/Dockerfile` | The same pipeline as a Railway scheduled job. The service builds from the repo root with `RAILWAY_DOCKERFILE_PATH=ingest/Dockerfile`, runs at `0 11 * * *` because Scryfall publishes its files just after 10:00 and 22:00 UTC, and never restarts on failure |
+| `ingest/Dockerfile` | Runs the pipeline every day as a Railway scheduled job of its own, so the heavy dependencies never go near the web server. The service builds from the repo root with `RAILWAY_DOCKERFILE_PATH=ingest/Dockerfile`, runs at `0 11 * * *` because Scryfall publishes its files just after 10:00 and 22:00 UTC, and never restarts on failure |
 
 `common/` holds what both sides share: the database schema and the card cleaning helpers. `finetune/` is the embedding model project, with its own README.
 
@@ -87,7 +86,7 @@ That table carries **no index**, which is measured rather than skipped. The obvi
 
 **Three** count visitors without keeping anything that points back at one: `visit_salt` holds the day's secret, `visit_seen` the one way fingerprints made with it and what each one did that day, and `visit_daily` the frozen counts that are all that survive the day.
 
-Two derived columns power the unique cards page. `lines.nn_sim` is each line's nearest neighbor similarity (how close the closest line on any *other* card gets), and `cards.uniqueness` is 1 minus the card's most isolated line's `nn_sim`, so a card with Flying plus one ability nobody else has still counts as unique. The ingest recomputes them from scratch whenever lines change, never incrementally: a new card can make an old card less unique and a deleted card can make its neighbors more unique, so patching only changed rows would quietly rot the scores. The all-pairs math runs as one numpy matrix multiply on the Actions runner (about a minute) instead of ~31k pgvector scans against a busy production database (hours).
+Two derived columns power the unique cards page. `lines.nn_sim` is each line's nearest neighbor similarity (how close the closest line on any *other* card gets), and `cards.uniqueness` is 1 minus the card's most isolated line's `nn_sim`, so a card with Flying plus one ability nobody else has still counts as unique. The ingest recomputes them from scratch whenever lines change, never incrementally: a new card can make an old card less unique and a deleted card can make its neighbors more unique, so patching only changed rows would quietly rot the scores. The all-pairs math runs as one numpy matrix multiply inside the ingest (about a minute) instead of ~31k pgvector scans against a busy production database (hours).
 
 The page ranks on the average of `cards.uniqueness` and `cards.concept_uniqueness`, the same measure taken over tags. A card with no tags has no concept score, so it ranks on rules text alone rather than scoring zero, the same rule a search follows for a tagless line. What gets printed is a standing rather than that average, whose top is 0.52: a rank in the top 100, the same numbers the list on the page carries, otherwise the share of commander-legal cards a card beats, floored so 101st of 31,295 reads 99.6% rather than rounding up to 99.7%. It is counted per request (a 26ms scan) rather than stored, because two separate pipelines write the two scores. The scores are 32-bit floats, so a card whose every line and tag exists elsewhere lands a step either side of zero, and everything under 1e-6 counts as one tie: about 4,400 cards, printed with no number at all.
 
@@ -165,7 +164,7 @@ A review page at `/admin?key=...` (it exists only when `ADMIN_KEY` is set on the
 - **Database:** Postgres + pgvector on Railway
 - **Frontend:** Jinja templates + vanilla JavaScript
 - **Similarity:** sentence-transformers (a fine tuned EmbeddingGemma), embedded at ingest time only
-- **Card data:** Scryfall bulk data (Oracle Cards), refreshed daily by GitHub Actions
+- **Card data:** Scryfall bulk data (Oracle Cards), refreshed daily by a Railway scheduled job
 
 ## A typical search
 
