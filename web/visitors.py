@@ -125,8 +125,8 @@ PAGE_ENDPOINTS = {"pages.home", "search.search", "unique.unique", "precons.preco
 #the four deck names are the POST half of those routes. their GET half is
 #deck_post_only, so a plain visit cannot reach them
 ACT_ENDPOINTS = {"search.suggest", "search.more", "unique.unique_cards",
-                 "deck.deck_found", "feedback", "deck.deck_open", "deck.deck_view",
-                 "deck.deck_read", "swap.deck_swap",
+                 "deck.deck_found", "feedback.feedback", "deck.deck_open",
+                 "deck.deck_view", "deck.deck_read", "swap.deck_swap",
                  #the POST that scores a typed card and the one behind its Load
                  #more. custom.custom_wake is in NEITHER: it fires on the first
                  #focus of the textarea, before anybody has done anything

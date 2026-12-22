@@ -13,18 +13,18 @@ import os
 import numpy as np
 import pytest
 
-import app
+from views.admin import PARITY_EVERY, parity_due
 import model_client
 from conftest import ROOT
 
 
 def admin_route():
-    with open(os.path.join(ROOT, "web", "app.py"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "web", "views", "admin.py"), encoding="utf-8") as f:
         tree = ast.parse(f.read())
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef) and node.name == "admin":
             return node
-    raise AssertionError("web/app.py has no admin route to check")
+    raise AssertionError("web/views/admin.py has no admin route to check")
 
 
 def pool_blocks(fn):
@@ -184,20 +184,20 @@ class TestParityIsNotAskedOnEveryLoad:
             return self.now
 
     def test_the_first_load_asks(self, monkeypatch):
-        monkeypatch.setattr(app, "_parity", {"model": None, "at": 0.0})
-        assert app.parity_due(False)
+        monkeypatch.setattr("views.admin._parity", {"model": None, "at": 0.0})
+        assert parity_due(False)
 
     def test_a_reload_inside_the_interval_does_not(self, monkeypatch):
-        monkeypatch.setattr(app, "_parity", {"model": {"ok": True}, "at": 1000.0})
-        monkeypatch.setattr(app, "time", self.Clock(1000.0 + app.PARITY_EVERY - 1))
-        assert not app.parity_due(False)
+        monkeypatch.setattr("views.admin._parity", {"model": {"ok": True}, "at": 1000.0})
+        monkeypatch.setattr("views.admin.time", self.Clock(1000.0 + PARITY_EVERY - 1))
+        assert not parity_due(False)
 
     def test_asking_by_hand_always_does(self, monkeypatch):
-        monkeypatch.setattr(app, "_parity", {"model": {"ok": True}, "at": 1000.0})
-        monkeypatch.setattr(app, "time", self.Clock(1001.0))
-        assert app.parity_due(True)
+        monkeypatch.setattr("views.admin._parity", {"model": {"ok": True}, "at": 1000.0})
+        monkeypatch.setattr("views.admin.time", self.Clock(1001.0))
+        assert parity_due(True)
 
     def test_an_old_answer_is_asked_again(self, monkeypatch):
-        monkeypatch.setattr(app, "_parity", {"model": {"ok": True}, "at": 1000.0})
-        monkeypatch.setattr(app, "time", self.Clock(1000.0 + app.PARITY_EVERY))
-        assert app.parity_due(False)
+        monkeypatch.setattr("views.admin._parity", {"model": {"ok": True}, "at": 1000.0})
+        monkeypatch.setattr("views.admin.time", self.Clock(1000.0 + PARITY_EVERY))
+        assert parity_due(False)
