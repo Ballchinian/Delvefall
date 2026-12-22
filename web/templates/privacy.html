@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/outside.html" import outside %}
 
 {% block title %}Privacy - Delvefall{% endblock %}
 
@@ -73,7 +74,7 @@
     to anybody else.</p>
 
     <h2>Other services</h2>
-    <p>Card names, images and prices come from <a href="https://scryfall.com">Scryfall</a>,
+    <p>Card names, images and prices come from {{ outside("https://scryfall.com", "Scryfall") }},
     and card images load directly from Scryfall when you view a page. The site is hosted on
     Railway and its domain runs through Cloudflare, both of which process requests in order to
     serve the site. Nothing about your visits is sold or shared for advertising.</p>

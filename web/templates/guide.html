@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/outside.html" import outside %}
 {% import "partials/jsonld.html" as jsonld %}
 
 {% block title %}Find similar MTG cards without Scryfall syntax - Delvefall{% endblock %}
@@ -89,8 +90,7 @@
     the effect, guess the wording every other card uses for the same thing, and write the
     search anyway. Here you type the name. So it's less an alternative to Scryfall than a
     different question asked of the same cards: the card data and images are Scryfall's,
-    the concept tags are <a href="https://tagger.scryfall.com" target="_blank" rel="noopener">Scryfall
-    Tagger's</a>, and every result links back.</p>
+    the concept tags are {{ outside("https://tagger.scryfall.com", "Scryfall Tagger's") }}, and every result links back.</p>
 
     <h2 id="filters">Filters</h2>
     <p>The whole vocabulary:</p>
@@ -105,8 +105,7 @@
             <code>price&lt;5</code> whichever currency the switch shows,
             <code>mv&lt;=2</code> <code>cmc=4</code> mana value</li>
         <li><code>salt&gt;=1.5</code> how much players dislike facing a card, from
-            <a href="https://edhrec.com/top/salt" target="_blank" rel="noopener">EDHREC's
-            salt survey</a>. 0 to about 3, and only 2% of cards pass 1</li>
+            {{ outside("https://edhrec.com/top/salt", "EDHREC's salt survey") }}. 0 to about 3, and only 2% of cards pass 1</li>
         <li><code>is:dfc</code> two-sided cards, <code>is:split</code>
             <code>is:mdfc</code> <code>is:saga</code> and other layouts,
             <code>is:gamechanger</code> the commander watchlist</li>

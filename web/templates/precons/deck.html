@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/outside.html" import outside %}
 {% import "partials/deckways.html" as ways with context %}
 {% import "partials/jsonld.html" as jsonld %}
 
@@ -27,8 +28,7 @@
             {% if is_new %}<span class="precon-new"
                 title="published inside the last year, so its salt, price and play rate are all still settling">new</span>{% endif %}
             {% if deck.source %}
-            &middot; <a class="precon-source" href="{{ deck.source }}" target="_blank" rel="noopener"
-                aria-label="official decklist for {{ deck.name }} (opens in a new tab)">official decklist</a>
+            &middot; {{ outside(deck.source, "official decklist", " for " ~ deck.name, "precon-source") }}
             {% endif %}
             &middot; {{ counted }} cards
         </p>

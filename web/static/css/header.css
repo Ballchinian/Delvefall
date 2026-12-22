@@ -110,19 +110,6 @@ body > header {
     background: var(--plum);
 }
 
-.header-links a[target="_blank"]::after,
-.nav-menu-panel a[target="_blank"]::after {
-    content: "";
-    display: inline-block;
-    width: 0.72em;
-    height: 0.72em;
-    margin-left: 5px;
-    vertical-align: -0.04em;
-    background: currentColor;
-    -webkit-mask: var(--external) center / contain no-repeat;
-    mask: var(--external) center / contain no-repeat;
-}
-
 .suggestion {
     padding: 10px 14px;
     font-size: 16px;

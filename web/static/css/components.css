@@ -113,6 +113,15 @@
     text-align: left;
 }
 
+/* a word joiner, so the mark never wraps onto a line of its own */
+a[target="_blank"]::after {
+    content: "\2060";
+    padding-left: 1em;
+    background: currentColor;
+    -webkit-mask: var(--external) right center / 0.8em no-repeat;
+    mask: var(--external) right center / 0.8em no-repeat;
+}
+
 .row {
     display: flex;
     flex-wrap: wrap;
