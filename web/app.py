@@ -11,36 +11,31 @@ import uuid
 import json
 import random
 import hashlib
-import secrets
 import datetime
 import threading
 import urllib.request
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 from concurrent.futures import ThreadPoolExecutor
 
-from flask import (Flask, render_template, request, redirect, abort, make_response, url_for,
-                   Response, send_from_directory)
+from flask import (Flask, abort, make_response, redirect, render_template, request,
+                   send_from_directory, url_for)
 from flask_compress import Compress
-from markupsafe import Markup, escape
+from markupsafe import escape, Markup
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import safe_join
 import rcssmin
 import rjsmin
 
 from db import pool
-from prefix_words import PREFIX_WORDS
-#the copies web/ does not own, kept in one file so tools/check_sync.py has one
-#place to compare against the rest of the repo. see mirror.py for the list
 import mirror
-from mirror import (REMINDER_KEYWORDS, reminder_is_the_rule, clean_line, line_weight,
-                    EMBED_COLUMNS, embed_column, EMBED_COL, EMBED_TYPE,
-                    concept_display, concept_raw_gate, mech_display)
-#who a visitor is for a day, without keeping anything that says who they are.
-#the report limiter and the import limiter identify people through this too
+from mirror import (EMBED_COL, EMBED_TYPE, clean_line, concept_display, concept_raw_gate,
+                    line_weight, mech_display)
 import visitors
-from visitors import client_ip, visitor_token, usage_row, SPLIT_COUNTS, _utc_day
-#the model runs in a service of its own, embed/. this is the client
+from visitors import SPLIT_COUNTS, _utc_day, client_ip, usage_row, visitor_token
 import model_client
+#creates any missing table as it loads
+from logic import boot
+from logic.boot import TAG_VEC_WIDTH
 from logic.deck_import import IMPORT_AGENT, import_allowed, import_site, import_token
 from logic.decklist import (DECK_MAX_CARDS, DECK_MAX_CHARS, DECK_TRAILING_NUM, deck_norm,
                             parse_commanders, parse_decklist)
@@ -257,170 +252,6 @@ def cost_colour(cost):
         return "c"
     return colours.pop().lower() if len(colours) == 1 else "m"
 
-#every statement in the block below takes a lock on a table, and on 09-22 that
-#took the whole site down: an ingest step hung with its transaction open, both
-#gunicorn workers queued behind it at boot, and nothing was served at all. with a
-#timeout a locked table costs one skipped statement instead, and every statement
-#here is IF NOT EXISTS, so the next boot applies what this one left.
-#
-#one second, because nineteen statements each waiting their turn has to finish
-#well inside gunicorn's 30s timeout, which kills a worker that slow to boot and
-#starts another one behind the same lock. a statement that would have been
-#granted at 1.2s is not worth that risk: nothing here has ever had to wait.
-#one transaction each, so waiting on one table never holds another: nothing in
-#the block may open one first, or every boot_ddl after it is a savepoint inside
-#it and its locks are held to the end of the block
-BOOT_LOCK_TIMEOUT = "1s"
-
-
-def boot_ddl(conn, sql):
-    #SET LOCAL, so the timeout ends with the transaction rather than riding back
-    #into the pool, where a search that waited a second would be a 500 on a page
-    #that was only busy
-    try:
-        with conn.transaction():
-            conn.execute("SET LOCAL lock_timeout = '" + BOOT_LOCK_TIMEOUT + "'")
-            conn.execute(sql)
-    except Exception as e:
-        #55P03 is lock_not_available, read off the error rather than caught as
-        #psycopg.errors.LockNotAvailable: importing the driver here would put it
-        #back in the pure test suite, which runs without one on purpose
-        if getattr(e, "sqlstate", None) != "55P03":
-            raise
-        print("boot: skipped a locked " + " ".join(sql.split())[:60] + "...", flush=True)
-
-
-def boot_column(conn, table, column, sql):
-    #ADD COLUMN IF NOT EXISTS takes ACCESS EXCLUSIVE even when the column is
-    #already there, so every boot queued behind any open read of the table, and
-    #every search behind the boot. the catalog is asked first, in a transaction of
-    #its own so the ALTER after it is not a savepoint
-    with conn.transaction():
-        there = conn.execute("""
-            SELECT 1 FROM pg_attribute
-            WHERE attrelid = to_regclass(%s) AND attname = %s AND NOT attisdropped
-        """, (table, column)).fetchone()
-    if not there:
-        boot_ddl(conn, sql)
-
-
-#user reports from the results page (see the /feedback route). the table
-#really lives in common/schema.sql, but that file ships with the ingest and
-#railway only deploys the web folder, so the web app makes sure its own
-#table exists, same reasoning as clean_line being copied below. names are
-#snapshotted next to the ids because cards can vanish from the cards table
-#before a report gets reviewed, and no foreign keys for the same reason
-with pool.connection() as _conn:
-    boot_ddl(_conn, """
-        CREATE TABLE IF NOT EXISTS feedback (
-            id            bigserial PRIMARY KEY,
-            kind          text NOT NULL,
-            anchor_id     uuid NOT NULL,
-            anchor_name   text NOT NULL,
-            expected_id   uuid,
-            expected_name text,
-            got_id        uuid,
-            got_name      text,
-            expected_pct  int,
-            got_pct       int,
-            reason        text NOT NULL DEFAULT '',
-            picked_lines  text NOT NULL DEFAULT '',
-            filters       text NOT NULL DEFAULT '',
-            embed_model   text NOT NULL DEFAULT '',
-            ip            text NOT NULL DEFAULT '',
-            status        text NOT NULL DEFAULT 'pending',
-            created_at    timestamptz DEFAULT now()
-        )
-    """)
-    #a 'tag' report's subject is a slug rather than a second card, so it needs a
-    #column the CREATE above does not carry. an ALTER here as well as in
-    #schema.sql, because a database the ingest has never touched only gets what
-    #this block asks for. without it /feedback 500s on a tag report and /admin
-    #500s reading the column back
-    boot_column(_conn, "feedback", "tag", "ALTER TABLE feedback ADD COLUMN IF NOT EXISTS tag text NOT NULL DEFAULT ''")
-    #also in schema.sql, and also here because railway only deploys web/. what
-    #each holds is at todays_salt/count_visit below
-    #also in schema.sql. here as well because railway deploys web/ ON PUSH and the
-    #ingest runs once a day: without this every precon page 500s on the column in
-    #between. true means "show the link", so a database waiting for its first
-    #check behaves exactly as it did before the column existed
-    boot_column(_conn, "decks", "source_ok",
-                "ALTER TABLE decks ADD COLUMN IF NOT EXISTS source_ok boolean NOT NULL DEFAULT true")
-    boot_ddl(_conn, "CREATE TABLE IF NOT EXISTS visit_salt (day date PRIMARY KEY, salt text NOT NULL)")
-    boot_ddl(_conn, """CREATE TABLE IF NOT EXISTS visit_seen (
-        day   date NOT NULL,
-        token text NOT NULL,
-        bot   boolean NOT NULL DEFAULT false,
-        html  boolean NOT NULL DEFAULT true,
-        font  boolean NOT NULL DEFAULT false,
-        act   boolean NOT NULL DEFAULT false,
-        crawl boolean NOT NULL DEFAULT false,
-        lies  boolean NOT NULL DEFAULT false,
-        PRIMARY KEY (day, token)
-    )""")
-    boot_ddl(_conn, """CREATE TABLE IF NOT EXISTS visit_daily (
-        day        date PRIMARY KEY,
-        uniques    int NOT NULL,
-        bots       int NOT NULL DEFAULT 0,
-        suspect_n  int,
-        acted_n    int,
-        rendered_n int
-    )""")
-    #the CREATEs reach a virgin database only, so a table that already exists
-    #needs the column added the way feedback.tag is above
-    boot_column(_conn, "visit_seen", "bot",
-                "ALTER TABLE visit_seen ADD COLUMN IF NOT EXISTS bot boolean NOT NULL DEFAULT false")
-    boot_column(_conn, "visit_daily", "bots",
-                "ALTER TABLE visit_daily ADD COLUMN IF NOT EXISTS bots int NOT NULL DEFAULT 0")
-    #html DEFAULTS TRUE: every row already in the table was written by a counter
-    #that only ever counted page views, so the default is what those rows are
-    boot_column(_conn, "visit_seen", "html",
-                "ALTER TABLE visit_seen ADD COLUMN IF NOT EXISTS html boolean NOT NULL DEFAULT true")
-    for _flag in ("font", "act", "crawl", "lies"):
-        boot_column(_conn, "visit_seen", _flag, "ALTER TABLE visit_seen ADD COLUMN IF NOT EXISTS " +
-                    _flag + " boolean NOT NULL DEFAULT false")
-    #no default, so NULL means "the day was over before this was measured" and 0
-    #means the day had none. a default would make those two the same number
-    for _split in ("suspect_n", "acted_n", "rendered_n"):
-        boot_column(_conn, "visit_daily", _split,
-                    "ALTER TABLE visit_daily ADD COLUMN IF NOT EXISTS " + _split + " int")
-    #/privacy says an ip address is never stored, so any row still holding one has
-    #to go. LENGTH tells them apart with nothing left over: a token is a sha256
-    #hex digest, exactly 64 characters, and no address of either family reaches
-    #that. the rate limit only looks an hour back, so clearing them costs nothing.
-    #here as well as in schema.sql, so it lands on the next deploy rather than
-    #waiting for an ingest. after the first run it matches no rows
-    boot_ddl(_conn, "UPDATE feedback SET ip = '' WHERE ip <> '' AND length(ip) <> 64")
-    #also in schema.sql, and also here because railway deploys web/ ON PUSH while
-    #the ingest waits for its daily run: without it every /custom 500s on the chip query in
-    #between. tools/load_tag_probe.py is what fills it, so empty is the normal
-    #state until that has run and the page simply shows no chips
-    boot_ddl(_conn, """CREATE TABLE IF NOT EXISTS tag_probe (
-        tag    text PRIMARY KEY,
-        w      vector(768),
-        b      real,
-        banned boolean NOT NULL DEFAULT false,
-        types  jsonb NOT NULL DEFAULT '{}'
-    )""")
-    #the sitemap's lastmod reads this column, and web deploys on push while the
-    #ingest waits for its daily run: without it here every sitemap-cards part 500s in
-    #between. it only makes the column EXIST, update.py is what fills it.
-    #IF EXISTS on the table because cards belongs to the ingest, and a database it
-    #has never touched has no such table to alter
-    boot_column(_conn, "cards", "text_changed_at",
-                "ALTER TABLE IF EXISTS cards ADD COLUMN IF NOT EXISTS text_changed_at timestamptz")
-    #LAST, being a read: it opens a transaction, see BOOT_LOCK_TIMEOUT.
-    #the width card_tag_vecs.vec declares. pgvector refuses to compare two
-    #sparsevecs of different widths, so every anchor this app builds has to say
-    #the same number the stored vectors do. read rather than repeated, because a
-    #copy here would be a second source of truth that nothing checks, and the
-    #failure it produces is a 500 on every search. the fallback matches
-    #schema.sql and only ever applies to the test stub, which answers nothing
-    _row = _conn.execute("""
-        SELECT atttypmod FROM pg_attribute
-        WHERE attrelid = to_regclass('card_tag_vecs') AND attname = 'vec'
-    """).fetchone()
-    TAG_VEC_WIDTH = _row["atttypmod"] if _row else 8192
 
 #the review page at /admin only exists when this is set in the environment
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
@@ -454,8 +285,11 @@ UNIQUE_PAGE = 1
 #top of the concepts axis is one card at 100, then 83, 81, then a crowd at 67, and
 #an unbounded "top 25" there deals a 67 and a 100 in the same breath
 UNIQUE_BAND = 0.05
+
 UNIQUE_MIN_POOL = 25
+
 UNIQUE_MAX_DROP = 0.08
+
 UNIQUE_WINDOW = 80
 
 
@@ -543,6 +377,7 @@ def unique_words(rank, below, total):
 #a database whose line_tags was never built: picking a line moves the rules-text
 #side only, and the concepts side reads the whole card
 LINE_TAGS = os.environ.get("LINE_TAGS", "1").strip().lower() not in ("0", "false", "off", "no", "")
+
 
 @app.context_processor
 def feature_flags():
@@ -1398,6 +1233,7 @@ def filter_sql(filters):
 #(or halving) and a real gap in money, because 25p against 10p is 2.5x and
 #nobody would call it much more expensive
 PRICE_MUCH_RATIO = 2.0
+
 PRICE_MUCH_GAP = 1.0
 
 #edhrec ranks are ordinal over the whole format, so two cards 40 places apart
@@ -1437,6 +1273,7 @@ def rank_verdict(rank, anchor):
 #nothing. the pool's whole interquartile range is 0.31, so 0.4 is a gap wider
 #than the middle half of every card in the game
 SALT_BAND = 0.1
+
 SALT_MUCH_GAP = 0.4
 
 #a year is the unit two cards are contemporary in: four sets a year means a six
@@ -1937,9 +1774,11 @@ def home():
 #them. past it the oldest go, which is the trail behind the crawler rather than
 #the cards people are reading
 CARD_PAGE_TTL = 3600
+
 CARD_PAGE_MAX = 200
 
 _card_pages = {}
+
 _card_page_lock = threading.Lock()
 
 
@@ -2541,13 +2380,16 @@ PRECON_METRICS = [
 #gain a reading on one page and not the other, which is the drift the single
 #PRECON_SORTS list was there to prevent in the first place
 PRECON_SORTS = []
+
 for _m in PRECON_METRICS:
     for _d in ("desc", "asc"):
         PRECON_SORTS.append(dict(_m[_d], dir=_d, metric=_m,
                                  figure=_m["figure"], drivers=_m["drivers"],
                                  decimals=_m["decimals"], cards=_m["cards"],
                                  means=_m["means"], settling=_m["settling"]))
+
 PRECON_SORT_BY_KEY = {s["key"]: s for s in PRECON_SORTS}
+
 #the default reading of each metric, which is what the detail pages open on and
 #what an unqualified link means
 PRECON_DEFAULT = PRECON_SORTS[0]
@@ -2573,6 +2415,7 @@ def figure_units(key, cur):
     #hash that says "rank" everywhere else on the site
     return ({"price": CURRENCY_SIGNS[cur], "played": "#"}.get(key, ""),
             " years" if key == "age" else "")
+
 
 #same shape as the seed cache: the board is identical for everyone and only
 #moves when the ingest reruns, so it is worth an hour of not asking.
@@ -3159,6 +3002,7 @@ def deck_did():
 #missed six cards
 PARTNER_KEYWORDS = ("Partner", "Choose a Background", "Doctor's companion",
                     "Friends forever")
+
 PARTNER_LINE = re.compile(r"(?:^|\n)(?:" + "|".join(PARTNER_KEYWORDS) +
                           r")(?=[ ,.:—-]|$)", re.I)
 
@@ -3619,6 +3463,7 @@ def deck_colors(conn, oracle_ids):
     """, ([str(o) for o in oracle_ids],)).fetchone()
     return (row["letters"] or "") if row else ""
 
+
 #the SAME four fields the search sort offers, read the same way: the direction
 #names the CONCEPT you want more of, never the column underneath. "best" is
 #absent, there being no such thing as moving a deck toward better matching.
@@ -3691,6 +3536,7 @@ SWAP_DEEP = 48
 #the very end, so holding 48 costs one bigger json and no extra database work.
 #twelve is the batch every other list on this site reveals at a time
 SWAP_OFFER = 12
+
 SWAP_OFFER_DEEP = 48
 
 #similarity is on RULES TEXT, so a two mana rock and a six mana rock score
@@ -3707,9 +3553,12 @@ SWAP_OFFER_DEEP = 48
 #the two fives below are the same number by COINCIDENCE, not by rule, hence two
 #constants
 SWAP_MV_BAND = 2
+
 SWAP_MV_BAND_HIGH = 3
+
 #where the wider band starts
 SWAP_MV_HIGH = 5
+
 #the lowest mana value a card past that band can reach down to
 SWAP_MV_FLOOR = 5
 
@@ -3719,6 +3568,7 @@ def swap_mv_range(cmc):
     #still reaches down to one rather than being dragged up to five
     band = SWAP_MV_BAND if cmc <= SWAP_MV_HIGH else SWAP_MV_BAND_HIGH
     return min(cmc - band, SWAP_MV_FLOOR), cmc + band
+
 
 #how close to the card's OWN rarest line another has to be to be worth anchoring
 #on too. 0.9 keeps genuine second abilities and drops riders: one real ability
@@ -4620,6 +4470,7 @@ def feedback():
 #/admin reloads after every accept and reject. one answer serves a worker for
 #this long, and ?parity=1 asks again
 PARITY_EVERY = 900.0
+
 _parity = {"model": None, "at": 0.0}
 
 
@@ -4875,7 +4726,9 @@ def admin_act():
 #so this quietly handed back seven suggestions, or six. the spare four are free:
 #the LIMIT is where the index walk stops, and it is the same walk either way
 SUGGEST_SHOW = 8
+
 SUGGEST_ROWS = 12
+
 #the longest name in the table is 61 characters, both faces of Sidequest: Play
 #Blitzball. past this the box only feeds the trigram scan
 SUGGEST_MAX = 100
@@ -4923,21 +4776,9 @@ def page_broke(e):
     return render_template("error.html", heading="Something went wrong",
                            message="That one is our fault. Try it again in a moment."), 500
 
-
-#---- wiring ----
-#down here rather than beside the imports, because both of these reach back
-#into names this module defines: the visit counter's PAGE_ENDPOINTS are this
-#file's endpoints, and the sitemap reads the precon board out of it. by this
-#line everything they ask for exists.
-#
-#the counter goes on after force_canonical_host above, which is the order it
-#ran in before it moved out: a request that is about to be 301'd to the
-#canonical host should not be counted at its wrong-host address
+#after force_canonical_host, so a request about to be redirected is not counted
 visitors.register(app)
 app.register_blueprint(crawlers_bp)
-#and this one for a third reason: views/custom.py imports TIER_CUT,
-#similar_from_lines and the filter readers back out of here, inside its
-#functions, so the import only closes when a request arrives rather than here
 app.register_blueprint(custom_bp)
 
 

@@ -20,6 +20,7 @@ from common import concept
 import mirror
 #conftest's stub stands in for the pool, so this import costs no database
 import app
+from logic.boot import TAG_VEC_WIDTH
 
 
 ANCHORS = concept.CALIBRATION
@@ -162,7 +163,7 @@ class TestAnchorSparsevec:
         #pgvector refuses to compare two sparsevecs of different widths, so this
         #is the number that decides whether a search runs or 500s
         got = app.anchor_sparsevec(self.rows((1, 1.0)))
-        assert got.endswith("/" + str(app.TAG_VEC_WIDTH))
+        assert got.endswith("/" + str(TAG_VEC_WIDTH))
 
     def test_weights_survive_the_round_trip_exactly(self):
         #repr, not str: a float4 weight printed short comes back as a different
@@ -174,7 +175,7 @@ class TestAnchorSparsevec:
     def test_an_empty_anchor_is_still_a_legal_literal(self):
         #find_similar guards this case rather than querying with it (cosine
         #against a zero vector is NaN), but it must not raise on the way out
-        assert app.anchor_sparsevec([]) == "{}/" + str(app.TAG_VEC_WIDTH)
+        assert app.anchor_sparsevec([]) == "{}/" + str(TAG_VEC_WIDTH)
 
 
 class _Clock:

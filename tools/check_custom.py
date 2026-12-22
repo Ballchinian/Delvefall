@@ -76,12 +76,14 @@ def main():
     import visitors
     visitors.register = lambda app: None
     import app as web
+    from db import pool
+    from mirror import EMBED_COL
     from views.custom import Rejected, custom_score, read_custom
 
     with web.app.test_request_context("/custom"):
         filters = web.read_filters()
 
-    with web.pool.connection() as conn:
+    with pool.connection() as conn:
         if args.seed is not None:
             conn.execute("SELECT setseed(%s)", (args.seed / 2**31,))
         cards = conn.execute("""
@@ -118,13 +120,13 @@ def main():
         #2. the SAME function over the card's stored vectors, with the same
         #empty anchor. everything is held still except where the numbers came
         #from, so a difference is the embedding and nothing else
-        with web.pool.connection() as conn:
+        with pool.connection() as conn:
             qlines = conn.execute("""
-                SELECT l.line_text, l.""" + web.EMBED_COL + """ AS embedding,
+                SELECT l.line_text, l.""" + EMBED_COL + """ AS embedding,
                        coalesce(s.count, 1) AS count
                 FROM lines l LEFT JOIN line_stats s ON s.line_text = l.line_text
                 WHERE l.oracle_id = %s AND NOT l.whole
-                  AND l.""" + web.EMBED_COL + """ IS NOT NULL
+                  AND l.""" + EMBED_COL + """ IS NOT NULL
             """, (c["oracle_id"],)).fetchall()
         stored = web.similar_from_lines(qlines, ((), (), None), c["oracle_id"], filters,
                                         web.TIER_CUT, "match")
