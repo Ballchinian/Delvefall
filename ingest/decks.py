@@ -5,6 +5,7 @@ import requests
 
 from common.cards import HEADERS
 from ingest.downloads import get_with_retries
+from ingest.refusal import refuse_if_shrunken
 from ingest.start import open_database
 
 DECKLIST_URL = "https://mtgjson.com/api/v5/DeckList.json"
@@ -131,6 +132,13 @@ def main():
     decks = drop_reprint_editions(decks)
     print("got " + str(before) + " decks, " + str(len(decks)) + " after dropping reprint editions")
 
+    #the foreign key refuses cards the ingest left out
+    known = {str(r[0]) for r in conn.execute("SELECT oracle_id FROM cards")}
+    card_rows = [(slug, oid, count, commander) for slug, d in decks.items()
+                 for oid, count, commander in d["cards"] if oid in known]
+    missing = sum(len(d["cards"]) for d in decks.values()) - len(card_rows)
+    refuse_if_shrunken(conn, "deck_cards", len(card_rows))
+
     #before the transaction, because this takes a minute. a dead link stays dead, or a later 403 brings it back
     was_dead = {r[0].split("#")[0] for r in
                 conn.execute("SELECT source FROM decks WHERE NOT source_ok AND source <> ''")}
@@ -140,27 +148,16 @@ def main():
     dead = was_dead | dead_sources(urls - was_dead)
     print(str(len(dead)) + " of " + str(len(urls)) + " source urls lead nowhere")
 
-    #the foreign key refuses cards the ingest left out
-    known = {str(r[0]) for r in conn.execute("SELECT oracle_id FROM cards")}
-
     with conn.cursor() as cur:
         #the cascade clears deck_cards too
         cur.execute("TRUNCATE decks CASCADE")
-        missing = 0
-        card_rows = []
         for slug, d in decks.items():
             cur.execute("""INSERT INTO decks (slug, name, code, release_date, type, source, source_ok)
                            VALUES (%s, %s, %s, %s, %s, %s, %s)""",
                         (slug, d["name"], d["code"], d["date"], d["type"], d["source"],
                          d["source"].split("#")[0] not in dead))
-            for oid, count, commander in d["cards"]:
-                if oid not in known:
-                    missing += 1
-                    continue
-                card_rows.append((slug, oid, count, commander))
         cur.executemany("""INSERT INTO deck_cards (deck_slug, oracle_id, count, is_commander)
                            VALUES (%s, %s, %s, %s)""", card_rows)
-        rows = len(card_rows)
         #only when every deck landed, or a missing one waits for mtgjson's next version
         if missed:
             print("NOT recording the version: " + str(len(missed))
@@ -172,7 +169,7 @@ def main():
         cur.execute("""INSERT INTO meta (key, value) VALUES ('mtgjson_deck_fields', %s)
                        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value""", (DECK_FIELDS,))
     conn.commit()
-    print("wrote " + str(len(decks)) + " decks and " + str(rows) + " deck cards")
+    print("wrote " + str(len(decks)) + " decks and " + str(len(card_rows)) + " deck cards")
     if missing:
         print("(" + str(missing) + " card slots had no matching card in our table)")
     conn.close()

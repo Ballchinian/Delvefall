@@ -142,3 +142,47 @@ class TestBadNights:
         with pytest.raises((Exception, SystemExit)):
             night.run("decks")
         assert cards_of(night, "Old") == {old_deck: (1, False)}
+
+
+class TestShortLists:
+    @pytest.fixture
+    def ten(self, night, cards):
+        decks = {"Deck%d" % i: deck("Deck %d" % i, [row(night.card("Only in %d" % i))]) for i in range(10)}
+        night.serve_decks("v1", decks)
+        night.run("decks")
+        assert slugs(night) == set(decks)
+        return decks
+
+    def first(self, decks, count):
+        return dict(list(decks.items())[:count])
+
+    @pytest.mark.parametrize("left", [0, 8])
+    def test_it_fails_the_step_keeps_the_decks_and_is_tried_again(self, night, ten, left):
+        night.serve_decks("v2", {**self.first(ten, left), "Theme": deck("Theme", [], kind="Theme Deck")})
+        with pytest.raises(SystemExit) as stopped:
+            night.run("decks")
+        assert stopped.value.code == 1
+        assert slugs(night) == set(ten)
+        new = {**ten, "New": deck("New", [row(night.card("New"))])}
+        night.serve_decks("v2", new)
+        night.run("decks")
+        assert slugs(night) == set(new)
+
+    def test_most_decks_failing_to_download_keeps_the_old_ones(self, night, ten):
+        night.serve_decks("v2", ten)
+        for slug in list(ten)[:5]:
+            night.fail(file_url(slug))
+        with pytest.raises(SystemExit):
+            night.run("decks")
+        assert slugs(night) == set(ten)
+
+    def test_a_tenth_fewer_is_an_ordinary_night(self, night, ten):
+        night.serve_decks("v2", self.first(ten, 9))
+        night.run("decks")
+        assert slugs(night) == set(self.first(ten, 9))
+
+    def test_a_real_drop_can_be_accepted_by_hand(self, night, ten, monkeypatch):
+        night.serve_decks("v2", self.first(ten, 5))
+        monkeypatch.setattr("sys.argv", ["decks", "--accept-smaller"])
+        night.run("decks")
+        assert slugs(night) == set(self.first(ten, 5))

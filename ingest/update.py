@@ -1,5 +1,4 @@
 import os
-import sys
 import hashlib
 
 from common.cards import (keep_card, split_lines, get_text, get_image, get_back_image, read_bulk,
@@ -10,6 +9,7 @@ from common.embedding import EMBED_TYPE
 from ingest.embed_model import (EMBED_MODEL, EMBED_PROMPT, build_aside, model_release,
                                 record_run, swap_in, swapping_models)
 from ingest.line_scores import recompute_uniqueness, recount_line_stats
+from ingest.refusal import refuse
 from ingest.start import open_database
 
 DOWNLOAD_FILE = "oracle-cards.jsonl.gz"
@@ -30,12 +30,6 @@ def mention_owed_rebuild(conn):
     if live and live[0] != EMBED_TYPE:
         print("lines.embedding is " + live[0] + " and schema.sql declares " + EMBED_TYPE +
               ", so python -m ingest.rebuild_lines has not been run yet")
-
-
-def refuse(conn, reason):
-    print("refused, nothing changed: " + reason)
-    conn.close()
-    sys.exit(1)
 
 
 def make_room_for_new_model(conn):

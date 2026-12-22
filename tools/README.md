@@ -55,4 +55,6 @@ Run `check_rebuild_pages.py` before `--swap`, and again with `--after-swap` befo
 
 `python -m ingest.daily` runs every step in order, and **writes to the database**. One step can be run alone, such as `python -m ingest.tags`. The others are `update`, `decks`, `salt` and `attribute`.
 
+The tags and decks steps refuse a download that is empty, or that would remove more than a tenth of what is stored. They keep the old data and try again the next night. If the drop is real, run that step once with `--accept-smaller`. An empty download is always refused.
+
 The commands for training and testing the model are in [training/README.md](../training/README.md).
