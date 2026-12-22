@@ -55,90 +55,99 @@ def fq_term(key, value):
     return None
 
 
-def compile_fq(fq, currency="usd"):
-    #skips what it cannot read, so a typo never breaks the search
+def fq_tokens(fq, currency):
+    columns = {"usd": "c.price_usd", "eur": "c.price_eur", "gbp": price_col("gbp"),
+               "price": price_col(currency), "salt": "c.salt"}
     tokens = []
     for m in FQ_TOKEN.finditer(fq or ""):
-        if m.group("paren"):
-            tokens.append((m.group("paren"), None))
-        elif m.group("kw"):
-            tokens.append((m.group("kw").lower(), None))
-        elif m.group("neg"):
+        if m["paren"]:
+            tokens.append((m["paren"], None))
+        elif m["kw"]:
+            tokens.append((m["kw"].lower(), None))
+        elif m["neg"]:
             tokens.append(("-", None))
-        elif m.group("cfield"):
-            cf = m.group("cfield").lower()
-            col = {"usd": "c.price_usd", "eur": "c.price_eur", "gbp": price_col("gbp"),
-                   "price": price_col(currency), "salt": "c.salt"}.get(cf, "c.cmc")
-            tokens.append(("term", (col + " " + m.group("op") + " %s", [float(m.group("num"))])))
-        elif m.group("key"):
-            value = m.group("qval") if m.group("qval") is not None else m.group("val")
-            tokens.append(("term", fq_term(m.group("key"), value)))
-    pos = [0]
+        elif m["cfield"]:
+            col = columns.get(m["cfield"].lower(), "c.cmc")
+            tokens.append(("term", (col + " " + m["op"] + " %s", [float(m["num"])])))
+        elif m["key"]:
+            value = m["qval"] if m["qval"] is not None else m["val"]
+            tokens.append(("term", fq_term(m["key"], value)))
+    return tokens
 
-    def peek():
-        return tokens[pos[0]][0] if pos[0] < len(tokens) else None
 
-    def take():
-        t = tokens[pos[0]]
-        pos[0] += 1
-        return t
+def join_terms(terms, word):
+    return word.join(sql for sql, _ in terms), [p for _, params in terms for p in params]
 
-    def parse_unary():
+
+def in_brackets(term):
+    return "(" + term[0] + ")", term[1]
+
+
+#skips what it cannot read, so a typo never breaks the search
+class FqParser:
+    def __init__(self, tokens):
+        self.tokens = tokens
+        self.pos = 0
+
+    def done(self):
+        return self.pos >= len(self.tokens)
+
+    def peek(self):
+        return None if self.done() else self.tokens[self.pos][0]
+
+    def take(self):
+        token = self.tokens[self.pos]
+        self.pos += 1
+        return token
+
+    def parse_unary(self):
         #a trailing "-" asks for a term past the end
-        if pos[0] >= len(tokens):
+        if self.done():
             return None
-        kind, payload = take()
+        kind, term = self.take()
         if kind == "-":
-            inner = parse_unary()
+            inner = self.parse_unary()
             return ("NOT (" + inner[0] + ")", inner[1]) if inner else None
         if kind == "(":
-            expr = parse_or()
-            if peek() == ")":
-                take()
-            return ("(" + expr[0] + ")", expr[1]) if expr else None
-        if kind == "term":
-            return payload
-        return None
+            inner = self.parse_or()
+            if self.peek() == ")":
+                self.take()
+            return in_brackets(inner) if inner else None
+        return term
 
-    def parse_and():
-        parts = []
-        while peek() not in (None, ")", "or"):
-            if peek() == "and":
-                take()
+    def parse_and(self):
+        terms = []
+        while self.peek() not in (None, ")", "or"):
+            if self.peek() == "and":
+                self.take()
                 continue
-            unit = parse_unary()
-            if unit:
-                parts.append(unit)
-        if not parts:
-            return None
-        sql = " AND ".join(p[0] for p in parts)
-        return sql, [x for p in parts for x in p[1]]
+            terms.append(self.parse_unary())
+        terms = [t for t in terms if t]
+        return join_terms(terms, " AND ") if terms else None
 
-    def parse_or():
-        parts = []
-        unit = parse_and()
-        if unit:
-            parts.append(unit)
-        while peek() == "or":
-            take()
-            unit = parse_and()
-            if unit:
-                parts.append(unit)
-        if not parts:
-            return None
-        if len(parts) == 1:
-            return parts[0]
-        sql = " OR ".join("(" + p[0] + ")" for p in parts)
-        return sql, [x for p in parts for x in p[1]]
+    def parse_or(self):
+        terms = [self.parse_and()]
+        while self.peek() == "or":
+            self.take()
+            terms.append(self.parse_and())
+        terms = [t for t in terms if t]
+        if len(terms) > 1:
+            return join_terms([in_brackets(t) for t in terms], " OR ")
+        return terms[0] if terms else None
 
-    parts = []
-    while pos[0] < len(tokens):
-        expr = parse_or()
-        if expr:
-            parts.append(expr)
-        elif peek() is not None:
-            take()
-    if not parts:
+    def parse_all(self):
+        terms = []
+        while not self.done():
+            term = self.parse_or()
+            if term:
+                terms.append(term)
+            elif not self.done():
+                self.take()
+        return terms
+
+
+def compile_fq(fq, currency="usd"):
+    terms = FqParser(fq_tokens(fq, currency)).parse_all()
+    if not terms:
         return None, []
-    sql = " AND ".join("(" + p[0] + ")" for p in parts)
-    return sql, [x for p in parts for x in p[1]]
+    return join_terms([in_brackets(t) for t in terms], " AND ")
