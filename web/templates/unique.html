@@ -36,8 +36,8 @@
     <div class="unique-table"><div id="unique-card" class="unique-single"></div></div>
     </div>
 
-    {# no submit button, because the form's submit is the deal #}
     <form id="unique-form" class="filter-bar">
+        {% set filter_apply = "Apply and deal a card" %}
         {% include "partials/filters.html" %}
     </form>
 
@@ -300,7 +300,11 @@ function dealOne() {
     }
     dealing = true;
     var fold = document.querySelector(".adv-filters");
-    if (fold) {
+    if (fold.open) {
+        //or a keyboard user lands at the top of the page
+        if (fold.contains(document.activeElement)) {
+            fold.querySelector("summary").focus();
+        }
         fold.open = false;
     }
     clearTimeout(soundTimer);
@@ -353,6 +357,7 @@ form.onsubmit = function(e) {
     e.preventDefault();
     clicked = true;
     dealOne();
+    cardBox.scrollIntoView({block: "nearest"});
 };
 againBtn.onclick = function() {
     clicked = true;
