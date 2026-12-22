@@ -2,13 +2,15 @@
 //four values the template computes arrive there instead, set by the inline
 //script above this one in search.html
 
-import { el, resultCard } from "dom";
+import { announce, announceMore, announceResults, el, resultCard } from "dom";
 import { wireReports } from "report";
 import { hold, holdFilters, keep } from "place";
 import { wireSort } from "sort";
 
 //before anything below can change the page height under it
-keep();
+if (keep()) {
+    announceResults();
+}
 
 //the searched card's figures, so results added by load more can name what their
 //arrows are measured against
@@ -112,8 +114,8 @@ function loadNext() {
                     el("div", "weak-divider", grid, words).setAttribute("role", "listitem");
                 }
             }
-            data.results.forEach(function(r) {
-                grid.appendChild(buildResult(r));
+            var added = data.results.map(function(r) {
+                return grid.appendChild(buildResult(r));
             });
             //the fresh frames need their rotate/flip/transform buttons
             enhanceCardFrames(grid);
@@ -130,11 +132,13 @@ function loadNext() {
                 //truly nothing left, no point keeping the button around
                 btn.remove();
             }
+            announceMore(added, btn);
             return data;
         })
         .catch(function() {
             //a network hiccup shouldn't strand the button on "Loading..."
             btn.textContent = resting;
+            announce("Couldn't load more cards. Try again.");
             return null;
         })
         .finally(function() {

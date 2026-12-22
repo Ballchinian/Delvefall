@@ -46,7 +46,7 @@
         <button id="unique-fwd" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
     </div>
 
-    <p class="unique-status" id="unique-status"></p>
+    <p class="unique-status" id="unique-status" role="status"></p>
     </div>
     <div class="unique-table"><div id="unique-card" class="unique-single"></div></div>
     </div>
@@ -284,6 +284,18 @@ function updateArrows() {
     }
 }
 
+//`c` is the card just put on screen, whose name the picture says and the line
+//below it does not
+function tell(words, c) {
+    statusEl.textContent = words;
+    if (c) {
+        var who = document.createElement("span");
+        who.className = "sr-only";
+        who.textContent = c.name + ". ";
+        statusEl.prepend(who);
+    }
+}
+
 function paint(c) {
     cardBox.innerHTML = "";
     cardBox.appendChild(render(c));
@@ -297,7 +309,7 @@ function showAt(i) {
     var trail = "Card " + (i + 1) + " of " + seen.length + " on your trail.";
     if (cache[id]) {
         paint(cache[id]);
-        statusEl.textContent = trail;
+        tell(trail, cache[id]);
         return;
     }
     fetch("/unique/card?id=" + id + "&cur=" + form.elements.cur.value +
@@ -307,7 +319,7 @@ function showAt(i) {
             if (data.card) {
                 cache[id] = data.card;
                 paint(data.card);
-                statusEl.textContent = trail;
+                tell(trail, data.card);
             } else {
                 cardBox.innerHTML = "";
                 statusEl.textContent = "That card left the database since you saw it. " + trail;
@@ -409,9 +421,9 @@ function dealOne() {
                 updateArrows();
                 paint(c);
                 if (data.remaining == 0) {
-                    statusEl.textContent = "That was the last card you haven't seen that fits this search.";
+                    tell("That was the last card you haven't seen that fits this search.", c);
                 } else {
-                    statusEl.textContent = data.remaining + " more unseen cards fit this search.";
+                    tell(data.remaining + " more unseen cards fit this search.", c);
                 }
             } else {
                 cardBox.innerHTML = "";

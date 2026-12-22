@@ -13,6 +13,30 @@ export function el(tag, cls, parent, text) {
     return node;
 }
 
+export function announce(text) {
+    document.getElementById("live").textContent = text;
+}
+
+//what a reload brought back: the page's own complaint, or how many cards. late,
+//because a live region filled while the page loads is not read out
+export function announceResults() {
+    var said = Array.prototype.map.call(document.querySelectorAll(".message"), function (m) {
+        return m.textContent.trim();
+    });
+    var n = document.querySelectorAll(".results-grid .result").length;
+    setTimeout(function () {
+        announce(said.join(" ") || n + (n === 1 ? " card" : " cards") + " shown");
+    }, 500);
+}
+
+//the cards load more added, and the focus moved on when its button is gone
+export function announceMore(cards, btn) {
+    var n = document.querySelectorAll(".results-grid .result").length;
+    announce(cards.length + " more" + (cards.length === 1 ? " card" : " cards") +
+             " loaded, " + n + " shown");
+    if (!btn.isConnected && cards.length) cards[0].querySelector(".card-name").focus();
+}
+
 //data-card is what base.html reads to wire the ctrl-click out to scryfall.
 //parent is OPTIONAL: leaving it out hands back a detached link rather than
 //throwing, which is what one of the two callers wants

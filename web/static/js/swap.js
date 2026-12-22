@@ -4,7 +4,7 @@
 
 //bare specifiers, resolved by base.html's import map, so these arrive
 //content-hashed rather than frozen unstamped in the year-long static cache
-import { el, cardLink, resultCard } from "dom";
+import { announce, el, cardLink, resultCard } from "dom";
 import { wireReports } from "report";
 //the end of a session is /deck/view's change blocks, so /deck/view's painter
 //draws them. rebuild goes the other way, /deck/view needs it to put a card back
@@ -260,14 +260,20 @@ import { find, patch } from "decks";
 
     /* a decision redraws or hides the button that made it. the focus goes to the
        next card's first control, or to the review once the batch is over */
-    var acted = false;
+    var acted = false, announced = "";
     document.addEventListener("click", function () { acted = true; }, true);
 
     function land() {
         if (!acted) return;
+        var over = $("swap-live").hidden;
+        var words = over ? "No more cards in this batch" : "Now replacing " + queue[at].name;
+        if (words !== announced) {
+            announced = words;
+            announce(words);
+        }
         var now = document.activeElement;
         if (now && now !== document.body && now.getClientRects().length) return;
-        ($("swap-live").hidden ? $("swap-done") : skipBtn).focus({preventScroll: true});
+        (over ? $("swap-done") : skipBtn).focus({preventScroll: true});
     }
 
     /* what a reload does on /search: a click re-asks for this card's

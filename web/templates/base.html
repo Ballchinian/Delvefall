@@ -116,6 +116,9 @@
             {% block content %}{% endblock %}
         </main>
 
+        {# WCAG 4.1.3: scripts write here what changed, dom.js announce() #}
+        <p class="sr-only" id="live" role="status"></p>
+
         {# every page that shows card data carries this, which is what the fan
            content policy and scryfall's terms ask for #}
         {% block footer %}
