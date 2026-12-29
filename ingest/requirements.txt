@@ -1,4 +1,4 @@
-#these five reproduce the stored vectors exactly. a newer release could shift new ones with no error
+#these five reproduce the stored vectors exactly. a newer release could shift new ones with no error, so tools/check_vectors.py compares them
 sentence-transformers==5.6.0
 transformers==5.25.0
 tokenizers==0.23.3

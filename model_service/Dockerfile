@@ -7,10 +7,9 @@ WORKDIR /app
 COPY model_release.json fetch_model.py ./
 RUN python fetch_model.py --dest /model
 
-#the cpu wheel first, or pip pulls a 2gb cuda build. the same version as ingest/requirements.txt
-RUN pip install --no-cache-dir torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
-
 COPY requirements.txt .
+#the cpu wheel first, or pip pulls a 2gb cuda build
+RUN pip install --no-cache-dir "$(grep '^torch==' requirements.txt)" --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app.py .

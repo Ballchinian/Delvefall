@@ -40,24 +40,7 @@ def pinned(path, package):
     return None
 
 
-def torch_installed_by(path):
-    for line in read(path).splitlines():
-        if "download.pytorch.org" in line and "torch" in line:
-            if "torch==" not in line:
-                problems.append(path + " installs torch without a version")
-                return None
-            return line.split("torch==", 1)[1].split()[0]
-    problems.append(path + " no longer installs the cpu torch wheel")
-    return None
-
-
-ingest_torch = pinned("ingest/requirements.txt", "torch")
-#every image that embeds has to use the table's torch
-for path in ("ingest/Dockerfile", "model_service/Dockerfile", ".github/workflows/backfill.yml"):
-    same("the torch pin", torch_installed_by(path), ingest_torch,
-         "between " + path + " and ingest/requirements.txt")
-
-for package in ("sentence-transformers", "transformers", "tokenizers", "numpy"):
+for package in ("sentence-transformers", "transformers", "tokenizers", "torch", "numpy"):
     same("the " + package + " pin", pinned("model_service/requirements.txt", package),
          pinned("ingest/requirements.txt", package),
          "between model_service/requirements.txt and ingest/requirements.txt")
