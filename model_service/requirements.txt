@@ -1,5 +1,5 @@
 #the same pins as ingest/requirements.txt, or the same text gives different vectors
-sentence-transformers==5.6.0
+sentence-transformers==6.3.0
 transformers==5.27.1
 tokenizers==0.23.3
 torch==2.16.0
