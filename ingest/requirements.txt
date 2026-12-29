@@ -1,7 +1,7 @@
 #these five reproduce the stored vectors exactly. a newer release could shift new ones with no error, so tools/check_vectors.py compares them
 sentence-transformers==6.3.0
 transformers==5.27.1
-tokenizers==1.0.0
+tokenizers==0.23.3
 torch==2.16.0
 
 #numpy computes the uniqueness scores, so it is pinned too
