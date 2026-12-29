@@ -1,0 +1,18 @@
+version: 2
+
+updates:
+  - package-ecosystem: pip
+    directories:
+      - /ingest
+      - /model_service
+      - /training
+      - /web
+    schedule:
+      interval: weekly
+    #zero turns off routine version bumps. security updates ignore this limit
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
