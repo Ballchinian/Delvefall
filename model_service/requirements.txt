@@ -1,7 +1,7 @@
 #the same pins as ingest/requirements.txt, or the same text gives different vectors
 sentence-transformers==5.6.0
 transformers==5.27.1
-tokenizers==0.23.3
+tokenizers==1.0.0
 torch==2.16.0
 numpy==2.5.5
 
