@@ -1,9 +1,9 @@
 #the same pins as ingest/requirements.txt, or the same text gives different vectors
 sentence-transformers==5.6.0
-transformers==5.25.0
+transformers==5.27.1
 tokenizers==0.23.3
-torch==2.13.0
-numpy==2.5.1
+torch==2.16.0
+numpy==2.5.5
 
 flask
 gunicorn
