@@ -8,7 +8,7 @@ COPY model_service/model_release.json model_service/fetch_model.py model_service
 RUN python model_service/fetch_model.py --dest /model
 
 #the cpu wheel first, or pip pulls a 2gb cuda build
-RUN pip install --no-cache-dir torch==2.12.1 --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
 
 COPY ingest/requirements.txt ingest/
 RUN pip install --no-cache-dir -r ingest/requirements.txt
