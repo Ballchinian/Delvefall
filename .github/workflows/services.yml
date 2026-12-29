@@ -1,0 +1,49 @@
+#the site's own check never installs the model's libraries or builds the images that hold them
+name: services
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  daily-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build --quiet -f ingest/Dockerfile -t daily-update .
+      - name: load every step
+        run: docker run --rm daily-update python -c "import ingest.daily, ingest.update, ingest.tags, ingest.salt, ingest.decks, ingest.attribute"
+      - name: compare its vectors with the saved ones
+        run: docker run --rm -v "$PWD/tools:/app/tools:ro" -v "$PWD/tests:/app/tests:ro" daily-update python tools/check_vectors.py
+
+  model-service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build --quiet -t model-service model_service
+      - name: start it and compare its vectors with the saved ones
+        run: |
+          docker run -d --name model --network host -e PORT=8099 -v "$PWD/tools:/check/tools:ro" -v "$PWD/tests:/check/tests:ro" model-service
+          curl --silent --show-error --fail --retry 60 --retry-delay 2 --retry-all-errors http://localhost:8099/health || { docker logs model; exit 1; }
+          docker exec model python /check/tools/check_vectors.py --url http://localhost:8099 || { docker logs model; exit 1; }
+
+  training:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      #the cpu wheel first, or pip pulls a 2gb cuda build
+      - run: pip install --quiet "$(grep '^torch==' training/requirements.txt)" --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install --quiet -r training/requirements.txt
+      - run: pip check
+      - name: load what train.py uses
+        run: python -c "from datasets import Dataset; from sentence_transformers import SentenceTransformerTrainer, SentenceTransformerTrainingArguments"
