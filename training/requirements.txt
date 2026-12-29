@@ -1,5 +1,5 @@
 #from the model card. train.py fails silently on v4, where warmup_steps=0.1 is a count and not a ratio
-sentence-transformers==5.6.0
+sentence-transformers==6.3.0
 transformers==5.27.1
 datasets==5.2.0
 accelerate==1.16.0
