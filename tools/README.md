@@ -2,7 +2,7 @@
 
 These are run by hand from the top of the repository. GitHub also runs `check_sync.py` and `check_size.py` on every push.
 
-`DATABASE_URL` has to be set for everything except `check_sync.py`, `check_size.py`, `build_model_release.py` and `fetch_model.py`. **It is the live database**, so the last column of each table matters. `check_custom.py` and `check_rebuild_pages.py` can also read it from `.env`.
+`DATABASE_URL` has to be set for everything except `check_sync.py`, `check_size.py`, `check_vectors.py`, `build_model_release.py` and `fetch_model.py`. **It is the live database**, so the last column of each table matters. `check_custom.py` and `check_rebuild_pages.py` can also read it from `.env`.
 
 ## Checks
 
@@ -10,13 +10,14 @@ These are run by hand from the top of the repository. GitHub also runs `check_sy
 | --- | --- | --- |
 | `python tools/check_sync.py` | do `model_service/` and `ingest/` still use the same prompt and library versions? | no |
 | `python tools/check_size.py` | is any code file over 500 lines? | no |
+| `python tools/check_vectors.py` | do these library versions still give the saved vectors? GitHub runs it on pull requests, with `--url` for the model service | no |
 | `python tools/check_custom.py` | does /custom score a printed card as the daily update did? Needs `EMBED_URL`, the address of a model service running from `model_service/` | no |
 | `python tools/check_embed_parity.py --model <folder>` | do these model weights still give the stored vectors? | no |
 | `python tools/check_autotags.py` | do the tag chips on /custom follow the rule that was tested in `training/`? | no |
 | `python tools/check_rebuild_pages.py` | would a rebuilt `lines` table change what card pages show? Add `--after-swap` once it is live | no |
 | `python tools/show_chips.py --name "Shivan Dragon"` | which tag chips would a printed card get? | no |
 
-All but `check_sync.py` and `check_size.py` test a random sample. `--seed` repeats the same one, and `--cards` or `--lines` sets its size.
+All but `check_sync.py`, `check_size.py` and `check_vectors.py` test a random sample. `--seed` repeats the same one, and `--cards` or `--lines` sets its size.
 
 If `check_custom.py` fails, run `check_embed_parity.py` next. It tells a change in the model or its libraries apart from a change in how text is cleaned.
 
@@ -24,6 +25,7 @@ If `check_custom.py` fails, run `check_embed_parity.py` next. It tells a change 
 
 1. `python tools/check_embed_parity.py --model <folder>`, because the next step cannot tell one set of weights from another.
 2. `python tools/build_model_release.py --source <folder> --out <a folder outside the repository>` packs the weights for a GitHub release and writes `model_service/model_release.json`.
+3. `python tools/check_vectors.py --save`, with `EMBED_MODEL_DIR` set to the fetched release, saves the vectors GitHub compares with. Until then its checks fail.
 
 The folder is the Hugging Face download, under `~/.cache/huggingface/hub/`. To fetch a published release, run `python model_service/fetch_model.py --dest <a new folder>`. It refuses a folder that holds anything else.
 

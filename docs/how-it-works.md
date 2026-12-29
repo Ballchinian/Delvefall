@@ -127,7 +127,7 @@ Numbers were measured between July and December 2026, on about 31,000 cards and 
 
 **A new model is tried in a second column.** Replacing the vectors in place cannot be undone without running the old model again over everything. Setting `EMBED_COLUMN` switches the site to the trial, and unsetting it switches back.
 
-**Library versions are pinned for the model.** A different version can shift new vectors slightly against the old ones, with no error.
+**Library versions are pinned for the model.** A different version can shift new vectors slightly against the old ones, with no error. So on every pull request GitHub builds the daily update and the model service, and `tools/check_vectors.py` compares what they answer with vectors saved in `tests/`. After a new model is released, those have to be saved again.
 
 ## Outages and what they changed
 

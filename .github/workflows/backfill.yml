@@ -32,8 +32,8 @@ jobs:
           path: ~/.cache/huggingface
           key: backfill-${{ inputs.model }}
 
-      #the cpu wheel first, or pip pulls a 2gb cuda build. tools/check_sync.py compares the version
-      - run: pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+      #the cpu wheel first, or pip pulls a 2gb cuda build
+      - run: pip install "$(grep '^torch==' ingest/requirements.txt)" --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r ingest/requirements.txt
 
       - run: python -m ingest.backfill_embeddings --model "${{ inputs.model }}" ${{ inputs.index && '--index' || '' }}
