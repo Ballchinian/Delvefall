@@ -172,8 +172,9 @@ def main():
         print("tags after training:", tag_ir(model))
     model.save_pretrained(out_dir)
     print("\nsaved to " + out_dir)
-    #not printed here, because one of the steps overwrites the live vectors
-    print("next: training/README.md, Shipping a retrain")
+    print("next: upload it to a new hugging face repo, then judge it in the trial column with")
+    print("  python -m ingest.backfill_embeddings --model <the new repo> --index")
+    print("changing EMBED_MODEL first would overwrite the live vectors")
 
 
 if __name__ == "__main__":
