@@ -6,6 +6,7 @@ import requests
 from common.cards import HEADERS
 from ingest.downloads import get_with_retries
 from ingest.refusal import refuse_if_shrunken
+from ingest.replace_rows import replace_rows
 from ingest.start import open_database
 
 DECKLIST_URL = "https://mtgjson.com/api/v5/DeckList.json"
@@ -149,15 +150,18 @@ def main():
     print(str(len(dead)) + " of " + str(len(urls)) + " source urls lead nowhere")
 
     with conn.cursor() as cur:
-        #the cascade clears deck_cards too
-        cur.execute("TRUNCATE decks CASCADE")
+        cur.execute("CREATE TEMP TABLE new_decks (LIKE decks) ON COMMIT DROP")
+        cur.execute("CREATE TEMP TABLE new_deck_cards (LIKE deck_cards) ON COMMIT DROP")
         for slug, d in decks.items():
-            cur.execute("""INSERT INTO decks (slug, name, code, release_date, type, source, source_ok)
+            cur.execute("""INSERT INTO new_decks (slug, name, code, release_date, type, source, source_ok)
                            VALUES (%s, %s, %s, %s, %s, %s, %s)""",
                         (slug, d["name"], d["code"], d["date"], d["type"], d["source"],
                          d["source"].split("#")[0] not in dead))
-        cur.executemany("""INSERT INTO deck_cards (deck_slug, oracle_id, count, is_commander)
+        cur.executemany("""INSERT INTO new_deck_cards (deck_slug, oracle_id, count, is_commander)
                            VALUES (%s, %s, %s, %s)""", card_rows)
+        replace_rows(cur, "decks", "new_decks", ("slug",),
+                     ("name", "code", "release_date", "type", "source", "source_ok"))
+        replace_rows(cur, "deck_cards", "new_deck_cards", ("deck_slug", "oracle_id"), ("count", "is_commander"))
         #only when every deck landed, or a missing one waits for mtgjson's next version
         if missed:
             print("NOT recording the version: " + str(len(missed))

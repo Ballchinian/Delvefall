@@ -1,5 +1,7 @@
 #how unusual each line is, and how many cards print it
 
+from ingest.replace_rows import replace_rows
+
 
 def recompute_uniqueness(conn):
     #from scratch, because one new card can lower an old one's score. in numpy, because sql takes hours
@@ -63,13 +65,13 @@ def recompute_uniqueness(conn):
 def recount_line_stats(conn):
     #mana symbols collapse first, or "Overload {4}{R}" counts as a rare line. still keyed by exact text
     print("recounting how common every line is...")
-    conn.execute("TRUNCATE line_stats")
-    conn.execute("INSERT INTO line_stats " + line_counts("lines"))
+    conn.execute("CREATE TEMP TABLE new_line_stats ON COMMIT DROP AS " + line_counts("lines"))
+    replace_rows(conn, "line_stats", "new_line_stats", ("line_text",), ("count",))
 
 
 def line_counts(table):
     return r"""
-        SELECT line_text, sum(n) OVER (PARTITION BY shape)
+        SELECT line_text, sum(n) OVER (PARTITION BY shape) AS count
         FROM (
             SELECT line_text, count(*) AS n,
                    regexp_replace(line_text, '(\{[^}]*\})+', '{C}', 'g') AS shape
