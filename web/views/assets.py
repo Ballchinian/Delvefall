@@ -14,7 +14,7 @@ bp = Blueprint("assets", __name__)
 #sent as one file. the order matters: between two equal rules the later one wins
 STYLESHEETS = ("base", "components", "layouts", "header", "card-panel", "filters", "results", "guide",
                "reports", "precons", "deck-hub", "deck-modes", "deck-read", "swap", "home", "unique", "admin",
-               "custom", "overrides")
+               "overrides")
 _JOINED = {"css/site.css": ["css/" + name + ".css" for name in STYLESHEETS]}
 
 
@@ -89,7 +89,7 @@ def moved_image(name):
     return redirect(static_url("images/" + name + ".png"), code=301)
 
 
-#"{" is excluded because [^}]+ is quadratic on a run of them, and /custom draws whatever is posted
+#"{" is excluded because [^}]+ is quadratic on a run of them
 _MANA_TOKEN = re.compile(r"\{([^{}]+)\}")
 
 

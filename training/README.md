@@ -36,10 +36,6 @@ To let someone search by one ability, the site has to guess which line of a card
 
 On nine cards labelled by hand, 88% of the tags it placed were right, and it found 84% of the ones it should have.
 
-## Tags for a card someone types in
-
-A made-up card has no tags, so the custom card page suggests some. Two guesses are combined: a small model trained to predict tags from a line's numbers, and the tags on the ten most similar lines. The suggestions belong to one version of the main model and are not used with any other.
-
 ## The files in `exams/`
 
 These hold the test questions and the judgements made by hand. The scripts read them as data, and nothing can rebuild them.

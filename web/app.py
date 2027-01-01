@@ -16,7 +16,6 @@ from views import admin_sign_in
 from views.admin import bp as admin_bp
 from views.assets import bp as assets_bp
 from views.crawlers import bp as crawlers_bp
-from views.custom import bp as custom_bp
 from views.deck import bp as deck_bp
 from views.every_page import bp as every_page_bp
 from views.feedback import bp as feedback_bp
@@ -73,7 +72,6 @@ app.register_blueprint(every_page_bp)
 #after force_canonical_host, so a request about to be redirected is not counted
 visitors.register(app)
 app.register_blueprint(crawlers_bp)
-app.register_blueprint(custom_bp)
 app.register_blueprint(search_bp)
 app.register_blueprint(unique_bp)
 app.register_blueprint(pages_bp)

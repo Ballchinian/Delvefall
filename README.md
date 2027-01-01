@@ -10,7 +10,6 @@ Magic: The Gathering has over 30,000 different cards, and many of them do nearly
 
 - **[Card search](https://delvefall.com/search?q=Merfolk+Looter):** type a card's name and get similar cards, closest first, each showing the line of text that matched and its price. Click one ability on the card to search for that ability alone, or filter by colour, price and more.
 - **[Unique cards](https://delvefall.com/unique):** the same idea turned around. It deals you cards that nothing else in the game resembles, and lists the top 100.
-- **[Custom card](https://delvefall.com/custom):** designed your own card? Type what it does and see which printed cards already do something like it.
 - **[Deck lens](https://delvefall.com/deck):** paste a Commander deck or import it from Moxfield or Archidekt. It shows how original, expensive, popular, old and annoying to play against the deck is, then helps you swap cards one at a time.
 - **[Precons](https://delvefall.com/precons):** the official ready-made Commander decks, ranked in the same five ways.
 

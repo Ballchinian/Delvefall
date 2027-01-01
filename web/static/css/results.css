@@ -16,7 +16,6 @@
     }
 }
 
-.custom .results-grid,
 .deck-card-grid,
 .swap-grid {
     width: var(--grid-width);

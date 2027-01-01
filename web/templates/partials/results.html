@@ -1,4 +1,3 @@
-{% set report = report | default(true) %}
         <div class="card-grid results-grid {{ focus }}" role="list">
             {% for r in results %}
             <div class="result" role="listitem">
@@ -7,12 +6,10 @@
                     <a href="/search?q={{ r.name | urlencode }}" data-card="{{ r.name }}" data-scryfall="{{ r.scryfall_uri }}" title="search {{ r.name }} here. ctrl-click to open it on scryfall" tabindex="-1" aria-hidden="true">
                         <img src="{{ r.image }}" alt="" width="488" height="680" loading="lazy">
                     </a>
-                    {%- if report %}
                     {# a grid of buttons all named "?" otherwise #}
                     <button type="button" class="report-flag" data-id="{{ r.oracle_id }}" data-name="{{ r.name }}"
                             title="shouldn't be here? report this as a bad match"
                             aria-label="report {{ r.name }} as a bad match">?</button>
-                    {%- endif %}
                 </div>
                 <div class="result-head"><span class="percent{% if r.concept_only %} concept{% endif %}"{% if r.blended %} title="rules text {{ r.mech_pct }}%, concepts {{ r.concept_pct }}%, evenly blended"{% endif %}>{{ r.percent }}% match</span>{% if r.price %}<span class="price-figure {{ r.price_vs }}"{% if r.price_vs %} title="{{ r.price_vs.replace('-', ' ') }} than {{ card.name }} at {{ card.price }}"{% endif %}>{{ r.price }}{% if r.price_vs %}<span class="price-vs" aria-hidden="true">{{ '↓' if 'cheaper' in r.price_vs else '↑' }}</span><span class="sr-only">, {{ r.price_vs.replace('-', ' ') }}</span>{% endif %}</span>{% endif %}</div>
                 <h3 class="result-name"><a class="card-name" href="/search?q={{ r.name | urlencode }}" data-card="{{ r.name }}" data-scryfall="{{ r.scryfall_uri }}">{{ r.name }}</a></h3>

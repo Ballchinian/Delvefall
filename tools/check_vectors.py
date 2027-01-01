@@ -1,10 +1,8 @@
-#a library update can shift every new vector and raise no error, so the services' answers are compared with saved ones
+#a library update can shift every new vector and raise no error, so the daily update's answers are compared with saved ones
 
 import argparse
-import json
 import os
 import sys
-import urllib.request
 
 import numpy as np
 
@@ -13,14 +11,6 @@ SAVED = os.path.join(ROOT, "tests", "reference_vectors.npz")
 
 #the bar tools/check_embed_parity.py uses
 BAR = 1 - 1e-6
-
-
-def ask_service(url, texts):
-    request = urllib.request.Request(url + "/embed", json.dumps({"texts": texts}).encode(),
-                                     {"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=120) as r:
-        answer = json.load(r)
-    return answer["vectors"], answer["sha256"]
 
 
 def ask_daily_update(texts):
@@ -42,13 +32,12 @@ def worst_cosine(vectors, saved):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--url", help="a running model service. default: the daily update's own code")
     ap.add_argument("--save", action="store_true", help="save new vectors, for after a new model is released")
     args = ap.parse_args()
 
     with np.load(SAVED) as f:
         texts, saved, saved_sha256 = f["texts"].tolist(), f["vectors"], str(f["sha256"])
-    vectors, sha256 = ask_service(args.url, texts) if args.url else ask_daily_update(texts)
+    vectors, sha256 = ask_daily_update(texts)
 
     if args.save:
         np.savez_compressed(SAVED, texts=texts, vectors=np.asarray(vectors, dtype=np.float32), sha256=sha256)

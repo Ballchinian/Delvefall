@@ -216,7 +216,7 @@ def remove_cards(conn, stale):
 
 
 def finish_model_swap(conn):
-    #undoing a swap is reverting EMBED_MODEL and model_service/model_release.json
+    #undoing a swap is reverting EMBED_MODEL and model_release.json
     rebuild_lines.validate(conn)
     conn.execute("DROP TABLE lines_old")
     conn.commit()
