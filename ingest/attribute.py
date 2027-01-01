@@ -2,6 +2,7 @@ import numpy as np
 
 from common.embedding import EMBED_COL
 from common.vectors import unit_rows
+from ingest.replace_rows import replace_rows
 from ingest.start import open_database
 
 #wide enough for a common line, narrow enough that a rare one stays in its family
@@ -133,10 +134,11 @@ def combine(first, second, owners):
 def write_line_tags(conn, rows):
     print("writing " + str(len(rows)) + " line-tag rows...")
     with conn.cursor() as cur:
-        cur.execute("TRUNCATE line_tags")
-        with cur.copy("COPY line_tags (line_id, tag, lift, card_level) FROM STDIN") as copy:
+        cur.execute("CREATE TEMP TABLE new_line_tags (LIKE line_tags) ON COMMIT DROP")
+        with cur.copy("COPY new_line_tags (line_id, tag, lift, card_level) FROM STDIN") as copy:
             for r in rows:
                 copy.write_row(r)
+        replace_rows(cur, "line_tags", "new_line_tags", ("line_id", "tag"), ("lift", "card_level"))
     conn.commit()
 
 

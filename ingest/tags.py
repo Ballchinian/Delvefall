@@ -9,6 +9,7 @@ from collections import Counter
 from common.cards import read_bulk
 from ingest.downloads import BULK_URL, get_with_retries, download_bulk
 from ingest.refusal import refuse_if_shrunken
+from ingest.replace_rows import replace_rows
 from ingest.start import open_database
 
 TAGS_FILE = "oracle-tags.jsonl.gz"
@@ -112,12 +113,10 @@ def with_parent_tags(links, parents):
     return rolled
 
 
-#worked out here, because an UPDATE inside the swap holds every search for 3.6s
 def weigh(rolled, links, idf):
     return {link: idf[link[1]] * (1.0 if link in links else INHERITED_WEIGHT) for link in rolled}
 
 
-#staged first, so the lock in swap_in only covers the swap
 def stage(conn, weights, links, tag_rows):
     with conn.cursor() as cur:
         cur.execute("CREATE TEMP TABLE new_card_tags (LIKE card_tags)")
@@ -160,16 +159,13 @@ def stage_vectors(conn, width):
     """)
 
 
-#one transaction of plain copies, so the lock is short and a crash keeps the old data
+#one transaction, so a crash keeps the old data
 def swap_in(conn, updated_at, width):
     with conn.cursor() as cur:
-        cur.execute("TRUNCATE card_tags, tags, card_tag_norms, card_tag_vecs")
-        cur.execute("INSERT INTO card_tags (oracle_id, tag, inherited, weight) "
-                    "SELECT oracle_id, tag, inherited, weight FROM new_card_tags")
-        cur.execute("INSERT INTO tags (tag, parents, card_count, idf, description) "
-                    "SELECT tag, parents, card_count, idf, description FROM new_tags")
-        cur.execute("INSERT INTO card_tag_norms SELECT oracle_id, norm FROM new_norms")
-        cur.execute("INSERT INTO card_tag_vecs SELECT oracle_id, vec FROM new_vecs")
+        replace_rows(cur, "card_tags", "new_card_tags", ("oracle_id", "tag"), ("inherited", "weight"))
+        replace_rows(cur, "tags", "new_tags", ("tag",), ("parents", "card_count", "idf", "description"))
+        replace_rows(cur, "card_tag_norms", "new_norms", ("oracle_id",), ("norm",))
+        replace_rows(cur, "card_tag_vecs", "new_vecs", ("oracle_id",), ("vec",))
         cur.execute("""
             INSERT INTO meta (key, value) VALUES ('tagger_updated_at', %s)
             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
