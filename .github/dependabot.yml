@@ -25,3 +25,14 @@ updates:
         update-types:
           - patch
           - minor
+      #these are pinned in both /ingest and /training, and would otherwise get a pull request for each folder
+      model-major:
+        applies-to: version-updates
+        group-by: dependency-name
+        patterns:
+          - sentence-transformers
+          - transformers
+          - tokenizers
+          - torch
+        update-types:
+          - major
