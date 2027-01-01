@@ -104,9 +104,6 @@ def similar_from_lines(qlines, anchor, exclude_id, filters, min_pct, sort, offse
 
 
 def nearest_to(ql, scope):
-    #oracle_id <> NULL is NULL and drops every row, so with nothing to exclude the clause goes
-    mine = "l.oracle_id <> %s AND " if scope.exclude_id is not None else ""
-    mine_params = [scope.exclude_id] if scope.exclude_id is not None else []
     #one query per line, and no second sort key: either change pushes postgres off the index
     with pool.connection() as c:
         #the planner cannot see the cost of unpacking vectors and would pick a slow parallel scan
@@ -114,10 +111,10 @@ def nearest_to(ql, scope):
         return c.execute("""
             SELECT l.oracle_id, l.line_text, l.face, 1 - (l.""" + EMBED_COL + """ <=> %s) AS sim, """ + scope.price_col + """ AS price, c.edhrec_rank, c.released_at, c.salt
             FROM lines l JOIN cards c ON c.oracle_id = l.oracle_id
-            WHERE """ + mine + """NOT l.whole AND l.""" + EMBED_COL + """ IS NOT NULL""" + scope.where + """
+            WHERE l.oracle_id <> %s AND NOT l.whole AND l.""" + EMBED_COL + """ IS NOT NULL""" + scope.where + """
             ORDER BY l.""" + EMBED_COL + """ <=> %s
             LIMIT 400
-        """, [ql["embedding"]] + mine_params + scope.params + [ql["embedding"]]).fetchall()
+        """, [ql["embedding"], scope.exclude_id] + scope.params + [ql["embedding"]]).fetchall()
 
 
 def match_lines(qlines, scope):
@@ -142,8 +139,6 @@ def match_lines(qlines, scope):
 
 
 def match_concepts(conn, avec, scope, min_pct, matched_ids, figures):
-    mine = "v.oracle_id <> %s" if scope.exclude_id is not None else "true"
-    mine_params = [scope.exclude_id] if scope.exclude_id is not None else []
     #the distance is computed once, in the subquery, and the outer order settles ties between equal scores
     inner = " JOIN cards c ON c.oracle_id = v.oracle_id" if scope.where else ""
     rows = conn.execute("""
@@ -152,14 +147,14 @@ def match_concepts(conn, avec, scope, min_pct, matched_ids, figures):
         FROM (
             SELECT v.oracle_id, v.vec <=> %s::sparsevec AS dist
             FROM card_tag_vecs v""" + inner + """
-            WHERE """ + mine + scope.where + """
+            WHERE v.oracle_id <> %s""" + scope.where + """
             ORDER BY 2, 1
             LIMIT 300
         ) s
         JOIN cards c ON c.oracle_id = s.oracle_id
         WHERE 1 - s.dist >= %s
         ORDER BY s.dist, s.oracle_id
-    """, [avec] + mine_params + scope.params + [concept_raw_gate(min_pct)]).fetchall()
+    """, [avec, scope.exclude_id] + scope.params + [concept_raw_gate(min_pct)]).fetchall()
     raw = {}
     for r in rows:
         raw[r["oracle_id"]] = r["raw"]

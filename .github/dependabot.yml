@@ -2,10 +2,8 @@ version: 2
 
 updates:
   - package-ecosystem: pip
-    #together, because the model's libraries must match in the daily update and the model service
     directories:
       - /ingest
-      - /model_service
       - /training
       - /web
     schedule:
@@ -27,15 +25,3 @@ updates:
         update-types:
           - patch
           - minor
-      #one pull request for every folder, because tools/check_sync.py fails when their versions differ
-      model-major:
-        applies-to: version-updates
-        group-by: dependency-name
-        patterns:
-          - sentence-transformers
-          - transformers
-          - tokenizers
-          - torch
-          - numpy
-        update-types:
-          - major

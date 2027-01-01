@@ -31,8 +31,8 @@ def meta(conn):
     return dict(conn.execute("SELECT key, value FROM meta").fetchall())
 
 
-def embedded_by(conn, model, sha256=None, **more):
-    rows = dict({"embed_model": model, "embed_sha256": sha256}, **more)
+def embedded_by(conn, model, sha256=None):
+    rows = {"embed_model": model, "embed_sha256": sha256}
     for key in ("mech_calibration", "concept_calibration"):
         rows[key] = json.dumps(OLD_MAP)
     for key, value in rows.items():
@@ -81,17 +81,9 @@ class TestAModelIsItsWeights:
     def test_a_database_with_no_weights_recorded_takes_the_release(self, conn):
         #a database from before the sha was recorded
         from ingest import embed_model
-        embedded_by(conn, embed_model.EMBED_MODEL, tag_probe_model=embed_model.EMBED_MODEL)
+        embedded_by(conn, embed_model.EMBED_MODEL)
         assert not embed_model.swapping_models(conn, RELEASE)
-        got = meta(conn)
-        assert got["embed_sha256"] == RELEASE
-        assert got["tag_probe_sha256"] == RELEASE
-
-    def test_a_probe_stamped_with_another_name_is_not_vouched_for(self, conn):
-        from ingest import embed_model
-        embedded_by(conn, embed_model.EMBED_MODEL, tag_probe_model="test/old-model")
-        embed_model.swapping_models(conn, RELEASE)
-        assert "tag_probe_sha256" not in meta(conn)
+        assert meta(conn)["embed_sha256"] == RELEASE
 
     def test_another_name_with_no_weights_is_still_a_swap(self, conn):
         from ingest import embed_model

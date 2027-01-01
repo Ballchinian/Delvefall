@@ -9,10 +9,10 @@ import psycopg
 from common.percent import CONCEPT_CALIBRATION, MECH_CALIBRATION
 from ingest.line_scores import line_counts
 
-#the name. model_service/model_release.json pins the weights, and a change in either embeds every line again
+#the name. model_release.json pins the weights, and a change in either embeds every line again
 EMBED_MODEL = "BallchinianMan/mtg-tagtuned-embeddinggemma-300m"
 EMBED_PROMPT = "task: sentence similarity | query: "
-RELEASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "model_service", "model_release.json")
+RELEASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_release.json")
 
 
 def set_meta(conn, key, value):
@@ -34,7 +34,7 @@ def model_release():
     with open(RELEASE, encoding="utf-8") as f:
         rel = json.load(f)
     if rel["hf_repo"] != EMBED_MODEL:
-        raise SystemExit("model_service/model_release.json is a release of " + rel["hf_repo"] +
+        raise SystemExit("ingest/model_release.json is a release of " + rel["hf_repo"] +
                          " and EMBED_MODEL is " + EMBED_MODEL)
     folder = os.environ.get("EMBED_MODEL_DIR")
     if folder:
@@ -46,20 +46,18 @@ def model_release():
         if stamp != rel["sha256"]:
             raise SystemExit(folder + " holds " + ("weights " + stamp[:12] if stamp else "no .sha256 stamp") +
                              " and model_release.json names " + rel["sha256"][:12] +
-                             ": python model_service/fetch_model.py --dest " + folder)
+                             ": python ingest/fetch_model.py --dest " + folder)
     return rel
 
 
 def swapping_models(conn, sha256):
     #no sha means a database from before it was recorded, whose vectors are this release's
     said = dict(conn.execute("""SELECT key, value FROM meta WHERE key IN
-        ('embed_model', 'embed_sha256', 'tag_probe_model', 'tag_probe_sha256')""").fetchall())
+        ('embed_model', 'embed_sha256')""").fetchall())
     if said.get("embed_model") == EMBED_MODEL and not said.get("embed_sha256"):
         print("meta names " + EMBED_MODEL + " and no weights, recording " + sha256[:12])
         set_meta(conn, "embed_sha256", sha256)
         said["embed_sha256"] = sha256
-        if said.get("tag_probe_model") == EMBED_MODEL and not said.get("tag_probe_sha256"):
-            set_meta(conn, "tag_probe_sha256", sha256)
     changed = said.get("embed_model") != EMBED_MODEL or said.get("embed_sha256") != sha256
     if not changed:
         publish_calibration(conn)

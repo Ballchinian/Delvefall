@@ -59,7 +59,7 @@ def urlset(rows):
 
 def page_locs():
     root = request.url_root
-    locs = [root + p for p in ("", "unique", "custom", "deck", "precons", "guide", "privacy", "support")]
+    locs = [root + p for p in ("", "unique", "deck", "precons", "guide", "privacy", "support")]
     #the default sort is /precons itself, so it is left out here
     locs += [root + "precons?sort=" + quote(s["key"])
              for s in PRECON_SORTS if s["key"] != PRECON_DEFAULT["key"]]
@@ -102,7 +102,6 @@ def robots():
         "Disallow: /more",
         "Disallow: /unique/",
         "Disallow: /deck/read",
-        "Disallow: /custom/",
         "Disallow: /deck/found",
         "Sitemap: " + request.url_root + "sitemap.xml",
     ]) + "\n", mimetype="text/plain")
@@ -145,9 +144,6 @@ No account, no syntax to learn, no ads. Type a card name.
   thing as the named one, ranked by how close, with prices and alternatives. %s The query string is the card's exact name.
 - [The most unique cards](%sunique): the cards whose abilities nothing else in
   the game comes close to.
-- [Custom card checker](%scustom): type the rules text of a card you designed
-  and see every printed card that already does something like it, ranked by how
-  close, with how original the text is.
 - [Deck lens](%sdeck): paste a Commander decklist, or import one from Moxfield or
   Archidekt, and read it against every precon.
 - [Commander precons ranked](%sprecons): %s by originality, salt,
@@ -172,7 +168,7 @@ No account, no syntax to learn, no ads. Type a card name.
 - Precon decklists: [MTGJSON](https://mtgjson.com).
 
 Unofficial Fan Content. Not approved or endorsed by Wizards of the Coast.
-""" % (all_precons, root, per_card, root, root, root, root, ranked, root, root, root, root),
+""" % (all_precons, root, per_card, root, root, root, ranked, root, root, root, root),
                     mimetype="text/plain")
 
 

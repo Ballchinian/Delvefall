@@ -1,4 +1,4 @@
-#standard library only, because the Dockerfiles run this before pip
+#standard library only, because the Dockerfile runs this before pip
 
 import os
 import sys

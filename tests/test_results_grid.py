@@ -8,20 +8,18 @@ def render_results(results, **kwargs):
         results=results, focus="", has_more=False, next_band=None, **kwargs)
 
 
-#no verdicts, because /custom has no card to compare against
 ONE = [{"oracle_id": "0000", "name": "Shock", "image": "/i.jpg", "image_back": "",
         "scryfall_uri": "https://scryfall.com/x", "percent": 91, "sideways": False,
         "flip": False, "their_line": "this card deals 2 damage to any target.",
         "our_line": "this card deals 3 damage to any target."}]
 
 
-class TestTheResultsGridIsSharedByTwoPages:
-    def test_search_gets_the_report_flag(self):
+class TestAResultWithNoFiguresToCompare:
+    def test_it_can_still_be_reported(self):
         assert 'class="report-flag"' in render_results(ONE)
 
-    def test_custom_does_not(self):
-        out = render_results(ONE, report=False)
-        assert "report-flag" not in out
+    def test_no_missing_figure_is_printed(self):
+        out = render_results(ONE)
         assert "Shock" in out and "91%" in out
         assert "None" not in out
 

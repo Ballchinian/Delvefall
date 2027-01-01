@@ -71,7 +71,6 @@ def main():
     labels = [d.line_tags.get(i, ()) for i in range(len(d.line_ids))]
 
     if not args.crossfit:
-        #load_tag_probe.py refuses a probe trained on other weights
         with open(os.path.join(DATA, "meta.json"), encoding="utf-8") as f:
             frozen = json.load(f)
         if not frozen.get("embed_sha256"):

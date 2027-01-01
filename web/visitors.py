@@ -59,16 +59,13 @@ def visitor_token(ip, wait=None):
 #a wrong name counts nothing and raises nothing. a blueprint's routes are "blueprint.function"
 PAGE_ENDPOINTS = {"pages.home", "search.search", "unique.unique", "precons.precons",
                   "precons.precon", "deck.deck", "pages.guide", "pages.privacy",
-                  "pages.support",
-                  "custom.custom"}
+                  "pages.support"}
 
 
 #swap.deck_swap_cards is left out because the page posts it on load, with nobody touching anything
 ACT_ENDPOINTS = {"search.suggest", "search.more", "unique.unique_cards",
                  "deck.deck_found", "feedback.feedback", "deck.deck_open",
-                 "deck.deck_view", "deck.deck_read", "swap.deck_swap",
-                 #custom.custom_wake is left out because it fires on the first focus, before anybody has done anything
-                 "custom.custom_post", "custom.custom_more"}
+                 "deck.deck_view", "deck.deck_read", "swap.deck_swap"}
 
 
 CRAWL_ENDPOINTS = {"crawlers.robots", "crawlers.sitemap", "crawlers.sitemap_part", "crawlers.llms"}

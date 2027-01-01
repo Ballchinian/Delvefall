@@ -185,15 +185,6 @@ CREATE TABLE IF NOT EXISTS tag_dims (
     dim int NOT NULL UNIQUE
 );
 
---apart from tags, which is rebuilt daily and would wipe it. w NULL: too rare to train. types is unused
-CREATE TABLE IF NOT EXISTS tag_probe (
-    tag    text PRIMARY KEY,
-    w      vector(768),
-    b      real,
-    banned boolean NOT NULL DEFAULT false,
-    types  jsonb NOT NULL DEFAULT '{}'
-);
-
 --the cosine card_tags gives, in 8ms and not 65. no index, because the plain scan measured faster
 CREATE TABLE IF NOT EXISTS card_tag_vecs (
     oracle_id uuid PRIMARY KEY REFERENCES cards(oracle_id) ON DELETE CASCADE,

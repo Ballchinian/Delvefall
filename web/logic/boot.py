@@ -98,13 +98,6 @@ with pool.connection() as _conn:
                     "ALTER TABLE visit_daily ADD COLUMN IF NOT EXISTS " + _split + " int")
     #a token is 64 characters and no address is, so this clears any stored address
     boot_ddl(_conn, "UPDATE feedback SET ip = '' WHERE ip <> '' AND length(ip) <> 64")
-    boot_ddl(_conn, """CREATE TABLE IF NOT EXISTS tag_probe (
-        tag    text PRIMARY KEY,
-        w      vector(768),
-        b      real,
-        banned boolean NOT NULL DEFAULT false,
-        types  jsonb NOT NULL DEFAULT '{}'
-    )""")
     boot_column(_conn, "cards", "text_changed_at",
                 "ALTER TABLE IF EXISTS cards ADD COLUMN IF NOT EXISTS text_changed_at timestamptz")
     #last, because a read opens a transaction and would turn every statement after it into a savepoint

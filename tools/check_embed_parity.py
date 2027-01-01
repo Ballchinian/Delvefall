@@ -49,7 +49,7 @@ def main():
     print("loading " + (args.model or EMBED_MODEL) + "...")
     started = time.time()
     from sentence_transformers import SentenceTransformer
-    #cpu, or this machine's gpu answers for a service that has none
+    #cpu, or this machine's gpu answers for a daily update that has none
     model = SentenceTransformer(args.model or EMBED_MODEL, device="cpu")
     print("  %.1fs" % (time.time() - started))
 

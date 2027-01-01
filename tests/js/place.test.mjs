@@ -54,7 +54,7 @@ test("a different page takes no focus", () => {
     const apply = control();
     page("/search", {".bar": control(), "#apply": apply});
     hold(".bar", "#apply");
-    page("/custom", {".bar": control(), "#apply": apply});
+    page("/unique", {".bar": control(), "#apply": apply});
     assert.equal(keep(), false);
     assert.equal(apply.focused, 0);
 });

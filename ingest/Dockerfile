@@ -1,11 +1,11 @@
-#built from the repo root, because it needs common/ and model_service/ too
+#built from the repo root, because it needs common/ too
 FROM python:3.12-slim
 
 WORKDIR /app
 
 #in the image, so a run never downloads 1.25gb. before pip, because a layer rebuilds all after it
-COPY model_service/model_release.json model_service/fetch_model.py model_service/
-RUN python model_service/fetch_model.py --dest /model
+COPY ingest/model_release.json ingest/fetch_model.py ingest/
+RUN python ingest/fetch_model.py --dest /model
 
 COPY ingest/requirements.txt ingest/
 #the cpu wheel first, or pip pulls a 2gb cuda build
