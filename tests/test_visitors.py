@@ -190,3 +190,41 @@ class TestTheRollup:
                                (visitors._utc_day(), token)).fetchone()
         assert (row["html"], row["font"], row["act"]) == (True, True, True)
         assert row["lies"] is False
+
+
+SECRET = "only cloudflare and the site know this"
+VISITOR = "203.0.113.9"
+#what railway sees when cloudflare passes a request on, or when anyone calls from a cloudflare worker
+CLOUDFLARE = "172.64.0.5"
+
+
+def address(monkeypatch, secret=SECRET, **headers):
+    monkeypatch.setattr(visitors, "ORIGIN_SECRET", secret)
+    headers.setdefault("X-Forwarded-For", CLOUDFLARE)
+    with app.app.test_request_context("/", headers=headers):
+        return visitors.client_ip()
+
+
+class TestWhoseAddressItIs:
+    def test_with_the_secret_it_is_the_visitor_cloudflare_names(self, monkeypatch):
+        assert address(monkeypatch, **{"X-Origin-Secret": SECRET, "CF-Connecting-IP": VISITOR}) == VISITOR
+
+    @pytest.mark.parametrize("sent", [{}, {"X-Origin-Secret": ""}, {"X-Origin-Secret": "a guess"},
+                                      {"X-Origin-Secret": "caf\u00e9"}])
+    def test_without_it_a_named_visitor_is_not_believed(self, monkeypatch, sent):
+        assert address(monkeypatch, **{"CF-Connecting-IP": VISITOR}, **sent) == CLOUDFLARE
+
+    @pytest.mark.parametrize("sent", [{}, {"X-Origin-Secret": ""}, {"X-Origin-Secret": "a guess"}])
+    def test_with_no_secret_set_nobody_is_believed(self, monkeypatch, sent):
+        assert address(monkeypatch, secret="", **{"CF-Connecting-IP": VISITOR}, **sent) == CLOUDFLARE
+
+    def test_the_secret_with_no_visitor_named_falls_back(self, monkeypatch):
+        assert address(monkeypatch, **{"X-Origin-Secret": SECRET}) == CLOUDFLARE
+
+    def test_one_ipv6_connection_cannot_pass_for_many(self, monkeypatch):
+        #a provider hands one home a whole /64, 18 quintillion addresses
+        def named(ip):
+            return address(monkeypatch, **{"X-Origin-Secret": SECRET, "CF-Connecting-IP": ip})
+        home = named("2001:db8:1:2::1")
+        assert home == named("2001:db8:1:2:ffff:ffff:ffff:ffff")
+        assert home != named("2001:db8:1:3::1")

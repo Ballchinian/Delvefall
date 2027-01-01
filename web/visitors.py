@@ -1,16 +1,42 @@
+import os
+import hmac
 import hashlib
 import secrets
 import datetime
+import ipaddress
 
 from flask import request
 
 from db import HOOK_WAIT, pool
 
+#a cloudflare address proves nothing, since anyone can call from a worker. only the site's own rule adds this
+ORIGIN_SECRET = os.environ.get("ORIGIN_SECRET", "").strip()
+
 _visit = {"day": None, "salt": None}
 
 
+def from_cloudflare():
+    given = request.headers.get("X-Origin-Secret", "")
+    return ORIGIN_SECRET != "" and hmac.compare_digest(given.encode(), ORIGIN_SECRET.encode())
+
+
+def one_connection(ip):
+    #a provider hands one home a whole /64, so a single ipv6 address is free to change
+    try:
+        parsed = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if parsed.version == 4:
+        return ip
+    return str(ipaddress.ip_network((parsed, 64), strict=False))
+
+
 def client_ip():
-    #railway adds the last entry and the visitor can invent the rest. a cdn in front would move it one left
+    if from_cloudflare():
+        named = request.headers.get("CF-Connecting-IP", "").strip()
+        if named:
+            return one_connection(named)
+    #railway adds the last entry and the visitor can invent the rest
     fwd = request.headers.get("X-Forwarded-For", "")
     if fwd:
         return fwd.split(",")[-1].strip()
