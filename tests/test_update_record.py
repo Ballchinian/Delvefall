@@ -15,6 +15,7 @@ from test_daily import no_outside_services, step
 
 REFUSED = "refused, nothing changed: the download would leave cards empty"
 CRASH = "raise ValueError('bad file')"
+DEADLOCK = "deadlock detected\nDETAIL:  Process 1 waits.\nProcess 2 waits.\nHINT:  See server log for query details."
 HANG = "import time; print('still downloading', flush=True); time.sleep(30)"
 SHORT = 0.05
 
@@ -84,8 +85,11 @@ def test_a_run_does_not_touch_the_row_of_an_earlier_killed_run(step, record):
     #a piped stdout is flushed at exit, after the traceback
     ("print('downloading')\n" + CRASH, "ValueError: bad file"),
     ("import sys; print('a warning', file=sys.stderr); print('the reason'); sys.exit(1)", "the reason"),
-], ids=["exit message", "blank lines after", "crash after printing", "stdout after stderr"])
-def test_a_failed_run_keeps_the_step_and_its_last_printed_line(step, record, body, reason):
+    ("raise ValueError(" + repr(DEADLOCK) + ")", "ValueError: deadlock detected"),
+    ("try:\n    raise ValueError('first\\nHINT:  one')\nfinally:\n    raise KeyError('second')", "KeyError: 'second'"),
+], ids=["exit message", "blank lines after", "crash after printing", "stdout after stderr",
+        "error with a hint under it", "error while handling another"])
+def test_a_failed_run_keeps_the_step_and_its_reason(step, record, body, reason):
     run_failing([(step("fine"), 1), (step("broken", body), 1), (step("later"), 1)])
     row, = record()
     assert row["finished_at"] is not None
