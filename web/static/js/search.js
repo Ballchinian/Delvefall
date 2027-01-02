@@ -9,6 +9,14 @@ if (keep()) {
 }
 
 var ANCHOR = window.ANCHOR;
+var cardName = window.CARD_NAME;
+
+//the page's address carries the name, and the endpoints take it as q
+function withName() {
+    var params = new URLSearchParams(window.location.search);
+    params.set("q", cardName);
+    return params;
+}
 
 wireSort(document.querySelector(".filter-bar"));
 
@@ -69,7 +77,7 @@ function loadNext() {
     var words = btn.dataset.words;
     var resting = btn.textContent;
     btn.textContent = "Loading...";
-    var params = new URLSearchParams(window.location.search);
+    var params = withName();
     params.set("offset", stepping ? 0 : offset);
     if (target !== null) {
         params.set("band", target);
@@ -172,7 +180,7 @@ document.querySelectorAll(".tag-chip").forEach(function(el) {
 });
 
 var reports = wireReports({
-    query: function () { return new URLSearchParams(window.location.search).toString(); },
+    query: function () { return withName().toString(); },
     grid: document.querySelector(".card-grid")
 });
 
@@ -198,7 +206,6 @@ var recent = [];
 try {
     recent = JSON.parse(localStorage.getItem("recent_searches") || "[]");
 } catch (e) {}
-var cardName = window.CARD_NAME;
 recent = recent.filter(function(n) { return n != cardName; });
 recent.unshift(cardName);
 //storage can be off

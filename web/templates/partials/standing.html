@@ -96,7 +96,7 @@
         {% for c in p.cards %}
         <li class="list-row" data-i="{{ loop.index0 }}">
             <span class="list-place"></span>
-            <span class="list-main"><a href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}">{{ c.name }}</a></span>
+            <span class="list-main"><a href="{{ c.name | card_path }}" data-card="{{ c.name }}">{{ c.name }}</a></span>
             <span class="list-figure">{{ c.figure }}</span>
         </li>
         {% endfor %}
@@ -108,7 +108,7 @@
             <div class="result" data-i="{{ loop.index0 }}">
                 <div class="card-frame" data-sideways="{{ '1' if c.sideways else '' }}"
                      data-flip="{{ '1' if c.flip else '' }}" data-back="{{ c.image_back or '' }}">
-                    <a href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}"
+                    <a href="{{ c.name | card_path }}" data-card="{{ c.name }}"
                        data-scryfall="{{ c.scryfall_uri }}"
                        title="search {{ c.name }} here. ctrl-click to open it on scryfall">
                         <img src="{{ c.image }}" alt="{{ c.name }}" width="488" height="680" loading="lazy">

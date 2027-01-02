@@ -1,9 +1,11 @@
 import time
 import threading
+from urllib.parse import urlencode
 
-from flask import Blueprint, make_response, redirect, render_template, request
+from flask import Blueprint, abort, make_response, redirect, render_template, request
 
 from db import pool
+from logic.card_pages import card_path, card_slug, name_at, newest_name_at, offered_cards
 from logic.cards import CARD_TYPES, find_card, sideways
 from logic.concepts import LINE_TAGS, anchor_chips
 from logic.currency import price_in, price_label, read_currency
@@ -38,25 +40,53 @@ def card_page(html):
     return resp.make_conditional(request)
 
 
+bp.add_app_template_filter(card_path)
+
+
+def to_card(name, code):
+    kept = urlencode([(k, v) for k, v in request.args.items(multi=True) if k != "q"])
+    return redirect(card_path(name) + ("?" + kept if kept else ""), code=code)
+
+
 @bp.route("/search")
 def search():
-    query = request.args.get("q", "")
+    query = request.args.get("q", "").strip()
     if not query:
         return redirect("/")
+    typed = card_slug(query)
+    name = name_at(typed)
+    if name is None:
+        card = find_card(query)
+        if card is None:
+            #404, or every typo becomes a page google can index
+            return render_template("search.html", query=query, not_found=True), 404
+        name = card["name"]
+    #browsers keep a 301 for good, and a part of a name can lead to a better card later
+    return to_card(name, 301 if name.lower() == query.lower() else 302)
 
-    bare = not (set(request.args) - {"q", "cur"})
-    key = (query, read_currency())
+
+@bp.route("/cards/<slug>")
+def card(slug):
+    plain = card_slug(slug)
+    name = newest_name_at(plain)
+    if name is None:
+        abort(404)
+    if plain != slug:
+        return to_card(name, 301)
+
+    bare = not (set(request.args) - {"cur"})
+    key = (name, read_currency())
     if bare:
         hit = _card_pages.get(key)
         if hit and time.time() - hit["at"] < CARD_PAGE_TTL:
             return card_page(hit["html"])
 
-    card = find_card(query)
-    if card is None:
-        #404, or every typo becomes a page google can index
-        return render_template("search.html", query=query, not_found=True), 404
+    found = find_card(name)
+    #the daily update can take a card away inside the hour its address is remembered
+    if found is None or found["name"] != name:
+        abort(404)
 
-    card = dict(card)
+    card = dict(found)
     card["sideways"] = sideways(card["layout"], card["type_line"])
     card["flip"] = card["layout"] == "flip"
 
@@ -81,7 +111,8 @@ def search():
                                                 anchor_rank=card["edhrec_rank"],
                                                 anchor_salt=card["salt"],
                                                 anchor_released=card["released_at"])
-    html = render_template("search.html", query=query, card=card, card_lines=card_lines,
+    html = render_template("search.html", query=name, card=card, card_lines=card_lines,
+                           offered=name in offered_cards(),
                            picked_count=len(picked), results=results, has_more=has_more,
                            next_band=next_band, min_pct=TIER_CUT, errors=filters["errors"],
                            cur=filters["cur"], types=CARD_TYPES,
@@ -91,8 +122,7 @@ def search():
                            sort_fields=SORT_FIELDS, sort_field=sort_field,
                            sort_dir=sort_dir,
                            focus=focus_class(sort_field))
-    #under the exact name, because the search box prints the query back
-    if bare and query == card["name"]:
+    if bare:
         with _card_page_lock:
             while len(_card_pages) >= CARD_PAGE_MAX:
                 _card_pages.pop(next(iter(_card_pages)), None)

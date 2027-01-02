@@ -95,7 +95,8 @@ class TestTheStoredColour:
             conn.execute("ALTER TABLE cards DROP COLUMN colors")
         try:
             _card_pages.clear()
-            page = app.app.test_client().get("/search", query_string={"q": anchor["name"]})
+            page = app.app.test_client().get("/search", query_string={"q": anchor["name"]},
+                                                follow_redirects=True)
         finally:
             _card_pages.clear()
             with db.pool.connection() as conn:

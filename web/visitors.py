@@ -83,7 +83,7 @@ def visitor_token(ip, wait=None):
 
 
 #a wrong name counts nothing and raises nothing. a blueprint's routes are "blueprint.function"
-PAGE_ENDPOINTS = {"pages.home", "search.search", "unique.unique", "precons.precons",
+PAGE_ENDPOINTS = {"pages.home", "search.search", "search.card", "unique.unique", "precons.precons",
                   "precons.precon", "deck.deck", "pages.guide", "pages.privacy",
                   "pages.support"}
 

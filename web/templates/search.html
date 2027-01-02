@@ -17,21 +17,21 @@
     <meta property="og:title" content="Cards like {{ card.name }}">
     <meta property="og:description" content="{{ self.metadesc() }}">
     <meta property="og:image" content="{{ card.image }}">
-    <meta property="og:url" content="{{ request.url_root ~ 'search?q=' ~ (card.name | urlencode) }}">
+    <meta property="og:url" content="{{ request.url_root.rstrip('/') ~ (card.name | card_path) }}">
     <meta name="twitter:card" content="summary">
     {% else %}{{ super() }}{% endif %}
 {% endblock %}
 
-{# every spelling and filter points at one address. a missing card gets none, because /search redirects #}
+{# a missing card gets none, because its address is only what was typed #}
 {% block canonical %}
-    {% if card %}<link rel="canonical" href="{{ request.url_root ~ 'search?q=' ~ (card.name | urlencode) }}">{% endif %}
+    {% if card %}<link rel="canonical" href="{{ request.url_root.rstrip('/') ~ (card.name | card_path) }}">{% endif %}
 {% endblock %}
 
 {% block head_extra %}
     {% if card %}
     {{ jsonld.crumbs([("Delvefall", request.url_root), (card.name, None)]) }}
-    {% else %}<meta name="robots" content="noindex">
     {% endif %}
+    {% if not offered %}<meta name="robots" content="noindex">{% endif %}
 {% endblock %}
 
 {% block bodyclass %}wide{% endblock %}
@@ -43,8 +43,7 @@
     {% elif card %}
         {% include "partials/anchorcard.html" %}
 
-        <form class="filter-bar" action="/search" method="get">
-            <input type="hidden" name="q" value="{{ query }}">
+        <form class="filter-bar" action="{{ card.name | card_path }}" method="get">
             {% if request.args.get('lines') %}
             <input type="hidden" name="lines" value="{{ request.args.get('lines') }}">
             {% endif %}

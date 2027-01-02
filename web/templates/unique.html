@@ -10,7 +10,7 @@
 {{ jsonld.crumbs([("Delvefall", request.url_root), ("The most unique Magic cards", None)]) }}
 {% if top %}
 {% set urls = [] %}
-{% for c in top %}{% set _ = urls.append(request.url_root ~ 'search?q=' ~ (c.name | urlencode)) %}{% endfor %}
+{% for c in top %}{% set _ = urls.append(request.url_root.rstrip('/') ~ (c.name | card_path)) %}{% endfor %}
 {{ jsonld.ranked("The " ~ top_n ~ " most unique Magic cards", urls) }}
 {% endif %}
 {% endblock %}
@@ -66,7 +66,7 @@
                 {% if c.image %}<img class="unique-thumb" src="{{ c.image | replace('/normal/', '/small/') }}"
                      alt="{{ c.name }}" width="146" height="204" loading="lazy">{% endif %}
                 <span class="unique-body">
-                    <a class="unique-name" href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}">{{ c.name }}</a>
+                    <a class="unique-name" href="{{ c.name | card_path }}" data-card="{{ c.name }}">{{ c.name }}</a>
                     {% if c.unique_line %}<span class="ui-quiet-text unique-line-text">{{ c.unique_line }}</span>{% endif %}
                 </span>
             </li>

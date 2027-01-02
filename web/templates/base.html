@@ -26,7 +26,7 @@
         <link rel="preconnect" href="https://cards.scryfall.io">
         <link rel="icon" type="image/png" href="{{ static_url('images/DelvefallLogo.png') }}">
         <link rel="stylesheet" href="{{ static_url('css/site.css') }}">
-        {# the query string is a control everywhere but /search and /precons, which override this #}
+        {# the query string is a control everywhere but /precons, which overrides this #}
         {% block canonical %}<link rel="canonical" href="{{ request.url_root.rstrip('/') ~ request.path }}">{% endblock %}
         {% block head_extra %}{% endblock %}
 

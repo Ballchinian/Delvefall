@@ -1,45 +1,15 @@
-import time
 from urllib.parse import quote
 
 from flask import Blueprint, Response, abort, request
 
-from db import pool
+from logic.card_pages import card_path, card_total, offered_cards
 from logic.precon_board import precon_board
 from logic.precon_metrics import PRECON_DEFAULT, PRECON_SORTS
 
 bp = Blueprint("crawlers", __name__)
 
-#google reports coverage per file, so a split shows where indexing stops
-CARD_TIERS = [
-    {"key": "cards-top", "lo": 1, "hi": 2000},
-    {"key": "cards-played", "lo": 2001, "hi": 10000},
-    #includes the cards with no rank
-    {"key": "cards-tail", "lo": 10001, "hi": None},
-]
-CARD_TIER_BY_KEY = {t["key"]: t for t in CARD_TIERS}
-SITEMAP_KEYS = ["pages"] + [t["key"] for t in CARD_TIERS]
-
-_rows = {}
-
-
-def tier_rows(tier):
-    hit = _rows.get(tier["key"])
-    now = time.time()
-    if hit and now - hit["made"] < 60 * 60 * 24:
-        return hit["rows"]
-    if tier["hi"] is None:
-        sql = ("SELECT name, text_changed_at FROM cards WHERE edhrec_rank >= %s OR edhrec_rank IS NULL"
-               " ORDER BY edhrec_rank NULLS LAST, name")
-        args = (tier["lo"],)
-    else:
-        sql = ("SELECT name, text_changed_at FROM cards WHERE edhrec_rank BETWEEN %s AND %s"
-               " ORDER BY edhrec_rank, name")
-        args = (tier["lo"], tier["hi"])
-    with pool.connection() as conn:
-        rows = [(r["name"], r["text_changed_at"].date().isoformat() if r["text_changed_at"] else None)
-                for r in conn.execute(sql, args)]
-    _rows[tier["key"]] = {"rows": rows, "made": now}
-    return rows
+#google reports coverage per file, so a split shows which kind it leaves out
+SITEMAP_KEYS = ["pages", "cards"]
 
 
 def xml(lines):
@@ -67,10 +37,9 @@ def page_locs():
     return locs
 
 
-def card_locs(tier):
-    root = request.url_root
-    #quote matches the canonical link search.html writes, and escapes everything xml needs
-    return [(root + "search?q=" + quote(name), lastmod) for name, lastmod in tier_rows(tier)]
+def card_locs():
+    root = request.url_root.rstrip("/")
+    return [(root + card_path(name), lastmod) for name, lastmod in offered_cards().items()]
 
 
 @bp.route("/sitemap.xml")
@@ -88,10 +57,9 @@ def sitemap():
 def sitemap_part(key):
     if key == "pages":
         return xml(urlset((loc, None) for loc in page_locs()))
-    tier = CARD_TIER_BY_KEY.get(key)
-    if tier is None:
-        abort(404)
-    return xml(urlset(card_locs(tier)))
+    if key == "cards":
+        return xml(urlset(card_locs()))
+    abort(404)
 
 
 @bp.route("/robots.txt")
@@ -140,8 +108,9 @@ No account, no syntax to learn, no ads. Type a card name.
 
 ## Pages
 
-- [Card search](%ssearch?q=Swords+to+Plowshares): every card that does the same
-  thing as the named one, ranked by how close, with prices and alternatives. %s The query string is the card's exact name.
+- [Card search](%scards/swords-to-plowshares): every card that does the same
+  thing as the named one, ranked by how close, with prices and alternatives. %s The address is
+  the card's name in lowercase with hyphens, and /search?q= takes a name as typed.
 - [The most unique cards](%sunique): the cards whose abilities nothing else in
   the game comes close to.
 - [Deck lens](%sdeck): paste a Commander decklist, or import one from Moxfield or
@@ -154,8 +123,8 @@ No account, no syntax to learn, no ads. Type a card name.
 
 ## Crawling
 
-- [Sitemap index](%ssitemap.xml): four parts, the hand written pages and then the
-  card pages split into three tiers by how played the card is.
+- [Sitemap index](%ssitemap.xml): the hand written pages, then the card pages
+  for the most played and the most unique cards.
 - [robots.txt](%srobots.txt): the json endpoints the pages fetch are disallowed,
   every human page is open.
 
@@ -170,10 +139,6 @@ No account, no syntax to learn, no ads. Type a card name.
 Unofficial Fan Content. Not approved or endorsed by Wizards of the Coast.
 """ % (all_precons, root, per_card, root, root, root, ranked, root, root, root, root),
                     mimetype="text/plain")
-
-
-def card_total():
-    return sum(len(tier_rows(t)) for t in CARD_TIERS)
 
 
 def precon_total():

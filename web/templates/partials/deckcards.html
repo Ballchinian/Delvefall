@@ -8,7 +8,7 @@
         {% for c in cards %}
         <div class="result{% if loop.index0 >= section %} is-over{% endif %}" role="listitem" data-oid="{{ c.oracle_id }}">
             <div class="card-frame" data-sideways="{{ '1' if c.sideways else '' }}" data-flip="{{ '1' if c.flip else '' }}" data-back="{{ c.image_back }}">
-                <a href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}" data-scryfall="{{ c.scryfall_uri }}" title="search {{ c.name }} here. ctrl-click to open it on scryfall">
+                <a href="{{ c.name | card_path }}" data-card="{{ c.name }}" data-scryfall="{{ c.scryfall_uri }}" title="search {{ c.name }} here. ctrl-click to open it on scryfall">
                     <img src="{{ c.image }}" alt="{{ c.name }}" width="488" height="680" loading="lazy">
                 </a>
             </div>

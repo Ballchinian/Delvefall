@@ -61,7 +61,7 @@
             {% for letter, name in [("W", "Swords to Plowshares"), ("U", "Counterspell"),
                                     ("B", "Dark Ritual"), ("R", "Lightning Bolt"),
                                     ("G", "Llanowar Elves")] %}
-            <li><a class="bar-{{ letter | lower }}" href="/search?q={{ name | urlencode }}">
+            <li><a class="bar-{{ letter | lower }}" href="{{ name | card_path }}">
                 <span class="bar-face">
                     <img src="{{ static_url('symbols/' ~ letter ~ '.svg') }}" alt="" width="52" height="52">
                     {{ name }}</span></a></li>
@@ -86,10 +86,10 @@
         {% for c in unique %}
         <li>
             {# the name below is the same link #}
-            <a href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}" tabindex="-1" aria-hidden="true">
+            <a href="{{ c.name | card_path }}" data-card="{{ c.name }}" tabindex="-1" aria-hidden="true">
                 <img src="{{ c.image }}" alt="" width="488" height="680" loading="lazy"></a>
             <p class="home-place">#{{ c.place }} most unique</p>
-            <h3 class="result-name"><a class="card-name" href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}">{{ c.name }}</a></h3>
+            <h3 class="result-name"><a class="card-name" href="{{ c.name | card_path }}" data-card="{{ c.name }}">{{ c.name }}</a></h3>
             <p>{{ c.unique_line | mana }}</p>
         </li>
         {% endfor %}

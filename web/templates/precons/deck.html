@@ -21,7 +21,7 @@
         <h1>{{ deck.name }}</h1>
         <p class="page-sub">
             {% if deck.leaders %}
-                {% for leader in deck.leaders %}<a href="/search?q={{ leader | urlencode }}" data-card="{{ leader }}">{{ leader }}</a>{{ '' if loop.last else ' / ' }}{% endfor %}
+                {% for leader in deck.leaders %}<a href="{{ leader | card_path }}" data-card="{{ leader }}">{{ leader }}</a>{{ '' if loop.last else ' / ' }}{% endfor %}
                 &middot;
             {% endif %}
             <span class="precon-set">{{ deck.code }}{% if year %} {{ year }}{% endif %}</span>

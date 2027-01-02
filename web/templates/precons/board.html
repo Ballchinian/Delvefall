@@ -170,7 +170,7 @@
                 <div class="ui-quiet-text precon-sub">
                     {% if r.leaders %}
                         {% for leader in r.leaders %}
-                        <a href="/search?q={{ leader | urlencode }}" data-card="{{ leader }}">{{ leader }}</a>{{ '' if loop.last else ' / ' }}
+                        <a href="{{ leader | card_path }}" data-card="{{ leader }}">{{ leader }}</a>{{ '' if loop.last else ' / ' }}
                         {% endfor %}
                         &middot;
                     {% endif %}
@@ -184,7 +184,7 @@
                 </div>
                 {% if r.cards %}
                 <div class="ui-quiet-text precon-drivers"><span class="precon-drivers-label">{{ sort.cards }}:</span>
-                    {% for d in r.cards %}<a href="/search?q={{ d | urlencode }}" data-card="{{ d }}">{{ d }}</a>{{ '' if loop.last else ', ' }}{% endfor %}
+                    {% for d in r.cards %}<a href="{{ d | card_path }}" data-card="{{ d }}">{{ d }}</a>{{ '' if loop.last else ', ' }}{% endfor %}
                 </div>
                 {% endif %}
             </div>

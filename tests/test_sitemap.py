@@ -1,22 +1,9 @@
-from views.crawlers import CARD_TIERS, urlset
-
-
-class TestTheBands:
-    def test_the_bands_run_from_the_top_with_no_gap(self):
-        #a gap is a card in no sitemap
-        assert CARD_TIERS[0]["lo"] == 1
-        for earlier, later in zip(CARD_TIERS, CARD_TIERS[1:]):
-            assert earlier["hi"] is not None, "only the last band may be open ended"
-            assert earlier["lo"] <= earlier["hi"]
-            assert later["lo"] == earlier["hi"] + 1
-
-    def test_the_last_band_is_open_ended(self):
-        assert CARD_TIERS[-1]["hi"] is None
+from views.crawlers import urlset
 
 
 class TestTheLastmod:
     def test_a_dated_url_carries_its_lastmod(self):
-        out = "".join(urlset([("https://delvefall.com/search?q=Bolt", "2026-08-15")]))
+        out = "".join(urlset([("https://delvefall.com/cards/bolt", "2026-08-15")]))
         assert "<lastmod>2026-08-15</lastmod>" in out
 
     def test_one_missing_date_does_not_borrow_its_neighbour(self):

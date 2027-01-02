@@ -76,13 +76,13 @@
     <div class="card-frame" data-sideways="{{ '1' if card.sideways else '' }}" data-flip="{{ '1' if card.flip else '' }}" data-back="{{ card.image_back }}">
         {% if mode == 'search' %}
         {# the bare search drops the filters, sort and picks #}
-        {% set narrowed = request.args|list|length > 1 %}
-        <a href="/search?q={{ card.name | urlencode }}" data-card="{{ card.name }}" data-scryfall="{{ card.scryfall_uri }}" title="{% if narrowed %}clear the filters and search {{ card.name }} on its own{% else %}search {{ card.name }} on its own{% endif %}. ctrl-click to open it on scryfall">
+        {% set narrowed = request.args|list|length > 0 %}
+        <a href="{{ card.name | card_path }}" data-card="{{ card.name }}" data-scryfall="{{ card.scryfall_uri }}" title="{% if narrowed %}clear the filters and search {{ card.name }} on its own{% else %}search {{ card.name }} on its own{% endif %}. ctrl-click to open it on scryfall">
             <img src="{{ card.image }}" alt="{{ card.name }}" width="488" height="680" fetchpriority="high">
         </a>
         {% else %}
         {# to the card's own page, because reloading here would lose the session #}
-        <a href="/search?q={{ card.name | urlencode }}" data-card="{{ card.name }}" data-scryfall="{{ card.scryfall_uri }}" title="search {{ card.name }} here. ctrl-click to open it on scryfall">
+        <a href="{{ card.name | card_path }}" data-card="{{ card.name }}" data-scryfall="{{ card.scryfall_uri }}" title="search {{ card.name }} here. ctrl-click to open it on scryfall">
             <img src="{{ card.image }}" alt="{{ card.name }}" width="488" height="680" loading="lazy">
         </a>
         {% endif %}
