@@ -29,7 +29,7 @@ HOOK_WAIT = 0.4
 pool = ConnectionPool(
     os.environ["DATABASE_URL"],
     min_size=4,
-    max_size=10,
+    max_size=20,
     kwargs=connect_kwargs,
     configure=setup,
     check=ConnectionPool.check_connection,

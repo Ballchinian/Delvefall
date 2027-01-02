@@ -12,4 +12,4 @@ COPY web/ web/
 ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app/web
-CMD gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 app:app
+CMD gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 8 app:app
