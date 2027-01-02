@@ -40,9 +40,9 @@
                     <button class="guide-info" aria-label="what the percent means"
                         data-title="How close the match is"
                         data-body="70 or higher is a real match. It is the average of the two scores, rules text and concepts, and the list is always ordered by the number you can see. Hover it on a real result to break it back into its halves.">i</button></span>
-                <span class="price-figure much-cheaper">$0.25<span class="price-vs" aria-hidden="true">&darr;</span><span class="sr-only">, much cheaper</span></span></div>
+                <span class="price-figure much-cheaper">$0.25<span class="price-vs" aria-hidden="true">&darr;</span><span class="ui-hidden-text">, much cheaper</span></span></div>
             <div class="result-name"><span class="card-name">{{ demo.name }}</span></div>
-            <div class="result-price"><span class="result-rank"><span class="sr-only">play rank </span>#412<span class="rank-vs" aria-hidden="true">&uarr;</span><span class="sr-only">, more played</span></span><span class="result-salt much-saltier"><i class="salt-mark" aria-hidden="true"></i><span class="sr-only">salt </span>1.32<span class="salt-vs" aria-hidden="true">&uarr;</span><span class="sr-only">, much saltier</span></span><span class="result-age"><span class="sr-only">age </span>13.6 years<span class="age-vs" aria-hidden="true">&uarr;</span><span class="sr-only">, older</span></span>
+            <div class="result-price"><span class="result-rank"><span class="ui-hidden-text">play rank </span>#412<span class="rank-vs" aria-hidden="true">&uarr;</span><span class="ui-hidden-text">, more played</span></span><span class="result-salt much-saltier"><i class="salt-mark" aria-hidden="true"></i><span class="ui-hidden-text">salt </span>1.32<span class="salt-vs" aria-hidden="true">&uarr;</span><span class="ui-hidden-text">, much saltier</span></span><span class="result-age"><span class="ui-hidden-text">age </span>13.6 years<span class="age-vs" aria-hidden="true">&uarr;</span><span class="ui-hidden-text">, older</span></span>
                 <button class="guide-info" aria-label="where the four numbers come from"
                     data-title="The four numbers"
                     data-body="Price is the cheapest paper printing, from Scryfall. The # is play rate: EDHREC's rank for how often Commander decks run a card, where #1 is the most played in the format. The shaker is salt, EDHREC's survey of the cards players least enjoy facing, 0 to about 3. Age counts from a card's first printing, so a reprint doesn't make an old card new. The arrow compares this card to the one you searched.">i</button></div>
@@ -59,10 +59,10 @@
     <p>A result opens that card's own page here. <strong>Ctrl-click</strong> (cmd on mac)
     opens it on Scryfall instead.</p>
 
-    <dialog class="guide-modal" id="guide-modal">
-        <h3 id="guide-modal-title"></h3>
+    <dialog class="ui-dialog" id="guide-modal">
+        <h3 class="ui-dialog-title" id="guide-modal-title"></h3>
         <p id="guide-modal-body"></p>
-        <form method="dialog"><button class="button button-gold">Close</button></form>
+        <form method="dialog"><button class="ui-button" data-size="small">Close</button></form>
     </dialog>
     {% endif %}
 

@@ -1,5 +1,5 @@
 .report-open {
-    font-size: 16px;
+    font-size: var(--ui-text);
     color: var(--link);
 }
 
@@ -14,7 +14,7 @@
     border-radius: 50%;
     background: rgba(28, 24, 38, 0.86);
     color: white;
-    font-size: 16px;
+    font-size: var(--ui-text);
     line-height: 1;
     cursor: pointer;
     opacity: 0;
@@ -40,7 +40,7 @@
 .result.flagged {
     outline: 2px solid #c23c2e;
     outline-offset: 4px;
-    border-radius: var(--radius);
+    border-radius: var(--ui-radius);
 }
 
 #report-bar { margin: 14px 0; }
@@ -53,9 +53,6 @@
     flex: 1;
     min-width: 220px;
 }
-
-/* display: flex above beats the browser's own [hidden] rule */
-.report-pick[hidden] { display: none; }
 
 .report-pick input { flex: 1; }
 
@@ -70,7 +67,7 @@
 #report-msg {
     margin: 10px 0 0 0;
     padding: 8px 12px;
-    border-radius: var(--radius);
+    border-radius: var(--ui-radius);
 }
 
 #report-msg.good { background: #eef4e6; border: 1px solid #c2d4ad; }

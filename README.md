@@ -35,6 +35,7 @@ How the model was trained, and how a match is worked out, is in [training/README
 - **PostgreSQL with pgvector** stores the cards and finds the closest matches
 - **EmbeddingGemma**, fine-tuned with sentence-transformers, turns card text into numbers that can be compared
 - **Jinja templates and plain JavaScript** make up the pages
+- **[@ethannewiss/ui](https://github.com/Ballchinian/ui)**, a style library I share between my websites, sets how buttons, fields and cards look
 - **Railway** hosts the site, the database and the daily update
 - **GitHub Actions** runs the tests on every push
 

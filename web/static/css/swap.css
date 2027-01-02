@@ -19,7 +19,6 @@
 .swap-nothing { margin-top: 22px; }
 
 .swap-take {
-    display: block;
     width: 100%;
     margin-top: 8px;
 }
@@ -29,7 +28,7 @@
     margin: 14px 0 4px;
 }
 
-.swap-again { color: var(--link); font-size: 16px; }
+.swap-again { color: var(--link); font-size: var(--ui-text); }
 
 .swap-again-line { margin: 14px 0 0; }
 
@@ -39,7 +38,7 @@
 
 .swap-made-out {
     text-decoration: line-through;
-    color: var(--muted);
+    color: var(--text-quiet);
 }
 
 .swap-made-in { color: var(--link); }
@@ -48,7 +47,7 @@
 
 .swap-made-out:hover { text-decoration: underline line-through; }
 
-.swap-made-arrow { color: var(--muted); }
+.swap-made-arrow { color: var(--text-quiet); }
 
 /* 10 rows at 1.5, plus the padding and border that border-box counts inside */
 .swap-output {
@@ -79,7 +78,7 @@
     align-items: start;
     gap: 14px;
     padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
     --pair-card: 240px;
 }
 
@@ -102,9 +101,9 @@
     font-weight: 600;
 }
 
-.swap-pair-out .swap-pair-label { color: #a32a20; }
+.swap-pair-out .swap-pair-label { color: var(--ui-color-error); }
 
-.swap-pair-in .swap-pair-label { color: #1b6439; }
+.swap-pair-in .swap-pair-label { color: var(--ui-color-good); }
 
 .swap-pair-out .card-frame img { opacity: .55; }
 
@@ -112,7 +111,7 @@
 
 .swap-pair-arrow {
     align-self: center;
-    color: var(--muted);
+    color: var(--text-quiet);
     font-size: 20px;
 }
 
@@ -125,7 +124,7 @@
 .swap-loading-mark {
     width: 26px;
     height: 26px;
-    border: 2px solid var(--line-strong);
+    border: 2px solid var(--control-border);
     border-top-color: var(--link);
     border-radius: 50%;
     animation: swap-spin .7s linear infinite;
@@ -142,21 +141,7 @@
     margin: 0 0 16px;
 }
 
-.swap-restart {
-    font: inherit;
-    font-size: 15px;
-    color: var(--muted);
-    background: none;
-    border: none;
-    border-bottom: 1px dotted var(--line-strong);
-    padding: 0;
-    margin-left: 6px;
-    cursor: pointer;
-}
-
-.swap-restart:hover { color: var(--link); }
-
-#swap-resumed { color: var(--text); }
+#swap-resumed { color: var(--color-text); }
 
 .swap-pair .swap-undo { grid-column: 1 / -1; justify-self: start; }
 
@@ -181,6 +166,6 @@
     .swap-pair-arrow::after {
         content: "\2193";
         font-size: 26px;
-        color: var(--text);
+        color: var(--color-text);
     }
 }

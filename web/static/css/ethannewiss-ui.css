@@ -1,0 +1,780 @@
+@layer tokens {
+  /* Vite's rewrite of light-dark() gives no colour at all without a color-scheme. */
+  :where(:root) {
+    color-scheme: light;
+  }
+}
+
+@layer ui {
+  :root {
+    --ui-text: 1rem;
+    --ui-text-small: 0.875rem;
+    --ui-text-large: 1.375rem;
+    --ui-line-height: 1.5;
+
+    --ui-space-half: 0.25rem;
+    --ui-space-1: 0.5rem;
+    --ui-space-2: 1rem;
+    --ui-space-3: 1.5rem;
+    --ui-space-4: 2rem;
+
+    --ui-radius: 14px;
+    --ui-radius-small: 5px;
+    --ui-radius-medium: 10px;
+    --ui-radius-large: 28px;
+    --ui-radius-pill: 999px;
+    --ui-border-width: 1px;
+    --ui-ring-width: 2px;
+    --ui-mark-width: 2px;
+    --ui-forced-colors-outline: var(--ui-ring-width) solid transparent;
+
+    --ui-quiet: 72%;
+    --ui-faint: 45%;
+    --ui-hover: 90%;
+    --ui-tint: 7%;
+    --ui-color-backdrop: rgb(0 0 0 / 60%);
+    --ui-badge-padding: 0.1875rem;
+    --ui-badge-padding-inline: 0.75rem;
+    --ui-new-tab-space: 1.15em;
+    --ui-control-height: calc(2.5rem + 2 * var(--ui-border-width));
+    --ui-delay-feedback: 0.3s;
+  }
+
+  :root,
+  .ui-dark {
+    --ui-color-error: light-dark(#a3262b, #ffa39c);
+    --ui-color-good: light-dark(#16583a, #8fd6a8);
+  }
+
+  .ui-dark {
+    color-scheme: dark;
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+}
+
+@layer ui {
+  /* Drops a site's own styles for elements such as p, label and button. */
+  :where(
+    .ui-badge,
+    .ui-button,
+    .ui-button-row,
+    .ui-caps-label,
+    .ui-card,
+    .ui-checkbox,
+    .ui-checkbox-box,
+    .ui-choice,
+    .ui-choice > input,
+    .ui-choices,
+    .ui-dialog,
+    .ui-dialog-title,
+    .ui-field,
+    .ui-field-label,
+    .ui-field-description,
+    .ui-field-optional,
+    .ui-field-error,
+    .ui-field-control,
+    .ui-fold,
+    .ui-fold-content,
+    .ui-fold-summary,
+    .ui-form,
+    .ui-form-error,
+    .ui-hidden-text,
+    .ui-message,
+    .ui-new-tab-link,
+    .ui-new-tab-mark,
+    .ui-quiet-text,
+    .ui-select,
+    .ui-select option,
+    .ui-skip-link
+  ) {
+    all: revert;
+  }
+
+  :where([class^="ui-"], [class*=" ui-"])[hidden]:not([hidden="until-found"]) {
+    display: none;
+  }
+}
+
+@layer ui {
+  /* React Aria moves focus by script, which :focus-visible takes for a keyboard, so it reports its own state. */
+  .ui-button:focus-visible,
+  .ui-choice:focus-visible,
+  .ui-choice:has(> :focus-visible),
+  .ui-choice[data-focus-visible],
+  .ui-fold-summary:focus-visible,
+  .ui-new-tab-link:focus-visible,
+  .ui-skip-link:focus-visible,
+  .ui-checkbox-box:focus-visible,
+  .ui-checkbox[data-focus-visible] .ui-checkbox-box,
+  .ui-field-control:focus-visible {
+    --ui-ring:
+      0 0 0 var(--ui-ring-width) var(--color-background),
+      0 0 0 calc(2 * var(--ui-ring-width)) var(--color-text);
+
+    /* WCAG 2.4.7: forced colours remove shadows, and show this outline instead. */
+    outline: var(--ui-forced-colors-outline);
+    box-shadow: var(--ui-ring);
+  }
+}
+
+@layer ui {
+  .ui-button {
+    --ui-fill: var(--color-action);
+
+    display: inline-flex;
+    gap: var(--ui-space-1);
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    padding: calc(var(--ui-space-2) - var(--ui-border-width))
+      calc(var(--ui-space-3) - var(--ui-border-width));
+    border: var(--ui-border-width) solid transparent;
+    border-radius: var(--ui-radius);
+    background: var(--ui-fill);
+    color: var(--color-on-action);
+    font-family: inherit;
+    font-size: var(--ui-text);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ui-button[data-variant="secondary"] {
+    --ui-fill: var(--color-secondary);
+
+    color: var(--color-on-secondary);
+  }
+
+  .ui-button[data-variant="quiet"] {
+    --ui-fill: transparent;
+
+    padding-inline: calc(var(--ui-space-1) - var(--ui-border-width));
+    color: inherit;
+  }
+
+  .ui-button[data-variant="outline"] {
+    --ui-fill: transparent;
+
+    border-color: color-mix(in srgb, currentcolor var(--ui-faint), transparent);
+    color: inherit;
+  }
+
+  .ui-button[data-variant="danger"] {
+    --ui-fill: transparent;
+
+    border-color: currentcolor;
+    color: var(--ui-color-error);
+  }
+
+  .ui-button[data-size="small"] {
+    min-height: var(--ui-control-height);
+    padding-block: var(--ui-space-half);
+    border-radius: var(--ui-radius-medium);
+  }
+
+  .ui-button[data-size="small"]:not([data-variant="quiet"]) {
+    padding-inline: calc(var(--ui-space-2) - var(--ui-border-width));
+  }
+
+  .ui-button[data-size="extra-small"] {
+    min-height: 1.875rem;
+    padding: 0 var(--ui-space-1);
+    border-radius: var(--ui-radius-medium);
+    font-size: var(--ui-text-small);
+  }
+
+  .ui-button[data-variant="link"],
+  .ui-button[data-variant="link"][data-size] {
+    --ui-fill: transparent;
+
+    /* WCAG 2.5.8: targets at least 24 by 24 css px. */
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-small);
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .ui-button[data-full-width] {
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .ui-button:hover {
+    background: color-mix(in srgb, var(--ui-fill) var(--ui-hover), black);
+  }
+
+  .ui-button[data-variant="quiet"]:hover {
+    background: transparent;
+    opacity: 0.75;
+  }
+
+  .ui-button[data-variant="link"]:hover {
+    background: transparent;
+    text-decoration-thickness: 2px;
+  }
+
+  .ui-button[data-variant="outline"]:hover,
+  .ui-button[data-variant="danger"]:hover {
+    background: color-mix(in srgb, currentcolor var(--ui-tint), transparent);
+  }
+
+  .ui-button:active {
+    transform: scale(0.98);
+  }
+
+  .ui-button:disabled {
+    background: var(--ui-fill);
+    opacity: 0.45;
+    transform: none;
+
+    /* React Aria counts a click on a disabled button as unfinished, then ignores the next one. */
+    pointer-events: none;
+  }
+
+  .ui-button[data-sending] {
+    border-color: currentcolor;
+    background: transparent;
+    color: color-mix(in srgb, var(--color-text) var(--ui-quiet), transparent);
+    cursor: progress;
+    transform: none;
+    transition: all 0s var(--ui-delay-feedback);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-button:not([data-sending]) {
+      transition:
+        background-color 0.15s,
+        opacity 0.15s,
+        transform 0.1s;
+    }
+  }
+}
+
+@layer ui {
+  .ui-field {
+    display: grid;
+    gap: var(--ui-space-1);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: var(--ui-text);
+    line-height: var(--ui-line-height);
+  }
+
+  .ui-field-label {
+    font-weight: 700;
+  }
+
+  /* A legend ignores the gap of its fieldset's grid unless it floats. */
+  legend.ui-field-label {
+    float: left;
+    padding: 0;
+  }
+
+  .ui-field-optional {
+    font-weight: 400;
+  }
+
+  .ui-field-optional,
+  .ui-field-description {
+    color: color-mix(in srgb, currentcolor var(--ui-quiet), transparent);
+  }
+
+  .ui-field-error {
+    color: var(--ui-color-error);
+  }
+
+  .ui-field-error:empty {
+    display: none;
+  }
+
+  .ui-field-control {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--ui-space-1) var(--ui-space-2);
+    border: var(--ui-border-width) solid
+      color-mix(in srgb, var(--color-on-field) var(--ui-quiet), transparent);
+    border-radius: var(--ui-radius);
+    background-color: var(--color-field);
+    color: var(--color-on-field);
+    font-family: inherit;
+    font-size: var(--ui-text);
+    line-height: var(--ui-line-height);
+    text-align: start;
+  }
+
+  .ui-field-control:disabled {
+    opacity: 0.45;
+  }
+
+  .ui-field-control[aria-invalid="true"] {
+    border-color: var(--ui-color-error);
+  }
+}
+
+@layer ui {
+  .ui-field-control::placeholder {
+    color: color-mix(in srgb, currentcolor var(--ui-quiet), transparent);
+    opacity: 1;
+  }
+
+  .ui-text-area {
+    display: block;
+    min-height: calc(4lh + 2 * var(--ui-space-1));
+    resize: vertical;
+    field-sizing: content;
+  }
+}
+
+@layer ui {
+  .ui-select {
+    display: grid;
+    align-items: center;
+    color: var(--color-on-field);
+  }
+
+  .ui-select > *,
+  .ui-select::after {
+    grid-area: 1 / 1;
+  }
+
+  .ui-select > select {
+    padding-inline-end: calc(2 * var(--ui-space-2) + 0.75rem);
+    text-overflow: ellipsis;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .ui-select:has(:disabled) {
+    opacity: 0.45;
+  }
+
+  .ui-select > select:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+
+  .ui-select::after {
+    justify-self: end;
+    box-sizing: border-box;
+    width: 0.5625rem;
+    height: 0.5625rem;
+    margin-inline-end: calc(var(--ui-space-2) + 0.125rem);
+    border: solid;
+    border-width: 0 var(--ui-mark-width) var(--ui-mark-width) 0;
+    content: "";
+    pointer-events: none;
+    transform: translateY(-25%) rotate(45deg);
+  }
+
+  .ui-select option {
+    background-color: var(--color-field);
+    color: var(--color-on-field);
+  }
+}
+
+@layer ui {
+  .ui-checkbox {
+    position: relative;
+    display: flex;
+    gap: var(--ui-space-1);
+    align-items: center;
+    justify-self: start;
+    cursor: pointer;
+  }
+
+  .ui-checkbox:has(:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ui-checkbox-box {
+    display: inline-flex;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border: var(--ui-border-width) solid
+      color-mix(in srgb, var(--color-on-field) var(--ui-quiet), transparent);
+    border-radius: var(--ui-radius-small);
+    background: var(--color-field);
+    color: var(--color-on-field);
+    appearance: none;
+    cursor: inherit;
+  }
+
+  .ui-checkbox:has(:checked) .ui-checkbox-box::before {
+    width: 0.3125rem;
+    height: 0.625rem;
+    border: solid;
+    border-width: 0 var(--ui-mark-width) var(--ui-mark-width) 0;
+    content: "";
+    transform: translateY(-10%) rotate(45deg);
+  }
+
+  .ui-checkbox:has([aria-invalid="true"]) .ui-checkbox-box {
+    border-color: var(--ui-color-error);
+  }
+}
+
+@layer ui {
+  .ui-form {
+    display: grid;
+    gap: var(--ui-space-3);
+  }
+
+  .ui-form-error {
+    margin: 0;
+    color: var(--ui-color-error);
+    font-size: var(--ui-text);
+    font-weight: 600;
+    line-height: var(--ui-line-height);
+  }
+}
+
+@layer ui {
+  .ui-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-4);
+    border-radius: var(--ui-radius-large);
+  }
+
+  .ui-card:not(.ui-dark) {
+    background: var(--color-field);
+    color: var(--color-on-field);
+  }
+}
+
+@layer ui {
+  .ui-quiet-text {
+    margin: 0;
+    color: color-mix(in srgb, currentcolor var(--ui-quiet), transparent);
+    font-size: var(--ui-text);
+    line-height: var(--ui-line-height);
+  }
+}
+
+@layer ui {
+  .ui-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1);
+    align-items: center;
+  }
+}
+
+@layer ui {
+  .ui-message {
+    display: grid;
+    gap: var(--ui-space-half);
+    box-sizing: border-box;
+    padding: var(--ui-space-2) var(--ui-space-3);
+    border: var(--ui-border-width) solid transparent;
+    border-radius: var(--ui-radius);
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+    font-size: var(--ui-text);
+    line-height: var(--ui-line-height);
+  }
+
+  .ui-message[data-tone] {
+    border-color: currentcolor;
+    background: color-mix(in srgb, currentcolor var(--ui-tint), transparent);
+  }
+
+  .ui-message[data-tone="good"] {
+    color: var(--ui-color-good);
+  }
+
+  .ui-message[data-tone="error"] {
+    color: var(--ui-color-error);
+  }
+}
+
+@layer ui {
+  .ui-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1);
+  }
+
+  .ui-choice {
+    position: relative;
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    min-height: var(--ui-control-height);
+    padding: var(--ui-space-half) var(--ui-space-2);
+    border: var(--ui-border-width) solid
+      color-mix(in srgb, currentcolor var(--ui-quiet), transparent);
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--ui-text);
+    line-height: var(--ui-line-height);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ui-choice > input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  /* React Aria marks a group of radios as wrong on the group, not on each radio. */
+  :where(.ui-choices:has([aria-invalid="true"])) > .ui-choice,
+  :where([aria-invalid="true"] > .ui-choices) > .ui-choice {
+    border-color: var(--ui-color-error);
+  }
+
+  .ui-choice:hover {
+    background: color-mix(in srgb, currentcolor var(--ui-tint), transparent);
+  }
+
+  .ui-choice:is(
+    :has(:checked),
+    [aria-current="page"],
+    [aria-current="true"],
+    [aria-pressed="true"]
+  ) {
+    border-color: transparent;
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-weight: 600;
+  }
+
+  :where(.ui-choices[data-variant="outline"])
+    > .ui-choice:is(
+      :has(:checked),
+      [aria-current="page"],
+      [aria-current="true"],
+      [aria-pressed="true"]
+    ) {
+    gap: var(--ui-space-half);
+    padding-inline: var(--ui-space-1);
+    border-color: var(--color-action);
+    background: color-mix(in srgb, var(--color-action) 16%, transparent);
+    color: inherit;
+  }
+
+  /* WCAG 1.4.1: the outline and tint alone would show a picked answer by colour. */
+  :where(.ui-choices[data-variant="outline"])
+    > .ui-choice:is(
+      :has(:checked),
+      [aria-current="page"],
+      [aria-current="true"],
+      [aria-pressed="true"]
+    )::before {
+    content: "\2713" / "";
+    font-size: var(--ui-text-small);
+  }
+
+  .ui-choice:has(:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* React Aria counts a click on a disabled button as unfinished, then ignores the next one. */
+  .ui-choice:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* WCAG 1.4.1: forced colours remove the fill that marks a picked answer. */
+  @media (forced-colors: active) {
+    .ui-choice:is(
+      :has(:checked),
+      [aria-current="page"],
+      [aria-current="true"],
+      [aria-pressed="true"]
+    ) {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@layer ui {
+  .ui-fold {
+    font-size: var(--ui-text);
+    line-height: var(--ui-line-height);
+  }
+
+  .ui-fold-summary {
+    display: flex;
+    gap: var(--ui-space-1);
+    align-items: center;
+    min-height: var(--ui-control-height);
+    border-radius: var(--ui-radius-small);
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .ui-fold-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ui-fold-summary::before {
+    flex: none;
+    box-sizing: border-box;
+    width: 0.5625rem;
+    height: 0.5625rem;
+    margin-inline: var(--ui-space-half);
+    border: solid;
+    border-width: 0 var(--ui-mark-width) var(--ui-mark-width) 0;
+    content: "";
+    transform: rotate(-45deg);
+  }
+
+  .ui-fold[open] > .ui-fold-summary::before {
+    transform: translateY(-25%) rotate(45deg);
+  }
+
+  .ui-fold-content {
+    padding-block: var(--ui-space-half) var(--ui-space-1);
+    padding-inline-start: calc(0.5625rem + var(--ui-space-2));
+  }
+}
+
+@layer ui {
+  .ui-dialog {
+    box-sizing: border-box;
+    width: min(30rem, 100% - 2 * var(--ui-space-2));
+    padding: var(--ui-space-4);
+    border: var(--ui-border-width) solid transparent;
+    border-radius: var(--ui-radius-large);
+    background: var(--color-field);
+    color: var(--color-on-field);
+    font-size: var(--ui-text);
+    line-height: var(--ui-line-height);
+  }
+
+  .ui-dialog:where([open]) {
+    display: grid;
+    gap: var(--ui-space-2);
+  }
+
+  .ui-dialog::backdrop {
+    background: var(--ui-color-backdrop);
+  }
+
+  .ui-dialog-title {
+    margin: 0;
+    font-size: var(--ui-text-large);
+    line-height: 1.2;
+  }
+}
+
+@layer ui {
+  .ui-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--ui-badge-padding) var(--ui-badge-padding-inline);
+    border: var(--ui-border-width) solid transparent;
+    border-radius: var(--ui-radius-pill);
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+    font-size: var(--ui-text-small);
+    font-weight: 600;
+    line-height: var(--ui-line-height);
+    white-space: nowrap;
+  }
+
+  .ui-badge[data-variant="primary"] {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  .ui-badge[data-variant="quiet"] {
+    border-color: color-mix(in srgb, currentcolor var(--ui-faint), transparent);
+    background: transparent;
+    color: inherit;
+  }
+}
+
+@layer ui {
+  .ui-new-tab-link {
+    border-radius: var(--ui-radius-small);
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+
+  /* The word joiner keeps the arrow on the same line as the last word. */
+  .ui-new-tab-mark::after {
+    --ui-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 2.75H2.75v10.5h10.5V9.5M9.75 2.75h3.5v3.5M13.25 2.75 7 9'/%3E%3C/svg%3E");
+
+    padding-inline-start: var(--ui-new-tab-space);
+    background: currentcolor;
+    content: "\2060";
+    mask: var(--ui-arrow) right center / 0.8em no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .ui-new-tab-mark::after {
+      background: LinkText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@layer ui {
+  .ui-caps-label {
+    margin: 0;
+    color: color-mix(in srgb, currentcolor var(--ui-quiet), transparent);
+    font-size: var(--ui-text-small);
+    font-weight: 700;
+    line-height: var(--ui-line-height);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+@layer ui {
+  .ui-skip-link {
+    position: absolute;
+    z-index: 20;
+    inset: var(--ui-space-1) auto auto var(--ui-space-1);
+    padding: var(--ui-space-2) var(--ui-space-3);
+    border-radius: var(--ui-radius);
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-size: var(--ui-text);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+}
+
+@layer ui {
+  .ui-hidden-text,
+  .ui-skip-link:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

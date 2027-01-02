@@ -16,7 +16,7 @@
     {{ missing|length }} not found{% endif %}.</p>
 
     {# a precon handed straight here skips /deck, which refuses a full shelf #}
-    <p class="message" id="deck-save-full" hidden>This deck is not saved:
+    <p class="ui-message" id="deck-save-full" hidden>This deck is not saved:
     your saved decks are full. Forget one on <a href="/deck">the deck page</a> and read this
     deck again to keep it.</p>
 
@@ -24,27 +24,27 @@
 
     {# asked, because an import only sometimes says which card leads #}
     <div class="deck-lead" id="deck-lead">
-        <label for="deck-lead-input">Who's the commander?</label>
+        <label class="ui-field-label" for="deck-lead-input">Who's the commander?</label>
         <div class="deck-lead-search">
-            <input class="field" id="deck-lead-input" type="text" spellcheck="false"
+            <input class="ui-field-control" id="deck-lead-input" type="text" spellcheck="false"
                    autocomplete="off" placeholder="Two letters is usually enough"
                    value="{{ commander }}">
-            <button type="button" class="button" id="deck-lead-clear">Clear</button>
+            <button type="button" class="ui-button" data-variant="outline" data-size="small" id="deck-lead-clear">Clear</button>
             <div class="suggestions" id="deck-lead-hits"></div>
         </div>
         <div class="deck-lead-pair" id="deck-lead-pair" hidden>
-            <label for="deck-lead-two">And their partner?</label>
+            <label class="ui-field-label" for="deck-lead-two">And their partner?</label>
             <div class="deck-lead-search">
-                <input class="field" id="deck-lead-two" type="text" spellcheck="false"
+                <input class="ui-field-control" id="deck-lead-two" type="text" spellcheck="false"
                        autocomplete="off" placeholder="Two letters is usually enough">
-                <button type="button" class="button" id="deck-lead-two-clear">Clear</button>
+                <button type="button" class="ui-button" data-variant="outline" data-size="small" id="deck-lead-two-clear">Clear</button>
                 <div class="suggestions" id="deck-lead-two-hits"></div>
             </div>
         </div>
 
-        <label for="deck-name-input" class="deck-lead-second">Deck Name</label>
+        <label for="deck-name-input" class="ui-field-label deck-lead-second">Deck Name</label>
         <div class="deck-lead-search">
-            <input class="field" id="deck-name-input" type="text" spellcheck="false" autocomplete="off"
+            <input class="ui-field-control" id="deck-name-input" type="text" spellcheck="false" autocomplete="off"
                    placeholder="{{ commander or 'Named after the commander' }}"
                    value="{{ deck_name if deck_name != commander else '' }}">
         </div>

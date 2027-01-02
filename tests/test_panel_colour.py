@@ -54,9 +54,9 @@ def test_a_card_with_no_stored_colour_is_grey():
 
 
 def test_black_is_the_only_panel_with_light_text():
-    assert "searched-info on-dark" in panel(mana_cost="{B}", color_identity="BG")
-    assert "searched-info on-dark" not in panel(mana_cost="{G}", color_identity="B")
-    assert "searched-info on-dark" in panel(mana_cost="", colors="B")
+    assert "searched-info ui-dark" in panel(mana_cost="{B}", color_identity="BG")
+    assert "searched-info ui-dark" not in panel(mana_cost="{G}", color_identity="B")
+    assert "searched-info ui-dark" in panel(mana_cost="", colors="B")
 
 
 @needs_db

@@ -59,9 +59,9 @@
 .hero-m { --card-colour: #c6ab5a; }
 .hero-c { --card-colour: #bbb9b5; }
 
-/* WCAG 1.4.3: --muted and --link drop under 4.5:1 on the red panel */
-.card-hero .searched-info:not(.on-dark) {
-    --muted: #16161d;
+/* WCAG 1.4.3: --text-quiet and --link drop under 4.5:1 on the red panel */
+.card-hero .searched-info:not(.ui-dark) {
+    --text-quiet: #16161d;
     --link: #16161d;
     --wash: rgba(255, 255, 255, .38);
 }
@@ -88,6 +88,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 28px;
+    background: none;
 }
 
 .card-hero .card-frame { flex: 0 1 252px; margin: 0 auto; }
@@ -101,7 +102,7 @@
     margin-left: 1px;
 }
 
-.type-line { color: var(--muted); margin: 4px 0 12px 0; }
+.type-line { color: var(--text-quiet); margin: 4px 0 12px 0; }
 
 .oracle { line-height: 1.55; }
 
@@ -119,7 +120,7 @@
 .oracle-line {
     padding: 2px 6px;
     margin: 2px 0;
-    border-radius: var(--radius);
+    border-radius: var(--ui-radius);
     cursor: pointer;
 }
 
@@ -131,10 +132,12 @@
 }
 
 .line-hint {
-    color: var(--muted);
-    font-size: 16px;
+    color: var(--text-quiet);
+    font-size: var(--ui-text);
     margin: 10px 0 0 0;
 }
+
+.tag-picker { margin: 12px 0; }
 
 .tag-side p { margin: 0; }
 
@@ -142,55 +145,15 @@
 
 .tag-side .tag-title { font-size: 18px; }
 
-.tag-picker {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 12px 0;
-}
-
-.tag-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 34px;
-    padding: 4px 12px;
-    font: 600 14px/1.25 var(--sans);
-    text-align: left;
-    color: var(--text);
-    background: var(--wash);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    cursor: pointer;
-    overflow-wrap: anywhere;
-}
-
-button.tag-chip::before {
-    content: "";
-    flex: none;
-    width: 12px;
-    height: 12px;
-    background: currentColor;
-    -webkit-mask: var(--tick) center / contain no-repeat;
-    mask: var(--tick) center / contain no-repeat;
-}
-
-button.tag-chip:hover { text-decoration: underline; }
-
 .tag-chip.off {
-    background: transparent;
-    color: var(--muted);
+    color: var(--text-quiet);
     text-decoration: line-through;
 }
 
 .tag-chip.aside {
-    background: transparent;
-    color: var(--muted);
+    color: var(--text-quiet);
     border-style: dashed;
 }
-
-.tag-chip.off::before,
-.tag-chip.aside::before { display: none; }
 
 .tag-chip.kept { border-style: dashed; }
 

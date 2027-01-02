@@ -63,12 +63,12 @@
     margin-left: auto;
     flex: none;
     font: 600 15px var(--mono);
-    color: var(--muted);
+    color: var(--text-quiet);
 }
 
 .result-price {
-    color: var(--muted);
-    font-size: 16px;
+    color: var(--text-quiet);
+    font-size: var(--ui-text);
     margin-top: 4px;
     display: flex;
     flex-wrap: wrap;
@@ -82,9 +82,9 @@
     white-space: nowrap;
 }
 
-.price-figure.much-cheaper { color: #1b6439; }
+.price-figure.much-cheaper { color: var(--ui-color-good); }
 
-.price-figure.much-pricier { color: #a32a20; }
+.price-figure.much-pricier { color: var(--ui-color-error); }
 
 .price-vs {
     margin-left: 3px;
@@ -107,7 +107,7 @@
 
 .anchor-figures div { display: flex; flex-direction: column-reverse; }
 
-.anchor-figures dt { font-size: 16px; }
+.anchor-figures dt { font-size: var(--ui-text); }
 
 .anchor-figures dd { margin: 0; font: 600 22px/1.2 var(--mono); }
 
@@ -132,23 +132,23 @@
 }
 
 /* the :not()s keep the sort colour off a figure already wearing a verdict colour */
-.focus-badge .percent { color: var(--text); }
+.focus-badge .percent { color: var(--color-text); }
 
 .focus-price .price-figure:not(.much-cheaper):not(.much-pricier) {
-    color: var(--text);
+    color: var(--color-text);
 }
 
-.focus-rank .result-rank { color: var(--text); }
+.focus-rank .result-rank { color: var(--color-text); }
 
 .focus-salt .result-salt:not(.much-milder):not(.much-saltier) {
-    color: var(--text);
+    color: var(--color-text);
 }
 
-.focus-age .result-age { color: var(--text); }
+.focus-age .result-age { color: var(--color-text); }
 
-.result-salt.much-milder { color: #1b6439; }
+.result-salt.much-milder { color: var(--ui-color-good); }
 
-.result-salt.much-saltier { color: #a32a20; }
+.result-salt.much-saltier { color: var(--ui-color-error); }
 
 .salt-vs {
     margin-left: 2px;
@@ -178,7 +178,7 @@
 }
 
 .match-line {
-    font-size: 16px;
+    font-size: var(--ui-text);
     margin-top: 6px;
     line-height: 1.4;
     cursor: help;
@@ -189,7 +189,7 @@
 /* 12.5px is the smallest that reads well on a phone */
 .concept-tags {
     color: var(--link);
-    font-size: 14px;
+    font-size: var(--ui-text-small);
     margin-top: 4px;
     line-height: 1.4;
     cursor: help;
@@ -199,10 +199,10 @@
 .tap-tip {
     background: var(--bar);
     color: #ffffff;
-    font-size: 14px;
+    font-size: var(--ui-text-small);
     font-style: normal;
     font-weight: normal;
-    border-radius: var(--radius);
+    border-radius: var(--ui-radius);
     padding: 6px 8px;
     margin-top: 4px;
     white-space: pre-line;
@@ -211,7 +211,7 @@
 .more-lines { margin-top: 4px; }
 
 .more-lines summary { min-height: 24px; cursor: pointer; }
-.more-lines p { margin: 4px 0 0; color: var(--text); white-space: pre-line; }
+.more-lines p { margin: 4px 0 0; color: var(--color-text); white-space: pre-line; }
 
 .load-more-wrap {
     text-align: center;
@@ -221,9 +221,9 @@
 .weak-divider {
     grid-column: 1 / -1;
     text-align: center;
-    color: var(--muted);
-    font-size: 15px;
-    border-bottom: 1px solid var(--line);
+    color: var(--text-quiet);
+    font-size: var(--ui-text);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 6px;
     margin-top: 8px;
 }
@@ -283,7 +283,7 @@
     background: rgba(28, 24, 38, 0.86);
     color: white;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--ui-radius);
     min-height: 32px;
     padding: 4px 12px;
     font: 600 14px var(--sans);
@@ -304,6 +304,6 @@
 .results-head h2 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); }
 
 @media (max-width: 600px) {
-    .result-head, .result-name { font-size: 16px; }
-    .match-line { font-size: 16px; }
+    .result-head, .result-name { font-size: var(--ui-text); }
+    .match-line { font-size: var(--ui-text); }
 }

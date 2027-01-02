@@ -6,10 +6,10 @@
         {% if tag_chips %}
         <div class="tag-side">
         <p class="tag-title" id="tag-title">Matching on these tags</p>
-        <div class="tag-picker" role="group" aria-labelledby="tag-title">
+        <div class="ui-choices tag-picker" data-variant="outline" role="group" aria-labelledby="tag-title">
             {% for chip in tag_chips %}
             {# the states are colour and strikethrough, so pressed is what a screen reader gets #}
-            <button type="button" class="tag-chip{% if chip.state != 'on' %} {{ chip.state }}{% endif %}" data-tag="{{ chip.tag }}"
+            <button type="button" class="ui-choice tag-chip{% if chip.state != 'on' %} {{ chip.state }}{% endif %}" data-tag="{{ chip.tag }}"
                     data-state="{{ chip.state }}" title="{{ chip.description or chip.tag }}"
                     aria-pressed="{{ 'true' if chip.state in ('on', 'kept') else 'false' }}">{{ chip.tag }}</button>
             {% endfor %}
@@ -33,7 +33,7 @@
         {% endif %}
 {% endset %}
 <div class="searched-card{% if mode == 'search' %} card-hero split hero-{{ hero }}{% endif %}">
-    <div class="searched-info{% if mode == 'search' and hero == 'b' %} on-dark{% endif %}">
+    <div class="searched-info{% if mode == 'search' and hero == 'b' %} ui-dark{% endif %}">
         {% if mode == 'search' %}
         <h1{% if card.name | length > 24 %} class="is-long"{% endif %}>{{ card.name }}</h1>
         {% else %}
@@ -71,7 +71,7 @@
         {% endif %}
         {% if mode == 'swap' %}{{ tags }}{% endif %}
     </div>
-    <div class="searched-side{% if mode == 'search' %} on-dark{% endif %}">
+    <div class="searched-side{% if mode == 'search' %} ui-dark{% endif %}">
     {# scryfall's normal size, so the space is held before the picture arrives #}
     <div class="card-frame" data-sideways="{{ '1' if card.sideways else '' }}" data-flip="{{ '1' if card.flip else '' }}" data-back="{{ card.image_back }}">
         {% if mode == 'search' %}

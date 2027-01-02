@@ -1,7 +1,8 @@
 {# distinct cards, so a mana base arrives as one Forest #}
-<details class="fold deck-card-open deck-card-fold">
-    <summary>{{ cards_summary or 'View every card image' }}
+<details class="ui-fold deck-card-open deck-card-fold">
+    <summary class="ui-fold-summary">{{ cards_summary or 'View every card image' }}
         <span class="deck-card-total">{{ cards|length }} cards</span></summary>
+    <div class="ui-fold-content">
     <div class="card-grid deck-card-grid" data-step="{{ section }}" role="list">
         {# data-oid lets a script find a swapped card's tile #}
         {% for c in cards %}
@@ -15,16 +16,17 @@
             {% if c.price_label or c.rank_label or c.salt_label or c.age_label %}
             <div class="result-price">
                 {% if c.price_label %}<span class="price-figure">{{ c.price_label }}</span>{% endif %}
-                {% if c.rank_label %}<span class="result-rank" title="play rate: edhrec's rank for how often this card is played in commander, where #1 is the most played card in the format"><span class="sr-only">play rank </span>{{ c.rank_label }}</span>{% endif %}
-                {% if c.salt_label %}<span class="result-salt" title="salt {{ c.salt_label }} out of about 3, from edhrec's salt survey, where players vote on the cards they least enjoy facing"><i class="salt-mark" aria-hidden="true"></i><span class="sr-only">salt </span>{{ c.salt_label }}</span>{% endif %}
-                {% if c.age_label %}<span class="result-age" title="card age: how long ago this card was first printed, counted from its earliest printing, so a reprint does not make an old card new"><span class="sr-only">age </span>{{ c.age_label }}</span>{% endif %}
+                {% if c.rank_label %}<span class="result-rank" title="play rate: edhrec's rank for how often this card is played in commander, where #1 is the most played card in the format"><span class="ui-hidden-text">play rank </span>{{ c.rank_label }}</span>{% endif %}
+                {% if c.salt_label %}<span class="result-salt" title="salt {{ c.salt_label }} out of about 3, from edhrec's salt survey, where players vote on the cards they least enjoy facing"><i class="salt-mark" aria-hidden="true"></i><span class="ui-hidden-text">salt </span>{{ c.salt_label }}</span>{% endif %}
+                {% if c.age_label %}<span class="result-age" title="card age: how long ago this card was first printed, counted from its earliest printing, so a reprint does not make an old card new"><span class="ui-hidden-text">age </span>{{ c.age_label }}</span>{% endif %}
             </div>
             {% endif %}
         </div>
         {% endfor %}
     </div>
     <div class="row deck-card-more"{% if cards|length <= section %} hidden{% endif %}>
-        <button type="button" class="button deck-card-more-btn">Load {{ section }} more</button>
-        <span class="note deck-card-more-left">{{ cards|length - section }} more</span>
+        <button type="button" class="ui-button deck-card-more-btn" data-variant="secondary" data-size="small">Load {{ section }} more</button>
+        <span class="ui-quiet-text deck-card-more-left">{{ cards|length - section }} more</span>
+    </div>
     </div>
 </details>

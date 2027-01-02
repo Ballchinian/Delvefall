@@ -6,12 +6,12 @@
 {% block content %}
     <h1>Admin sign-in</h1>
     {% if problem %}
-    <p class="message" id="problem" role="alert">{{ problem }}</p>
+    <p class="ui-message" id="problem" role="alert">{{ problem }}</p>
     {% endif %}
     <form method="post" action="/admin/sign-in" class="sign-in">
-        <label class="field-label" for="password">Password</label>
-        <input type="password" id="password" name="password" class="field" autocomplete="current-password" required
+        <label class="ui-field-label" for="password">Password</label>
+        <input type="password" id="password" name="password" class="ui-field-control" autocomplete="current-password" required
                {% if problem %}aria-describedby="problem" aria-invalid="true"{% endif %}>
-        <button type="submit" class="button button-gold button-big">Sign in</button>
+        <button type="submit" class="ui-button">Sign in</button>
     </form>
 {% endblock %}

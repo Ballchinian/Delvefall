@@ -1,33 +1,30 @@
 {# every panel is in the page, so it reads without a script and a crawler sees all five #}
 {% if panels %}
-<nav class="row pills" id="deck-sorts" hidden aria-label="rank by">
-    <span class="note-large pills-label">Rank by:</span>
+<nav class="ui-choices pills" data-variant="outline" id="deck-sorts" hidden aria-label="rank by">
+    <span class="ui-quiet-text pills-label">Rank by:</span>
     {% for p in panels %}
-    <button type="button" class="pill deck-sort" data-panel="metric-{{ p.key }}"
+    <button type="button" class="ui-choice deck-sort" data-panel="metric-{{ p.key }}"
             aria-pressed="false">{{ p.label }}</button>
     {% endfor %}
 </nav>
 
 {# hidden until the script labels it #}
-<nav class="row pills" id="deck-ends" hidden aria-label="which end">
-    <span class="note-large pills-label">From the:</span>
+<nav class="ui-choices pills" data-variant="outline" id="deck-ends" hidden aria-label="which end">
+    <span class="ui-quiet-text pills-label">From the:</span>
     {% for d in ['desc', 'asc'] %}
-    <button type="button" class="pill deck-end" data-end="{{ d }}"
+    <button type="button" class="ui-choice deck-end" data-end="{{ d }}"
             aria-pressed="{{ 'true' if d == 'desc' else 'false' }}"></button>
     {% endfor %}
 </nav>
 
 {% if eras %}
-<form class="row pills" method="post" action="/deck/read"
+<form class="ui-choices pills" data-variant="outline" method="post" action="/deck/read"
       aria-label="which precons to rank against">
     {% include "partials/deckfields.html" %}
-    <span class="note-large pills-label">Era:</span>
+    <span class="ui-quiet-text pills-label">Era:</span>
     {% for key, label, lo, hi in eras %}
-        {% if key == era %}
-        <span class="pill on" aria-current="true">{{ label }}</span>
-        {% else %}
-        <button class="pill" type="submit" name="era" value="{{ key }}">{{ label }}</button>
-        {% endif %}
+        <button class="ui-choice" type="submit" name="era" value="{{ key }}"
+                {%- if key == era %} aria-current="true"{% endif %}>{{ label }}</button>
     {% endfor %}
 </form>
 {% endif %}
@@ -43,13 +40,13 @@
     {% set r = p.readings[d] %}
     <div class="deck-reading" data-end="{{ d }}" {{ 'hidden' if d == 'asc' }}>
         {# the era goes along, or the board compares against every deck #}
-        <p class="note-large deck-section-note deck-board-link"><a href="/precons?sort={{ r.sort_key }}{% if era and era != 'all' %}&amp;era={{ era }}{% endif %}">See all
+        <p class="ui-quiet-text deck-section-note deck-board-link"><a href="/precons?sort={{ r.sort_key }}{% if era and era != 'all' %}&amp;era={{ era }}{% endif %}">See all
         {{ total }} Commander precons ranked by {{ r.reading }} &rarr;</a></p>
 
-        <div class="box box-wash deck-standing">
+        <div class="ui-card deck-standing">
             <div class="deck-standing-place">
                 <span class="deck-standing-figure">{{ r.place }}</span>
-                <span class="caps deck-standing-of">of {{ r.of }}</span>
+                <span class="ui-caps-label deck-standing-of">of {{ r.of }}</span>
             </div>
             <div class="deck-standing-text">
                 <strong>{{ p.prefix }}{{ ('%.' ~ p.decimals ~ 'f')|format(p.figure) }}{{ p.suffix }} {{ p.noun }}.</strong>
@@ -62,14 +59,16 @@
                     In the {{ r.band_end }} {{ r.band_pct }}%.
                 {% endif %}
                 {% if p.total_years %}
-                <span class="note deck-standing-extra">{{ '%.0f'|format(p.total_years) }} years all
+                <span class="ui-quiet-text deck-standing-extra">{{ '%.0f'|format(p.total_years) }} years all
                 told, across {{ p.age_cards }} cards.</span>
                 {% endif %}
-                <details class="note fold deck-standing-what">
-                    <summary>What {{ p.noun }} means here{% if is_new %}, and what is still
+                <details class="ui-quiet-text ui-fold deck-standing-what">
+                    <summary class="ui-fold-summary">What {{ p.noun }} means here{% if is_new %}, and what is still
                     settling{% endif %}</summary>
+                    <div class="ui-fold-content">
                     <p>{{ p.means }}</p>
                     {% if is_new %}<p><strong>Still settling.</strong> {{ p.settling }}</p>{% endif %}
+                    </div>
                 </details>
             </div>
         </div>
@@ -104,8 +103,9 @@
         {% endfor %}
     </ol>
     {# all in the page, because /deck/read has no url to fetch from #}
-    <details class="fold deck-card-open" data-step="{{ section }}">
-        <summary>View these card images</summary>
+    <details class="ui-fold deck-card-open" data-step="{{ section }}">
+        <summary class="ui-fold-summary">View these card images</summary>
+        <div class="ui-fold-content">
         <div class="card-grid deck-card-grid">
             {% for c in p.cards %}
             <div class="result" data-i="{{ loop.index0 }}">
@@ -122,16 +122,17 @@
                     {%- if c.badge %}<span class="percent" data-tip="originality">{{ c.badge }}</span>{% endif %}</div>
                 <div class="result-price">
                     {% if c.price_label %}<span class="price-figure">{{ c.price_label }}</span>{% endif %}
-                    {% if c.rank_label %}<span class="result-rank" data-tip="rank"><span class="sr-only">play rank </span>{{ c.rank_label }}</span>{% endif %}
-                    {% if c.salt_label %}<span class="result-salt" data-tip="salt"><i class="salt-mark" aria-hidden="true"></i><span class="sr-only">salt </span>{{ c.salt_label }}</span>{% endif %}
-                    {% if c.age_label %}<span class="result-age" data-tip="age"><span class="sr-only">age </span>{{ c.age_label }}</span>{% endif %}
+                    {% if c.rank_label %}<span class="result-rank" data-tip="rank"><span class="ui-hidden-text">play rank </span>{{ c.rank_label }}</span>{% endif %}
+                    {% if c.salt_label %}<span class="result-salt" data-tip="salt"><i class="salt-mark" aria-hidden="true"></i><span class="ui-hidden-text">salt </span>{{ c.salt_label }}</span>{% endif %}
+                    {% if c.age_label %}<span class="result-age" data-tip="age"><span class="ui-hidden-text">age </span>{{ c.age_label }}</span>{% endif %}
                 </div>
             </div>
             {% endfor %}
         </div>
         <div class="row deck-card-more">
-            <button type="button" class="button deck-card-more-btn">View more card images</button>
-            <span class="note deck-card-more-left"></span>
+            <button type="button" class="ui-button deck-card-more-btn" data-variant="secondary" data-size="small">View more card images</button>
+            <span class="ui-quiet-text deck-card-more-left"></span>
+        </div>
         </div>
     </details>
     {% endif %}
@@ -139,8 +140,9 @@
 {% endfor %}
 
 {# what the tooltips say, for anyone without a script #}
-<details class="note fold card-legend">
-    <summary>What the figures on each card mean</summary>
+<details class="ui-quiet-text ui-fold card-legend">
+    <summary class="ui-fold-summary">What the figures on each card mean</summary>
+    <div class="ui-fold-content">
     <dl>
         <dt>Originality</dt>
         <dd>One minus how close the card's nearest match anywhere in Magic gets,
@@ -158,5 +160,6 @@
         <dd>How long ago the card was first printed, counted from its earliest
         printing, so a reprint does not make an old card new.</dd>
     </dl>
+    </div>
 </details>
 {% endif %}

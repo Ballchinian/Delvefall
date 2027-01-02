@@ -1,7 +1,6 @@
 /* body > only: a <header> inside an article is that article's title block */
 body > header {
     background: var(--bar);
-    color: #ffffff;
     padding: 12px var(--gutter);
 }
 
@@ -21,7 +20,6 @@ body > header {
     font-size: 28px;
     line-height: 1.1;
     padding: 4px 0;
-    color: #ffffff;
     text-decoration: none;
 }
 
@@ -34,29 +32,13 @@ body > header {
     position: relative;
 }
 
-.search-form input {
-    flex: 1;
-    /* an input is about 20 characters wide by default, which pushes a 320px phone sideways */
-    min-width: 0;
-    min-height: 46px;
-    padding: 0 14px;
-    border: 1px solid #a79fbe;
-    border-radius: var(--radius);
-    font: 500 17px var(--sans);
-    color: #ffffff;
-    background: #2e2a38;
-}
-
-.search-form input::placeholder { color: #cfc9dc; }
-
 .header-links {
     display: flex;
     gap: 22px;
 }
 
 .header-links a {
-    color: #ffffff;
-    font-size: 16px;
+    font-size: var(--ui-text);
     padding: 11px 0;
     text-underline-offset: 4px;
     white-space: nowrap;
@@ -70,8 +52,7 @@ body > header {
     align-items: center;
     gap: 7px;
     min-height: 44px;
-    color: #ffffff;
-    font-size: 16px;
+    font-size: var(--ui-text);
     cursor: pointer;
     white-space: nowrap;
 }
@@ -95,16 +76,15 @@ body > header {
     flex-direction: column;
     min-width: 170px;
     background: var(--bar);
-    border: 1px solid #a79fbe;
-    border-radius: var(--radius);
+    border: 1px solid var(--control-border);
+    border-radius: var(--ui-radius);
     box-shadow: 0 4px 10px rgba(28, 24, 38, 0.35);
     padding: 6px 0;
     z-index: 20;
 }
 
 .nav-menu-panel a {
-    color: #ffffff;
-    font-size: 16px;
+    font-size: var(--ui-text);
     padding: 11px 16px;
     white-space: nowrap;
 }
@@ -115,7 +95,7 @@ body > header {
 
 .suggestion {
     padding: 10px 14px;
-    font-size: 16px;
+    font-size: var(--ui-text);
     cursor: pointer;
 }
 

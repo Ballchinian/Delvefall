@@ -4,17 +4,17 @@
     margin: 0 auto;
 }
 
-.page > p:not(.message) { max-width: 75ch; }
+.page > p:not(.ui-message) { max-width: 75ch; }
 
 .page-sub {
     margin: 0 0 16px;
-    color: var(--muted);
-    font-size: 16px;
+    color: var(--text-quiet);
+    font-size: var(--ui-text);
 }
 
-.back { margin: 0 0 4px; font-size: 15px; }
+.back { margin: 0 0 4px; font-size: var(--ui-text); }
 
-.pills { margin: 10px 0; }
+.pills { align-items: center; margin: 10px 0; }
 
 .pills-label { min-width: 84px; }
 
@@ -23,10 +23,10 @@
     align-items: center;
     gap: 14px;
     padding: 8px 6px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
 }
 
-.list-row:hover { background: var(--panel); }
+.list-row:hover { background: var(--color-field); }
 
 .list-row.is-you {
     background: var(--wash);
@@ -36,7 +36,7 @@
 .list-place {
     flex: none;
     min-width: 2em;
-    color: var(--muted);
+    color: var(--text-quiet);
     font-family: var(--serif);
     font-size: 17px;
     text-align: right;
@@ -51,7 +51,7 @@
 .list-figure {
     flex: none;
     color: var(--score);
-    font-size: 16px;
+    font-size: var(--ui-text);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     text-align: right;

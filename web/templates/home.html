@@ -4,7 +4,7 @@
 
 {% block metadesc %}Type a Magic card name and get every similar MTG card, ranked by how close. Plus the game's most unique cards, and your Commander deck against every precon.{% endblock %}
 
-{% block bodyclass %}wide home on-dark{% endblock %}
+{% block bodyclass %}wide home ui-dark{% endblock %}
 
 {% block head_extra %}
 <script type="application/ld+json">
@@ -43,12 +43,12 @@
         {# not the brand, because google rewrites titles from the h1 #}
         <h1>Find Magic cards that do the same thing.</h1>
         <form action="/search" method="get" class="search-form home-search" autocomplete="off">
-            <div class="home-field">
-                <label for="home-q">Card name</label>
-                <input id="home-q" type="text" name="q" autofocus>
+            <div class="ui-field home-field">
+                <label class="ui-field-label" for="home-q">Card name</label>
+                <input class="ui-field-control" id="home-q" type="text" name="q" autofocus>
                 <div class="suggestions" id="suggestions"></div>
             </div>
-            <button type="submit" class="button button-gold button-big">Find similar cards</button>
+            <button type="submit" class="ui-button">Find similar cards</button>
         </form>
         <p>Delvefall compares the rules text of every card, so you can find a cheaper copy,
         a spare, or one your group hasn't seen.</p>
@@ -78,7 +78,7 @@
         <div>
             <p>The same comparison, turned around: every Magic card ranked by how little the
             rest of the game resembles it. Get dealt one at a time, the strangest first.</p>
-            <a class="button button-gold button-big home-deal" href="/unique">Deal me a unique card</a>
+            <a class="ui-button home-deal" href="/unique">Deal me a unique card</a>
         </div>
     </div>
     {% if unique %}

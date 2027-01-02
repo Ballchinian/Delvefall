@@ -9,29 +9,29 @@
     {% if on %}{% set ns.count = ns.count + 1 %}{% endif %}
 {% endfor %}
 <details class="adv-filters">
-    <summary>Filters{% if ns.count %} <span class="filter-count">{{ ns.count }} on</span>{% endif %}</summary>
+    <summary>Filters{% if ns.count %} <span class="ui-badge">{{ ns.count }} on</span>{% endif %}</summary>
     <div class="adv-panel">
-        <p class="caps adv-group">Prices show in</p>
+        <p class="ui-caps-label adv-group">Prices show in</p>
         <div class="row adv-row">
-            <select name="cur" aria-label="currency"
+            <span class="ui-select"><select class="ui-field-control" name="cur" aria-label="currency"
                 title="the currency every price shows, filters and sorts in. pounds are approximate: scryfall quotes dollars and euros, the pound figure converts both and takes the middle">
                 <option value="usd">$ dollars</option>
                 <option value="eur" {% if cur == 'eur' %}selected{% endif %}>€ euros</option>
                 <option value="gbp" {% if cur == 'gbp' %}selected{% endif %}>£ pounds (approx.)</option>
-            </select>
+            </select></span>
         </div>
 
-        <p class="caps adv-group">Which cards are eligible</p>
+        <p class="ui-caps-label adv-group">Which cards are eligible</p>
         <div class="row adv-row">
-            <label title="only legendary creatures, the cards that can lead a commander deck"><input type="checkbox" name="cmdr" value="1" {% if request.args.get('cmdr') %}checked{% endif %}>commanders only</label>
-            <label title="hides cards on the official game changer list, for lower-powered brackets"><input type="checkbox" name="gc" value="1" {% if request.args.get('gc') %}checked{% endif %}>hide game changers</label>
-            <label title="cards that aren't legal in commander (banned and such) stay hidden unless this is on"><input type="checkbox" name="illegal" value="1" {% if request.args.get('illegal') %}checked{% endif %}>include illegal</label>
+            <label class="ui-checkbox" title="only legendary creatures, the cards that can lead a commander deck"><input class="ui-checkbox-box" type="checkbox" name="cmdr" value="1" {% if request.args.get('cmdr') %}checked{% endif %}>commanders only</label>
+            <label class="ui-checkbox" title="hides cards on the official game changer list, for lower-powered brackets"><input class="ui-checkbox-box" type="checkbox" name="gc" value="1" {% if request.args.get('gc') %}checked{% endif %}>hide game changers</label>
+            <label class="ui-checkbox" title="cards that aren't legal in commander (banned and such) stay hidden unless this is on"><input class="ui-checkbox-box" type="checkbox" name="illegal" value="1" {% if request.args.get('illegal') %}checked{% endif %}>include illegal</label>
         </div>
 
-        <p class="caps adv-group">Narrowing</p>
+        <p class="ui-caps-label adv-group">Narrowing</p>
         {# the script below disables a hidden slot, so nothing filters from off screen #}
         <div class="row adv-slot" data-filter="colors" {% if not on_colors %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the colors filter">&times;</button><span class="note slot-name">Colors</span></span>
+            <span class="slot-head"><button type="button" class="ui-button slot-off" data-variant="quiet" data-size="extra-small" title="remove this filter" aria-label="remove the colors filter">&times;</button><span class="ui-quiet-text slot-name">Colors</span></span>
             <span class="filter-colors">
                 <label class="ci-w"><input type="checkbox" name="colors" value="W" {% if 'W' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/W.svg') }}" alt="white" width="26" height="26"></label>
                 <label class="ci-u"><input type="checkbox" name="colors" value="U" {% if 'U' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/U.svg') }}" alt="blue" width="26" height="26"></label>
@@ -39,55 +39,55 @@
                 <label class="ci-r"><input type="checkbox" name="colors" value="R" {% if 'R' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/R.svg') }}" alt="red" width="26" height="26"></label>
                 <label class="ci-g"><input type="checkbox" name="colors" value="G" {% if 'G' in request.args.getlist('colors') %}checked{% endif %}><img src="{{ static_url('symbols/G.svg') }}" alt="green" width="26" height="26"></label>
             </span>
-            <select name="cmode" aria-label="how the picked colors apply"
+            <span class="ui-select"><select class="ui-field-control" name="cmode" aria-label="how the picked colors apply"
                 title="at most: fits inside the picked colors, like deckbuilding (colorless always fits). exactly: this identity and no other. including: these colors at least, more welcome">
                 <option value="atmost">at most these</option>
                 <option value="exact" {% if request.args.get('cmode') == 'exact' %}selected{% endif %}>exactly these</option>
                 <option value="include" {% if request.args.get('cmode') == 'include' %}selected{% endif %}>including these</option>
-            </select>
+            </select></span>
         </div>
         <div class="row adv-slot" data-filter="price" {% if not on_price %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the price filter">&times;</button><span class="note slot-name">Price</span></span>
+            <span class="slot-head"><button type="button" class="ui-button slot-off" data-variant="quiet" data-size="extra-small" title="remove this filter" aria-label="remove the price filter">&times;</button><span class="ui-quiet-text slot-name">Price</span></span>
             {# no slider: almost every price is under 5 and the rest run to five figures #}
             <span class="filter-prices" title="cards with no listed price are hidden by any price filter">
-                <input type="number" name="pmin" min="0" step="0.01" placeholder="0.00" aria-label="minimum price" value="{{ request.args.get('pmin', '') }}">
-                to <input type="number" name="pmax" min="0" step="0.01" placeholder="any" aria-label="maximum price" value="{{ request.args.get('pmax', '') }}">
+                <input class="ui-field-control" type="number" name="pmin" min="0" step="0.01" placeholder="0.00" aria-label="minimum price" value="{{ request.args.get('pmin', '') }}">
+                to <input class="ui-field-control" type="number" name="pmax" min="0" step="0.01" placeholder="any" aria-label="maximum price" value="{{ request.args.get('pmax', '') }}">
             </span>
         </div>
         <div class="row adv-slot" data-filter="mv" {% if not on_mv %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the mana value filter">&times;</button><span class="note slot-name">Mana value</span></span>
+            <span class="slot-head"><button type="button" class="ui-button slot-off" data-variant="quiet" data-size="extra-small" title="remove this filter" aria-label="remove the mana value filter">&times;</button><span class="ui-quiet-text slot-name">Mana value</span></span>
             {# 0 to 20 are the real bounds in the card pool #}
             <span class="filter-prices">
-                <input type="number" name="mvmin" min="0" max="20" step="1" placeholder="0" aria-label="minimum mana value" value="{{ request.args.get('mvmin', '') }}">
-                to <input type="number" name="mvmax" min="0" max="20" step="1" placeholder="20" aria-label="maximum mana value" value="{{ request.args.get('mvmax', '') }}">
+                <input class="ui-field-control" type="number" name="mvmin" min="0" max="20" step="1" placeholder="0" aria-label="minimum mana value" value="{{ request.args.get('mvmin', '') }}">
+                to <input class="ui-field-control" type="number" name="mvmax" min="0" max="20" step="1" placeholder="20" aria-label="maximum mana value" value="{{ request.args.get('mvmax', '') }}">
             </span>
         </div>
         {# 0 to 3 is the real range of the survey #}
         <div class="row adv-slot" data-filter="salt" {% if not on_salt %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the salt filter">&times;</button><span class="note slot-name"><i class="salt-mark" aria-hidden="true"></i>Salt</span></span>
+            <span class="slot-head"><button type="button" class="ui-button slot-off" data-variant="quiet" data-size="extra-small" title="remove this filter" aria-label="remove the salt filter">&times;</button><span class="ui-quiet-text slot-name"><i class="salt-mark" aria-hidden="true"></i>Salt</span></span>
             <span class="filter-prices" title="edhrec's salt survey: how much players dislike facing a card, 0 to about 3. anything over 1 is genuinely disliked, and only 2% of cards get there. cards nobody voted on are hidden by any salt filter">
-                <input type="number" name="smin" min="0" max="4" step="0.1" placeholder="0" aria-label="minimum salt" value="{{ request.args.get('smin', '') }}">
-                to <input type="number" name="smax" min="0" max="4" step="0.1" placeholder="any" aria-label="maximum salt" value="{{ request.args.get('smax', '') }}">
+                <input class="ui-field-control" type="number" name="smin" min="0" max="4" step="0.1" placeholder="0" aria-label="minimum salt" value="{{ request.args.get('smin', '') }}">
+                to <input class="ui-field-control" type="number" name="smax" min="0" max="4" step="0.1" placeholder="any" aria-label="maximum salt" value="{{ request.args.get('smax', '') }}">
             </span>
         </div>
         <div class="row adv-slot" data-filter="type" {% if not on_type %}hidden{% endif %}>
-            <span class="slot-head"><button type="button" class="slot-off" title="remove this filter" aria-label="remove the type filter">&times;</button><span class="note slot-name">Type</span></span>
-            <span class="row filter-types" role="group" aria-label="card types, any picked type matches">
+            <span class="slot-head"><button type="button" class="ui-button slot-off" data-variant="quiet" data-size="extra-small" title="remove this filter" aria-label="remove the type filter">&times;</button><span class="ui-quiet-text slot-name">Type</span></span>
+            <span class="ui-choices filter-types" data-variant="outline" role="group" aria-label="card types, any picked type matches">
                 {% for t in types %}
-                <label class="type-toggle"><input type="checkbox" name="type" value="{{ t }}" {% if t in request.args.getlist('type') %}checked{% endif %}>{{ t }}</label>
+                <label class="ui-choice"><input type="checkbox" name="type" value="{{ t }}" {% if t in request.args.getlist('type') %}checked{% endif %}>{{ t }}</label>
                 {% endfor %}
-                <span class="note type-note" {% if on_type %}hidden{% endif %}>nothing picked, so any type matches</span>
+                <span class="ui-quiet-text type-note" {% if on_type %}hidden{% endif %}>nothing picked, so any type matches</span>
             </span>
         </div>
-        <p class="note row adv-add">
+        <p class="ui-quiet-text row adv-add">
             <span>Add a filter:</span>
-            <button type="button" class="slot-on" data-add="colors" {% if on_colors %}hidden{% endif %}>colors</button>
-            <button type="button" class="slot-on" data-add="price" {% if on_price %}hidden{% endif %}>price</button>
-            <button type="button" class="slot-on" data-add="mv" {% if on_mv %}hidden{% endif %}>mana value</button>
-            <button type="button" class="slot-on" data-add="salt" {% if on_salt %}hidden{% endif %}>salt</button>
-            <button type="button" class="slot-on" data-add="type" {% if on_type %}hidden{% endif %}>type</button>
+            <button type="button" class="ui-button slot-on" data-variant="outline" data-size="extra-small" data-add="colors" {% if on_colors %}hidden{% endif %}>colors</button>
+            <button type="button" class="ui-button slot-on" data-variant="outline" data-size="extra-small" data-add="price" {% if on_price %}hidden{% endif %}>price</button>
+            <button type="button" class="ui-button slot-on" data-variant="outline" data-size="extra-small" data-add="mv" {% if on_mv %}hidden{% endif %}>mana value</button>
+            <button type="button" class="ui-button slot-on" data-variant="outline" data-size="extra-small" data-add="salt" {% if on_salt %}hidden{% endif %}>salt</button>
+            <button type="button" class="ui-button slot-on" data-variant="outline" data-size="extra-small" data-add="type" {% if on_type %}hidden{% endif %}>type</button>
         </p>
-        <button type="submit" class="button button-gold button-big adv-apply">{{ filter_apply or 'Apply' }}</button>
+        <button type="submit" class="ui-button adv-apply" data-size="small">{{ filter_apply or 'Apply' }}</button>
     </div>
 </details>
 <script>
@@ -189,8 +189,8 @@
 })();
 </script>
 <div class="filter-narrow">
-    <label for="filter-query">Narrow</label>
-    <input class="filter-query" id="filter-query" type="text" name="fq"
+    <label class="ui-field-label" for="filter-query">Narrow</label>
+    <input class="ui-field-control field-text filter-query" id="filter-query" type="text" name="fq"
         placeholder='o:draw -t:creature usd&lt;=5'
         title="scryfall syntax, applied to the results: o: rules text, t: type, id: color identity, otag: community tags, usd/eur/gbp and mv bounds. minus negates anything, or/and and parentheses work. the full syntax is on the guide"
         value="{{ request.args.get('fq', '') }}">
