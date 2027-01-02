@@ -1,0 +1,71 @@
+@font-face {
+    font-family: "Young Serif";
+    src: url("../fonts/YoungSerif.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Schibsted Grotesk";
+    src: url("../fonts/SchibstedGrotesk.woff2") format("woff2");
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --color-background: #f4f5f8;
+    --color-text: #16161d;
+    --color-action: #edbe45;
+    --color-on-action: #16161d;
+    --color-secondary: #ddd6ee;
+    --color-on-secondary: #3b2070;
+    --color-field: #ffffff;
+    --color-on-field: #16161d;
+
+    --bar: #1c1826;
+    --plum: #2b253a;
+    --border: #c9c5d6;
+    --control-border: #6a5f85; /* WCAG 1.4.11: 3:1 for the edge of a control */
+    --text-quiet: #565168;
+    --link: #4a2a85;
+    --score: #6b5200;
+    --wash: #e9e7f1;
+    --gutter: 32px;
+    --serif: "Young Serif", Georgia, serif;
+    --sans: "Schibsted Grotesk", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    /* inline svg, so they cost no request and can be masked from currentColor */
+    --funnel: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M1.5%202.5h13L9.5%208.5v5l-3%201.5v-6.5z'/%3E%3C/svg%3E");
+    --burger: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M1%203h14M1%208h14M1%2013h14'%20stroke='%23000'%20stroke-width='2'%20stroke-linecap='round'/%3E%3C/svg%3E");
+    /* cut out with evenodd, because a masked shape has no second colour */
+    --shaker: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20fill-rule='evenodd'%20d='M8%201.6c-2%200-3.6%201.6-3.6%203.6v7.3c0%20.9.7%201.6%201.6%201.6h4c.9%200%201.6-.7%201.6-1.6V5.2c0-2-1.6-3.6-3.6-3.6zM4.6%206.2h6.8v1H4.6zM6.5%203.3a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2zm3%200a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2zM8%202.6a.6.6%200%201%200%200%201.2.6.6%200%200%200%200-1.2z'/%3E%3C/svg%3E");
+
+    --lens: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.5'%20stroke-linecap='round'%3E%3Ccircle%20cx='10.1'%20cy='10.1'%20r='6.9'/%3E%3Cpath%20d='M15%2015l5.8%205.8'/%3E%3C/svg%3E");
+    --split: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.5'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M13%204H6C4.9%204%204%204.9%204%206V18C4%2019.1%204.9%2020%206%2020H13M17%204H18C19.1%204%2020%204.9%2020%206V7M20%2017V18C20%2019.1%2019.1%2020%2018%2020H17M20%2011V13M12%202V22'/%3E%3C/svg%3E");
+    --exchange: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20stroke='%23000'%20stroke-width='1.1'%20stroke-linejoin='round'%3E%3Cpath%20d='M28,6H18V4a2,2,0,0,0-2-2H4A2,2,0,0,0,2,4V24a2,2,0,0,0,2,2H14v2a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V8A2,2,0,0,0,28,6ZM4,15h6.17L7.59,17.59,9,19l5-5L9,9,7.59,10.41,10.17,13H4V4H16V24H4ZM16,28V26a2,2,0,0,0,2-2V8H28v9H21.83l2.58-2.59L23,13l-5,5,5,5,1.41-1.41L21.83,19H28v9Z'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 600px) {
+    :root { --gutter: 16px; }
+}
+
+.ui-dark {
+    --color-background: #1c1826;
+    --color-text: #ffffff;
+    --color-action: #edbe45;
+    --color-on-action: #16161d;
+    --color-secondary: #4a4260;
+    --color-on-secondary: #ffffff;
+    --color-field: #2e2a38;
+    --color-on-field: #ffffff;
+
+    --border: #4a4260;
+    --control-border: #a79fbe;
+    --text-quiet: #cfc9dc;
+    --link: #ffffff;
+    --score: #edbe45;
+    --wash: #3a3350;
+}

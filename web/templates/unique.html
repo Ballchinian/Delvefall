@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui.html" import fold %}
 {% import "partials/jsonld.html" as jsonld %}
 
 {% block title %}The most unique MTG cards - Delvefall{% endblock %}
@@ -17,7 +18,7 @@
 {% block bodyclass %}wide{% endblock %}
 
 {% block content %}
-    <div class="split unique-top on-dark">
+    <div class="split unique-top ui-dark">
     <div class="unique-intro">
         <h1>The most unique Magic cards</h1>
         <p>The opposite of a random card generator: this deals you unique MTG cards, ones
@@ -26,9 +27,9 @@
         matched ones, so no two people walk the same order. It works its way toward ordinary
         as you go.</p>
     <div class="unique-controls">
-        <button id="unique-back" class="button button-quiet" title="the previous card you were dealt" aria-label="previous card on your trail">&#9664;</button>
-        <button id="unique-again" class="button button-gold button-big" title="deal another unseen card that fits this search">Deal another card</button>
-        <button id="unique-fwd" class="button button-quiet" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
+        <button id="unique-back" class="ui-button" data-variant="secondary" data-size="small" title="the previous card you were dealt" aria-label="previous card on your trail">&#9664;</button>
+        <button id="unique-again" class="ui-button" title="deal another unseen card that fits this search">Deal another card</button>
+        <button id="unique-fwd" class="ui-button" data-variant="secondary" data-size="small" title="the next card in your trail" aria-label="next card on your trail">&#9654;</button>
     </div>
 
     <p class="unique-status" id="unique-status" role="status"></p>
@@ -43,15 +44,15 @@
 
     <div class="band">
     <div class="unique-reset-wrap">
-        <button id="unique-reset" class="button button-quiet">Start over</button>
+        <button id="unique-reset" class="ui-button" data-variant="secondary" data-size="small">Start over</button>
     </div>
 
     {# in the html, because a crawler cannot use the dealer above #}
     {% if top %}
     {# google counts folded text in full as long as it is in the html #}
-    <details class="box box-wash fold unique-board-fold">
-        <summary>See the {{ top_n }} most unique cards in Magic</summary>
-        <p class="note-large unique-board-note">Ranked by how far away the closest thing to each one
+    {% set summary %}See the {{ top_n }} most unique cards in Magic{% endset %}
+    {% call fold(summary, cls="ui-card unique-board-fold") %}
+        <p class="ui-quiet-text unique-board-note">Ranked by how far away the closest thing to each one
         sits, measured against every card ever printed: the average of its two scores, rules
         text and concepts. A card with no tags yet is left out, since half its score would be a
         guess. The line under a name is the one that sits furthest from the rest
@@ -60,18 +61,18 @@
         <ol class="plain-list unique-board">
             {% for c in top %}
             <li class="unique-row">
-                <span class="note-large unique-rank">{{ loop.index }}</span>
+                <span class="ui-quiet-text unique-rank">{{ loop.index }}</span>
                 {# every stored url is a /normal/ one, and a miss keeps that picture #}
                 {% if c.image %}<img class="unique-thumb" src="{{ c.image | replace('/normal/', '/small/') }}"
                      alt="{{ c.name }}" width="146" height="204" loading="lazy">{% endif %}
                 <span class="unique-body">
                     <a class="unique-name" href="/search?q={{ c.name | urlencode }}" data-card="{{ c.name }}">{{ c.name }}</a>
-                    {% if c.unique_line %}<span class="note unique-line-text">{{ c.unique_line }}</span>{% endif %}
+                    {% if c.unique_line %}<span class="ui-quiet-text unique-line-text">{{ c.unique_line }}</span>{% endif %}
                 </span>
             </li>
             {% endfor %}
         </ol>
-    </details>
+    {% endcall %}
     {% endif %}
     </div>
 {% endblock %}
@@ -165,7 +166,7 @@ function render(c) {
             rank.className = "result-rank";
             rank.title = "play rate: edhrec's rank for how often this card is played in " +
                         "commander, where #1 is the most played card in the format";
-            rank.innerHTML = '<span class="sr-only">play rank </span>';
+            rank.innerHTML = '<span class="ui-hidden-text">play rank </span>';
             rank.appendChild(document.createTextNode(c.rank));
             price.appendChild(rank);
         }
@@ -180,7 +181,7 @@ function render(c) {
             mark.className = "salt-mark";
             mark.setAttribute("aria-hidden", "true");
             salt.appendChild(mark);
-            salt.insertAdjacentHTML("beforeend", '<span class="sr-only">salt </span>');
+            salt.insertAdjacentHTML("beforeend", '<span class="ui-hidden-text">salt </span>');
             salt.appendChild(document.createTextNode(c.salt));
             price.appendChild(salt);
         }
@@ -189,7 +190,7 @@ function render(c) {
             age.className = "result-age";
             age.title = "card age: how long ago this card was first printed, counted " +
                 "from its earliest printing, so a reprint does not make an old card new";
-            age.innerHTML = '<span class="sr-only">age </span>';
+            age.innerHTML = '<span class="ui-hidden-text">age </span>';
             age.appendChild(document.createTextNode(c.age));
             price.appendChild(age);
         }
@@ -219,7 +220,7 @@ function tell(words, c) {
     statusEl.textContent = words;
     if (c) {
         var who = document.createElement("span");
-        who.className = "sr-only";
+        who.className = "ui-hidden-text";
         who.textContent = c.name + ". ";
         statusEl.prepend(who);
     }

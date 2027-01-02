@@ -1,3 +1,3 @@
 {% macro outside(href, text, about="", cls="") -%}
-<a {% if cls %}class="{{ cls }}" {% endif %}href="{{ href }}" target="_blank" rel="noopener">{{ text }}<span class="sr-only">{{ about }} (opens in a new tab)</span></a>
+<a class="{{ cls or 'ui-new-tab-link' }}"{% if cls == "ui-button" %} data-variant="secondary" data-size="small"{% endif %} href="{{ href }}" target="_blank" rel="noopener">{{ text }}<span class="ui-new-tab-mark"><span class="ui-hidden-text">{{ about }} (opens in a new tab)</span></span></a>
 {%- endmacro %}

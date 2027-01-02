@@ -80,7 +80,9 @@ function paintMore(total) {
 }
 
 function undo(parent, label, i, fn) {
-    var b = el("button", "button button-small swap-undo", parent, label);
+    var b = el("button", "ui-button swap-undo", parent, label);
+    b.dataset.variant = "outline";
+    b.dataset.size = "extra-small";
     b.type = "button";
     b.addEventListener("click", function () { fn(i); });
 }

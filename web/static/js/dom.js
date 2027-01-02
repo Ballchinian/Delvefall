@@ -13,7 +13,7 @@ export function announce(text) {
 
 //late, because a live region filled during load is not read out
 export function announceResults() {
-    var said = Array.prototype.map.call(document.querySelectorAll(".message"), function (m) {
+    var said = Array.prototype.map.call(document.querySelectorAll(".ui-message"), function (m) {
         return m.textContent.trim();
     });
     var n = document.querySelectorAll(".results-grid .result").length;
@@ -42,7 +42,7 @@ export function cardLink(name, cls, parent) {
 
 //for whoever cannot see the icon, arrow or tooltip
 function spoken(parent, text) {
-    el("span", "sr-only", parent, text);
+    el("span", "ui-hidden-text", parent, text);
 }
 
 function arrow(cls, parent, up) {
@@ -163,7 +163,7 @@ export function resultCard(c, against, opts) {
             c.our_line + (c.matched_back ? " (printed on the back face, shown here)" : "");
     }
     if (c.more_count) {
-        var more = el("details", "note more-lines", div);
+        var more = el("details", "ui-quiet-text more-lines", div);
         el("summary", "", more, "+" + c.more_count + " more matching " +
             (c.more_count === 1 ? "line" : "lines"));
         el("p", "", more, c.more_text);
@@ -182,11 +182,11 @@ export function pairCard(c, against) {
 export function swapPair(parent, swap, draw) {
     var row = el("div", "swap-pair", parent);
     var left = el("div", "swap-pair-side swap-pair-out", row);
-    el("span", "caps swap-pair-label", left, "Out");
+    el("span", "ui-caps-label swap-pair-label", left, "Out");
     left.appendChild(draw(swap.out));
     el("div", "swap-pair-arrow", row, "→");
     var right = el("div", "swap-pair-side swap-pair-in", row);
-    el("span", "caps swap-pair-label", right, "In");
+    el("span", "ui-caps-label swap-pair-label", right, "In");
     right.appendChild(draw(swap["in"], swap.out.name));
     return row;
 }

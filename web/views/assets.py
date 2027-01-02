@@ -11,11 +11,19 @@ import rjsmin
 
 bp = Blueprint("assets", __name__)
 
-#sent as one file. the order matters: between two equal rules the later one wins
-STYLESHEETS = ("base", "components", "layouts", "header", "card-panel", "filters", "results", "guide",
-               "reports", "precons", "deck-hub", "deck-modes", "deck-read", "swap", "home", "unique", "admin",
-               "overrides")
-_JOINED = {"css/site.css": ["css/" + name + ".css" for name in STYLESHEETS]}
+#sent as one file. a later layer wins over an earlier one, whatever the selectors say
+STYLE_LAYERS = {
+    #both name their own layers. the second is a copy of https://unpkg.com/@ethannewiss/ui@1.3.0/dist/styles.css
+    None: ("layers", "ethannewiss-ui"),
+    "tokens": ("tokens",),
+    "base": ("base",),
+    "components": ("components",),
+    "features": ("layouts", "header", "card-panel", "filters", "results", "guide", "reports", "precons",
+                 "deck-hub", "deck-modes", "deck-read", "swap", "home", "unique", "admin"),
+    "overrides": ("overrides",),
+}
+_LAYER_OF = {name + ".css": layer for layer, names in STYLE_LAYERS.items() for name in names}
+_JOINED = {"css/site.css": ["css/" + name for name in _LAYER_OF]}
 
 
 def source_paths(filename):
@@ -35,7 +43,9 @@ def read_joined(paths):
     parts = []
     for path in paths:
         with open(path, "rb") as f:
-            parts.append(f.read())
+            part = f.read()
+        layer = _LAYER_OF.get(os.path.basename(path))
+        parts.append(b"@layer " + layer.encode() + b" {\n" + part + b"\n}" if layer else part)
     return b"\n".join(parts)
 
 

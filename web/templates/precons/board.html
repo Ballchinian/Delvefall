@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui.html" import fold %}
 {% from "partials/outside.html" import outside %}
 {% import "partials/jsonld.html" as jsonld %}
 {% from "partials/pill.html" import pill %}
@@ -40,29 +41,29 @@
     {%- endmacro %}
 
     {# five controls and ten urls, because each end is its own page #}
-    <nav class="row pills" aria-label="rank by">
-        <span class="note-large pills-label">Rank by:</span>
+    <nav class="ui-choices pills" data-variant="outline" aria-label="rank by">
+        <span class="ui-quiet-text pills-label">Rank by:</span>
         {% for m in metrics %}
             {% set to = m[sort.dir] %}
             {{ pill(m.label, board_url(to.key, era, hide_new)|trim, m.key == sort.metric.key) }}
         {% endfor %}
     </nav>
 
-    <nav class="row pills" aria-label="which end">
-        <span class="note-large pills-label">From the:</span>
+    <nav class="ui-choices pills" data-variant="outline" aria-label="which end">
+        <span class="ui-quiet-text pills-label">From the:</span>
         {% for d in ['desc', 'asc'] %}
             {% set reading = sort.metric[d] %}
             {{ pill(reading.label, board_url(reading.key, era, hide_new)|trim, d == sort.dir) }}
         {% endfor %}
     </nav>
 
-    <nav class="row pills" aria-label="filter by era">
-        <span class="note-large pills-label">Era:</span>
+    <nav class="ui-choices pills" data-variant="outline" aria-label="filter by era">
+        <span class="ui-quiet-text pills-label">Era:</span>
         {% for key, label, lo, hi in eras %}
             {{ pill(label, board_url(sort.key, key, hide_new)|trim, key == era) }}
         {% endfor %}
         {% if new_here or hide_new %}
-        <a class="pill{{ ' on' if hide_new }}" rel="nofollow"
+        <a class="ui-choice"{% if hide_new %} aria-current="true"{% endif %} rel="nofollow"
            href="{{ board_url(sort.key, era, not hide_new)|trim }}"
            title="decks published inside the last year have not had their salt voted on, their prices settle, or their play rate accumulate, so where they land is partly an artefact of being new rather than a fact about the deck">{{ 'Showing settled decks only' if hide_new else 'Hide the new ones' }}</a>
         {% endif %}
@@ -71,8 +72,8 @@
     {# the other four do not change with the currency #}
     {% if sort.metric.key == 'price' %}{% include "partials/currency.html" %}{% endif %}
 
-    <details class="box box-wash fold precon-method">
-        <summary>What {{ sort.label|lower }} means here, and what it doesn't</summary>
+    {% set summary %}What {{ sort.label|lower }} means here, and what it doesn't{% endset %}
+    {% call fold(summary, cls="ui-card precon-method") %}
         {# read from the rows on screen, so it follows the era and the currency #}
         <p>{{ sort.means }}{% if span %} On the board below that runs from
         <strong>{{ prefix }}{{ ('%.' ~ sort.decimals ~ 'f')|format(span.top) }}{{ suffix }}</strong>
@@ -148,14 +149,14 @@
         precons hold anywhere from 53 to 66 nonland cards and a sum quietly rewards the
         bigger deck for being bigger.</p>
         {% endif %}
-    </details>
+    {% endcall %}
 
-    <p class="note-large precon-count">{{ rows|length }} deck{{ '' if rows|length == 1 else 's' }},
+    <p class="ui-quiet-text precon-count">{{ rows|length }} deck{{ '' if rows|length == 1 else 's' }},
     {{ sort.first }} first. Collector's editions are folded into the deck they reprint.
     {% if hide_new %}<span class="precon-count-new">{{ new_here }} published inside the last
     year are hidden, because their salt, price and play rate are all still
     settling.</span>{% elif new_here %}<span class="precon-count-new">{{ new_here }} of them
-    came out inside the last year and are marked <span class="precon-new">new</span>.
+    came out inside the last year and are marked <span class="ui-badge precon-new">new</span>.
     Read those placings with the note above in mind.</span>{% endif %}</p>
 
     <ol class="plain-list">
@@ -166,7 +167,7 @@
                 {# data-source is where ctrl-click goes #}
                 <div><a href="/precons/{{ r.slug }}{% if sort.key != 'original' %}?sort={{ sort.key }}{% endif %}"
                     {%- if r.source %} data-source="{{ r.source }}" title="this deck's page here. ctrl-click for the official decklist"{% endif %}>{{ r.name }}</a></div>
-                <div class="note-large precon-sub">
+                <div class="ui-quiet-text precon-sub">
                     {% if r.leaders %}
                         {% for leader in r.leaders %}
                         <a href="/search?q={{ leader | urlencode }}" data-card="{{ leader }}">{{ leader }}</a>{{ '' if loop.last else ' / ' }}
@@ -174,15 +175,15 @@
                         &middot;
                     {% endif %}
                     <span class="precon-set">{{ r.code }}{% if r.year %} {{ r.year }}{% endif %}</span>
-                    {% if r.new %}<span class="precon-new"
+                    {% if r.new %}<span class="ui-badge precon-new"
                         title="published inside the last year, so its salt, price and play rate are all still settling">new</span>{% endif %}
                     {% if r.source %}
                     {# recent sets have one announcement for all their decks, so this only promises a decklist #}
-                    &middot; {{ outside(r.source, "official decklist", " for " ~ r.name, "precon-source") }}
+                    &middot; {{ outside(r.source, "official decklist", " for " ~ r.name, "ui-new-tab-link precon-source") }}
                     {% endif %}
                 </div>
                 {% if r.cards %}
-                <div class="note-large precon-drivers"><span class="precon-drivers-label">{{ sort.cards }}:</span>
+                <div class="ui-quiet-text precon-drivers"><span class="precon-drivers-label">{{ sort.cards }}:</span>
                     {% for d in r.cards %}<a href="/search?q={{ d | urlencode }}" data-card="{{ d }}">{{ d }}</a>{{ '' if loop.last else ', ' }}{% endfor %}
                 </div>
                 {% endif %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui.html" import select %}
 {% import "partials/jsonld.html" as jsonld %}
 
 {# "cards like X" is what people type. the h2 carries the rarer "similar to" #}
@@ -38,7 +39,7 @@
 {% block content %}
     {% if not_found %}
         <div class="band"><h1>Card not found</h1>
-        <p class="message">Couldn't find a card called "{{ query }}", maybe check the spelling?</p></div>
+        <p class="ui-message">Couldn't find a card called "{{ query }}", maybe check the spelling?</p></div>
     {% elif card %}
         {% include "partials/anchorcard.html" %}
 
@@ -57,22 +58,21 @@
             {# the direction comes first, or picking a field moves it out from under the cursor #}
             <span class="filter-actions">
                 {% set spec = sort_fields[sort_field] %}
-                <select name="dir" aria-label="which end first" class="sort-dir"
-                    {% if not spec.asc %}hidden disabled{% endif %}>
+                {% call select(cls="sort-dir", name="dir", hidden=none if spec.asc else "", disabled=none if spec.asc else "", **{"aria-label": "which end first"}) %}
                     <option value="asc" {% if sort_dir == 'asc' %}selected{% endif %}>{{ spec.asc[1] if spec.asc }}</option>
                     <option value="desc" {% if sort_dir == 'desc' %}selected{% endif %}>{{ spec.desc[1] if spec.desc }}</option>
-                </select>
-                <label class="sort-by">Sorted by <select name="sort">
+                {% endcall %}
+                <label class="sort-by">Sorted by {% call select(name="sort") %}
                     {% for key, spec in sort_fields.items() %}
                     <option value="{{ key }}" {% if key == sort_field %}selected{% endif %}>{{ spec.label }}</option>
                     {% endfor %}
-                </select></label>
-                <button type="submit" class="button button-gold button-big">Apply</button>
+                {% endcall %}</label>
+                <button type="submit" class="ui-button" data-size="small">Apply</button>
             </span>
         </form>
         <div class="band">
         {% for e in errors %}
-        <p class="message">{{ e }}</p>
+        <p class="ui-message">{{ e }}</p>
         {% endfor %}
 
         <div class="results-head">
@@ -83,7 +83,7 @@
         {% include "partials/reportbar.html" %}
 
         {% if not results %}
-        <p class="message">Nothing matched with these filters.</p>
+        <p class="ui-message">Nothing matched with these filters.</p>
         {% endif %}
         {% include "partials/results.html" %}
         </div>

@@ -11,8 +11,8 @@
 .deck-neighbours { margin: 12px 0 8px; }
 
 .precon-subfigure {
-    font-size: 13px;
-    color: var(--muted);
+    font-size: var(--ui-text-small);
+    color: var(--text-quiet);
     margin-top: 2px;
     cursor: help;
 }
@@ -41,7 +41,7 @@
 .deck-standing-of { display: block; }
 
 .deck-standing-text {
-    font-size: 16px;
+    font-size: var(--ui-text);
     line-height: 1.5;
 }
 
@@ -61,7 +61,7 @@
 }
 
 .deck-support {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
     padding-top: 12px;
     margin-top: 14px;
 }
@@ -73,8 +73,6 @@
 .deck-card-open {
     margin: 4px 0 10px;
 }
-
-.deck-card-open summary { font-size: 15px; }
 
 .deck-card-open[open] > summary { margin-bottom: 12px; }
 

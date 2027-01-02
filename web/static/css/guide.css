@@ -10,8 +10,8 @@
 .guide code {
     background: var(--wash);
     padding: 1px 5px;
-    border-radius: var(--radius);
-    font-size: 15px;
+    border-radius: var(--ui-radius);
+    font-size: var(--ui-text);
 }
 
 .guide-demo {
@@ -50,11 +50,11 @@
     vertical-align: 1px;
     border: 1px solid var(--link);
     border-radius: 50%;
-    background: var(--panel);
+    background: var(--color-field);
     color: var(--link);
     font-family: Georgia, serif;
     font-style: italic;
-    font-size: 14px;
+    font-size: var(--ui-text-small);
     line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
@@ -77,7 +77,7 @@
     color: var(--link);
     font-family: Georgia, serif;
     font-style: italic;
-    font-size: 14px;
+    font-size: var(--ui-text-small);
 }
 
 .guide-info-flag {
@@ -94,23 +94,3 @@
     z-index: 2;
 }
 
-.guide-modal {
-    max-width: 460px;
-    padding: 20px 24px;
-    border: 1px solid var(--line-strong);
-    border-radius: 4px;
-    background: var(--panel);
-    color: var(--text);
-}
-
-.guide-modal::backdrop { background: rgba(28, 24, 38, 0.6); }
-
-.guide-modal h3 {
-    margin: 0 0 10px;
-    font-size: 18px;
-}
-
-.guide-modal p {
-    margin: 0 0 18px;
-    line-height: 1.55;
-}

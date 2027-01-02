@@ -1,0 +1,15 @@
+{% macro checkbox(name, label, title) -%}
+<label class="ui-checkbox" title="{{ title }}"><input class="ui-checkbox-box" type="checkbox" name="{{ name }}" value="1" {% if request.args.get(name) %}checked{% endif %}>{{ label }}</label>
+{%- endmacro %}
+
+{% macro slot_head(name, icon="") -%}
+<span class="slot-head"><button type="button" class="ui-button slot-off" data-variant="quiet" data-size="extra-small" title="remove this filter" aria-label="remove the {{ name | lower }} filter">&times;</button><span class="ui-quiet-text slot-name">{{ icon }}{{ name }}</span></span>
+{%- endmacro %}
+
+{% macro number(name, label, placeholder, step, most=none) -%}
+<input class="ui-field-control" type="number" name="{{ name }}" min="0"{% if most %} max="{{ most }}"{% endif %} step="{{ step }}" placeholder="{{ placeholder }}" aria-label="{{ label }}" value="{{ request.args.get(name, '') }}">
+{%- endmacro %}
+
+{% macro add_slot(key, label, on) -%}
+<button type="button" class="ui-button slot-on" data-variant="outline" data-size="extra-small" data-add="{{ key }}" {% if on %}hidden{% endif %}>{{ label }}</button>
+{%- endmacro %}

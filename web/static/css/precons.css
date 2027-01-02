@@ -2,17 +2,15 @@
 
 .precon-method { margin: 16px 0; }
 
-.precon-method summary { font-weight: 600; }
-
 .precon-method p { max-width: 75ch; margin: 10px 0 0; }
 
 .precon-count { margin: 0 0 14px; }
 
-.precon-empty { color: var(--muted); }
+.precon-empty { color: var(--text-quiet); }
 
 .precon-sub, .precon-drivers { margin-top: 2px; }
 
-.precon-drivers-label { color: var(--muted); }
+.precon-drivers-label { color: var(--text-quiet); }
 
 .precon-set { white-space: nowrap; }
 
@@ -20,7 +18,7 @@
 
 .precon-bar {
     height: 5px;
-    background: var(--line);
+    background: var(--border);
     border-radius: 999px;
     margin-top: 4px;
     overflow: hidden;
@@ -45,11 +43,11 @@
 .precon-also {
     margin-top: 34px;
     padding-top: 16px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
 }
 
 .precon-also h2 {
-    font-size: 16px;
+    font-size: var(--ui-text);
     margin: 0 0 8px;
 }
 
@@ -62,25 +60,11 @@
 
 .precon-also a {
     color: var(--link);
-    font-size: 16px;
+    font-size: var(--ui-text);
 }
 
 @media (max-width: 560px) {
     .precon-also ul { columns: 1; }
-}
-
-.precon-new {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 0 6px;
-    border: 1px solid var(--link);
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--link);
-    cursor: help;
 }
 
 .precon-count-new { display: block; margin-top: 4px; }

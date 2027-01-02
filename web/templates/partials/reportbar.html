@@ -1,25 +1,26 @@
+{% from "partials/ui.html" import select %}
 {# no "missing" on the swap page: the answer is worked out from filters it does not have #}
 {% set mode = mode | default('search') %}
-<div id="report-bar" class="box" hidden>
+<div id="report-bar" class="ui-card" hidden>
     <p id="report-title"></p>
     <div class="row">
         {% if mode == 'search' %}
         <span class="report-pick" id="report-pick">
-            <input id="report-input" class="field" type="text" placeholder="type a card name..." aria-label="the card you expected" autocomplete="off">
+            <input id="report-input" class="ui-field-control" type="text" placeholder="type a card name..." aria-label="the card you expected" autocomplete="off">
             <div class="suggestions" id="report-suggest"></div>
         </span>
         {% endif %}
         {# chosen from a list, because the server needs the exact tag #}
-        <select id="report-tag-pick" hidden aria-label="which tag is on the wrong line">
+        {% call select(id="report-tag-pick", hidden="", **{"aria-label": "which tag is on the wrong line"}) %}
             {% for chip in tag_chips %}
             <option value="{{ chip.tag }}">{{ chip.tag }}{% if chip.state == 'aside' %} (set aside){% elif chip.state == 'kept' %} (put back by you){% elif chip.state == 'off' %} (switched off){% else %} (kept){% endif %}</option>
             {% endfor %}
-        </select>
-        <textarea id="report-reason" class="field" rows="2" aria-label="why you're reporting this"></textarea>
-        <button id="report-send" class="button button-gold">Send report</button>
-        <button id="report-cancel" class="button button-quiet">Cancel</button>
+        {% endcall %}
+        <textarea id="report-reason" class="ui-field-control ui-text-area" rows="2" aria-label="why you're reporting this"></textarea>
+        <button id="report-send" class="ui-button" data-size="small">Send report</button>
+        <button id="report-cancel" class="ui-button" data-variant="secondary" data-size="small">Cancel</button>
     </div>
-    <p class="note report-why">Reports become test cases the matcher is graded against before an update ships.
+    <p class="ui-quiet-text report-why">Reports become test cases the matcher is graded against before an update ships.
         Delvefall isn't a chatbot guessing, it compares the printed rules text of every card with plain math,
         and examples like yours decide which differences should count.</p>
     <p id="report-msg" role="status" aria-live="polite" hidden></p>

@@ -1,26 +1,22 @@
 {% from "partials/pill.html" import pill %}
 {# a cookie holds the choice, so these links only have to set it #}
 {% if cur_urls %}
-<nav class="row pills" aria-label="currency">
-    <span class="note-large pills-label">Prices in:</span>
+<nav class="ui-choices pills" data-variant="outline" aria-label="currency">
+    <span class="ui-quiet-text pills-label">Prices in:</span>
     {% for code, label in cur_labels %}
         {{ pill(label, cur_urls[code], code == cur, nofollow=True) }}
     {% endfor %}
 </nav>
 {% elif cur_post %}
 {# a pasted deck has no url. the currency is in the action, because read_currency reads the query string #}
-<form class="row pills" method="post" action="/deck/read" aria-label="currency">
+<form class="ui-choices pills" data-variant="outline" method="post" action="/deck/read" aria-label="currency">
     {% include "partials/deckfields.html" %}
     {# this form reposts the whole page, so anything missing is reset #}
     <input type="hidden" name="era" value="{{ era or 'all' }}">
-    <span class="note-large pills-label">Prices in:</span>
+    <span class="ui-quiet-text pills-label">Prices in:</span>
     {% for code, label in cur_labels %}
-        {% if code == cur %}
-            <span class="pill on" aria-current="true">{{ label }}</span>
-        {% else %}
-            <button class="pill" type="submit"
-                    formaction="/deck/read?cur={{ code }}">{{ label }}</button>
-        {% endif %}
+        <button class="ui-choice" type="submit" formaction="/deck/read?cur={{ code }}"
+                {%- if code == cur %} aria-current="true"{% endif %}>{{ label }}</button>
     {% endfor %}
 </form>
 {% endif %}

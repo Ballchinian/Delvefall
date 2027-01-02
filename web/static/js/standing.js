@@ -46,7 +46,6 @@
             var mine = b.dataset.end === end;
             b.textContent = b.dataset.end === "asc" ? panel.dataset.labelAsc
                                                     : panel.dataset.label;
-            b.classList.toggle("on", mine);
             b.setAttribute("aria-pressed", mine ? "true" : "false");
         });
     }
@@ -92,7 +91,6 @@
         if (money) money.hidden = panels[at].id !== "metric-price";
         if (sorts) sorts.querySelectorAll(".deck-sort").forEach(function (b) {
             var mine = b.dataset.panel === panels[at].id;
-            b.classList.toggle("on", mine);
             b.setAttribute("aria-pressed", mine ? "true" : "false");
         });
         markEnds(panels[at]);

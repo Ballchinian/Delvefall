@@ -20,11 +20,11 @@ import { read, drop, patch, clear, full, KEEP } from "decks";
         var swaps = d.swaps || [];
         var n = swaps.length;
         if (!n) {
-            el("span", "note deck-recent-meta", li, "unchanged");
+            el("span", "ui-quiet-text deck-recent-meta", li, "unchanged");
             return;
         }
         var fold = el("details", "deck-recent-changes", li);
-        el("summary", "note deck-recent-meta", fold,
+        el("summary", "ui-quiet-text deck-recent-meta", fold,
            n + (n === 1 ? " change" : " changes"));
         var rows = el("ol", "deck-recent-swaps", fold);
         swaps.forEach(function (s) {
@@ -38,9 +38,10 @@ import { read, drop, patch, clear, full, KEEP } from "decks";
     }
 
     function opener(d, li) {
-        var btn = el("button", "button-link deck-recent-open", li,
+        var btn = el("button", "ui-button deck-recent-open", li,
                      d.label || (d.count ? d.count + " cards" : "Unnamed deck"));
         btn.type = "button";
+        btn.dataset.variant = "link";
         btn.addEventListener("click", function () { open(d); });
         return btn;
     }
@@ -106,13 +107,17 @@ import { read, drop, patch, clear, full, KEEP } from "decks";
 
             var tools = el("span", "deck-recent-tools", li);
 
-            var ren = el("button", "deck-recent-tool", tools, "✎");
+            var ren = el("button", "ui-button deck-recent-tool", tools, "✎");
             ren.type = "button";
+            ren.dataset.variant = "quiet";
+            ren.dataset.size = "extra-small";
             ren.title = "rename this deck";
             ren.addEventListener("click", function () { rename(li, d); });
 
-            var del = el("button", "deck-recent-tool deck-recent-drop", tools, "×");
+            var del = el("button", "ui-button deck-recent-tool deck-recent-drop", tools, "×");
             del.type = "button";
+            del.dataset.variant = "quiet";
+            del.dataset.size = "extra-small";
             del.title = "forget this deck";
             del.addEventListener("click", function () {
                 //by id: two rows may hold the same cards, and another tab may have changed the shelf

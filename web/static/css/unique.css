@@ -52,13 +52,13 @@
 .unique-intro .unique-status {
     min-height: 1.45em;
     margin-top: 14px;
-    font-size: 16px;
+    font-size: var(--ui-text);
 }
 
 .unique-standing {
     margin-top: 2px;
-    font-size: 16px;
-    color: var(--text);
+    font-size: var(--ui-text);
+    color: var(--color-text);
     cursor: help;
 }
 
@@ -66,20 +66,6 @@
     display: flex;
     gap: 10px;
     padding-top: 32px;
-}
-
-#unique-again {
-    flex: 0 1 250px;
-    min-height: 60px;
-    padding: 0 10px;
-    font-size: 19px;
-}
-
-#unique-back:disabled, #unique-fwd:disabled {
-    opacity: 0.45;
-    cursor: default;
-    border-color: var(--line-strong);
-    color: var(--muted);
 }
 
 .unique-reset-wrap {
@@ -91,8 +77,6 @@
     max-width: 1720px;
     margin: 40px auto 0;
 }
-
-.unique-board-fold summary { font-weight: 600; }
 
 .unique-board-note {
     max-width: 52em;
@@ -110,7 +94,7 @@
     align-items: baseline;
     gap: 14px;
     padding: 9px 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
 }
 
 .unique-rank {
@@ -125,7 +109,7 @@
     width: 42px;
     height: auto;
     align-self: center;
-    border-radius: var(--radius);
+    border-radius: var(--ui-radius);
 }
 
 .unique-body {

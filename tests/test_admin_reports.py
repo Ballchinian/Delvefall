@@ -108,7 +108,7 @@ def test_only_a_failed_update_is_shown_above_the_visitors(owner, latest_update, 
     latest_update(failure)
     above = page(owner).split("Daily visitors")[0]
     assert ("The last update failed" in above and "ValueError: bad file" in above) is warned
-    assert ('class="message"' in above) is warned
+    assert ('class="ui-message"' in above) is warned
 
 
 def test_every_report_button_names_its_report(owner, report):

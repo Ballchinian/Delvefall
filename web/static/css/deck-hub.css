@@ -27,13 +27,12 @@
 .deck-or::before, .deck-or::after {
     content: "";
     flex: 1;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
 }
 
 .deck-hub-precons {
     margin-top: 18px;
-    font-size: 16px;
-    color: var(--muted);
+    font-size: var(--ui-text);
 }
 
 .deck-recent-list { margin: 0 0 10px; }
@@ -60,8 +59,8 @@
     border-radius: 0;
     background: none;
     font: inherit;
-    font-size: 16px;
-    color: var(--text);
+    font-size: var(--ui-text);
+    color: var(--color-text);
 }
 
 .deck-recent-changes { min-width: 0; }
@@ -75,7 +74,7 @@
     list-style: none;
     margin: 3px 0 5px;
     padding: 0 0 0 2px;
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--border);
 }
 
 .deck-recent-swap {
@@ -84,11 +83,9 @@
     flex-wrap: wrap;
     gap: 5px;
     padding: 2px 0 2px 7px;
-    font-size: 14px;
+    font-size: var(--ui-text-small);
     line-height: 1.35;
 }
-
-.deck-recent-clear { text-decoration: underline; }
 
 .deck-recent-tools {
     display: flex;
@@ -104,20 +101,9 @@
     .deck-recent-tools { opacity: 1; }
 }
 
-.deck-recent-tool {
-    background: none;
-    border: 0;
-    padding: 2px 5px;
-    font: inherit;
-    font-size: 15px;
-    line-height: 1;
-    color: var(--muted);
-    cursor: pointer;
-    border-radius: var(--radius);
-    min-width: 24px;
-    min-height: 24px;
-}
+.deck-recent-drop:hover { color: var(--ui-color-error); }
 
-.deck-recent-tool:hover { background: var(--wash); color: var(--text); }
+.deck-import .ui-field-label,
+.deck-paste .ui-field-label { display: block; margin-bottom: 8px; }
 
-.deck-recent-drop:hover { color: #a32a20; }
+.deck-paste .ui-text-area { min-height: calc(10lh + 16px); }
