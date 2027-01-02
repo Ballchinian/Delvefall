@@ -8,8 +8,12 @@ from pgvector.psycopg import register_vector
 _vector_types = None
 
 
+#psycopg waits 130 seconds per address, and a restarted database leaves two dead ones behind
+CONNECT_TIMEOUT = 5
+
+
 def connect_kwargs():
-    return {"row_factory": dict_row, "context": _vector_types}
+    return {"row_factory": dict_row, "context": _vector_types, "connect_timeout": CONNECT_TIMEOUT}
 
 
 def setup(conn):
