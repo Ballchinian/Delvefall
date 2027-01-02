@@ -61,7 +61,8 @@
 .adv-help a,
 .back a,
 .list-row a,
-.page-sub a {
+.page-sub a,
+.similar-names a {
     display: inline-block;
     line-height: 24px;
 }

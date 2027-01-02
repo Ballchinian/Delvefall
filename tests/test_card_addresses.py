@@ -259,6 +259,22 @@ class TestOldSearchLinks:
 
 @needs_db
 @pytest.mark.usefixtures("cards")
+class TestANameThatIsOnlySimilar:
+    def test_the_near_card_is_suggested_and_not_shown(self):
+        r = search("Fixture Anchom")
+        assert r.status_code == 404
+        assert "Fixture Anchom" in r.get_data(as_text=True)
+        tags = Tags(r)
+        assert tags.noindex()
+        assert "/cards/fixture-anchor" in tags.linked_paths()
+
+    @pytest.mark.parametrize("name", ["Fixture Anch_r", "Fixture%nchor", "%"])
+    def test_a_wildcard_does_not_count_as_part_of_a_name(self, name):
+        assert search(name).status_code == 404
+
+
+@needs_db
+@pytest.mark.usefixtures("cards")
 class TestWhatGoogleIsOffered:
     @pytest.mark.parametrize("slug", OFFERED)
     def test_an_offered_card_is_listed_and_indexable(self, slug):

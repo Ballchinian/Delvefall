@@ -57,9 +57,10 @@ def search():
     name = name_at(typed)
     if name is None:
         card = find_card(query)
-        if card is None:
-            #404, or every typo becomes a page google can index
-            return render_template("search.html", query=query, not_found=True), 404
+        #only similar is another card, and showing it would pass it off as the one asked for
+        if card is None or not typed or typed not in card_slug(card["name"]):
+            return render_template("search.html", query=query, not_found=True,
+                                   near=names_like(query)), 404
         name = card["name"]
     #browsers keep a 301 for good, and a part of a name can lead to a better card later
     return to_card(name, 301 if name.lower() == query.lower() else 302)
@@ -165,11 +166,10 @@ SUGGEST_ROWS = 12
 SUGGEST_MAX = 100
 
 
-@bp.route("/suggest")
-def suggest():
-    q = request.args.get("q", "")[:SUGGEST_MAX].strip()
+def names_like(typed):
+    q = typed[:SUGGEST_MAX].strip()
     if len(q) < 2:
-        return {"names": []}
+        return []
     p, s = q + "%", "%" + q + "%"
     names = []
     with pool.connection() as conn:
@@ -187,4 +187,9 @@ def suggest():
                 names.append(row["name"])
                 if len(names) == SUGGEST_SHOW:
                     break
-    return {"names": names}
+    return names
+
+
+@bp.route("/suggest")
+def suggest():
+    return {"names": names_like(request.args.get("q", ""))}

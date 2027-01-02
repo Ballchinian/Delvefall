@@ -39,7 +39,16 @@
 {% block content %}
     {% if not_found %}
         <div class="band"><h1>Card not found</h1>
-        <p class="ui-message">Couldn't find a card called "{{ query }}", maybe check the spelling?</p></div>
+        <p class="ui-message">There's no card called "{{ query }}" here. Check the spelling, or it may be a card
+        with no rules text, which leaves nothing to compare.</p>
+        {% if near %}
+        <h2>Cards with a similar name</h2>
+        <ul class="similar-names">
+            {% for name in near %}
+            <li><a href="{{ name | card_path }}" data-card="{{ name }}">{{ name }}</a></li>
+            {% endfor %}
+        </ul>
+        {% endif %}</div>
     {% elif card %}
         {% include "partials/anchorcard.html" %}
 
