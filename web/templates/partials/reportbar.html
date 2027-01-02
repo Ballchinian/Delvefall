@@ -1,3 +1,4 @@
+{% from "partials/ui.html" import select %}
 {# no "missing" on the swap page: the answer is worked out from filters it does not have #}
 {% set mode = mode | default('search') %}
 <div id="report-bar" class="ui-card" hidden>
@@ -10,11 +11,11 @@
         </span>
         {% endif %}
         {# chosen from a list, because the server needs the exact tag #}
-        <span class="ui-select"><select class="ui-field-control" id="report-tag-pick" hidden aria-label="which tag is on the wrong line">
+        {% call select(id="report-tag-pick", hidden="", **{"aria-label": "which tag is on the wrong line"}) %}
             {% for chip in tag_chips %}
             <option value="{{ chip.tag }}">{{ chip.tag }}{% if chip.state == 'aside' %} (set aside){% elif chip.state == 'kept' %} (put back by you){% elif chip.state == 'off' %} (switched off){% else %} (kept){% endif %}</option>
             {% endfor %}
-        </select></span>
+        {% endcall %}
         <textarea id="report-reason" class="ui-field-control ui-text-area" rows="2" aria-label="why you're reporting this"></textarea>
         <button id="report-send" class="ui-button" data-size="small">Send report</button>
         <button id="report-cancel" class="ui-button" data-variant="secondary" data-size="small">Cancel</button>

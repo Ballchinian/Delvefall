@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui.html" import fold %}
 
 {% block title %}Admin - Delvefall{% endblock %}
 
@@ -53,9 +54,7 @@
     {% if usage|length > 7 %}
     <button type="button" id="usage-more" class="ui-button" data-variant="secondary" data-size="small">Show 14 more days</button>
     {% endif %}
-    <details class="ui-fold">
-    <summary class="ui-fold-summary">What the columns mean</summary>
-    <div class="ui-fold-content">
+    {% call fold("What the columns mean") %}
     <ul class="fb-legend">
         <li><strong>bots</strong> said so in their user agent.</li>
         <li><strong>suspect</strong> read robots.txt, a sitemap or llms.txt, or claimed a
@@ -68,8 +67,7 @@
         <li><strong>people</strong> is at least the ones who acted, at most everyone who is
         not suspect or a bot.</li>
     </ul>
-    </div>
-    </details>
+    {% endcall %}
 
     <h2>Pending ({{ pending|length }})</h2>
     {% if not pending %}
@@ -162,9 +160,7 @@
         <li>cards are from Scryfall's file of <strong>{{ updates.cards_from|utc_time if updates.cards_from else "an unknown date" }}</strong></li>
     </ul>
     {% if latest %}
-    <details class="ui-fold">
-    <summary class="ui-fold-summary">Recent updates</summary>
-    <div class="ui-fold-content">
+    {% call fold("Recent updates") %}
     <table class="fb-usage fb-runs">
         <tr><th scope="col">started</th><th scope="col">took</th><th scope="col">result</th></tr>
         {% for r in updates.runs %}
@@ -176,8 +172,7 @@
                 {%- else %}<strong>failed</strong> at {{ r.step }}: {{ r.failure }}{% endif %}</td></tr>
         {% endfor %}
     </table>
-    </div>
-    </details>
+    {% endcall %}
     {% endif %}
 {% endblock %}
 

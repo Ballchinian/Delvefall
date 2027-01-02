@@ -1,0 +1,15 @@
+{# kwargs become attributes, such as an id #}
+{% macro fold(summary, cls="") -%}
+<details class="ui-fold{{ ' ' ~ cls if cls }}"{{ kwargs | xmlattr }}>
+    <summary class="ui-fold-summary">{{ summary }}</summary>
+    <div class="ui-fold-content">
+    {{ caller() }}
+    </div>
+</details>
+{%- endmacro %}
+
+{% macro select(cls="") -%}
+<span class="ui-select{{ ' ' ~ cls if cls }}"><select class="ui-field-control"{{ kwargs | xmlattr }}>
+    {{ caller() }}
+</select></span>
+{%- endmacro %}

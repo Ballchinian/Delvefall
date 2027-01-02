@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui.html" import select %}
 {% import "partials/jsonld.html" as jsonld %}
 
 {# "cards like X" is what people type. the h2 carries the rarer "similar to" #}
@@ -57,16 +58,15 @@
             {# the direction comes first, or picking a field moves it out from under the cursor #}
             <span class="filter-actions">
                 {% set spec = sort_fields[sort_field] %}
-                <span class="ui-select sort-dir"><select class="ui-field-control" name="dir" aria-label="which end first"
-                    {% if not spec.asc %}hidden disabled{% endif %}>
+                {% call select(cls="sort-dir", name="dir", hidden=none if spec.asc else "", disabled=none if spec.asc else "", **{"aria-label": "which end first"}) %}
                     <option value="asc" {% if sort_dir == 'asc' %}selected{% endif %}>{{ spec.asc[1] if spec.asc }}</option>
                     <option value="desc" {% if sort_dir == 'desc' %}selected{% endif %}>{{ spec.desc[1] if spec.desc }}</option>
-                </select></span>
-                <label class="sort-by">Sorted by <span class="ui-select"><select class="ui-field-control" name="sort">
+                {% endcall %}
+                <label class="sort-by">Sorted by {% call select(name="sort") %}
                     {% for key, spec in sort_fields.items() %}
                     <option value="{{ key }}" {% if key == sort_field %}selected{% endif %}>{{ spec.label }}</option>
                     {% endfor %}
-                </select></span></label>
+                {% endcall %}</label>
                 <button type="submit" class="ui-button" data-size="small">Apply</button>
             </span>
         </form>

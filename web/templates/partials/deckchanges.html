@@ -1,15 +1,13 @@
+{% from "partials/ui.html" import fold %}
 {# filled by js/changes.js, because swaps are only stored in the browser #}
 <div id="deck-changes" hidden>
     <h2>Your swaps</h2>
     <p class="ui-quiet-text deck-section-note" id="deck-changes-note"></p>
     <ul class="plain-list swap-made" id="deck-changes-list"></ul>
 
-    <details class="ui-fold deck-card-open swap-pairs-box" id="deck-changes-pics">
-        <summary class="ui-fold-summary">View the swapped card images</summary>
-        <div class="ui-fold-content">
+    {% call fold("View the swapped card images", cls="deck-card-open swap-pairs-box", id="deck-changes-pics") %}
         <div class="swap-pairs" id="deck-changes-pairs"></div>
-        </div>
-    </details>
+    {% endcall %}
 
     <div class="row deck-card-more" id="deck-changes-more" hidden>
         <button type="button" class="ui-button deck-card-more-btn" data-variant="secondary" data-size="small" id="deck-changes-more-btn"></button>

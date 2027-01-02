@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui.html" import fold %}
 {% from "partials/outside.html" import outside %}
 {% import "partials/jsonld.html" as jsonld %}
 {% from "partials/pill.html" import pill %}
@@ -71,9 +72,8 @@
     {# the other four do not change with the currency #}
     {% if sort.metric.key == 'price' %}{% include "partials/currency.html" %}{% endif %}
 
-    <details class="ui-card ui-fold precon-method">
-        <summary class="ui-fold-summary">What {{ sort.label|lower }} means here, and what it doesn't</summary>
-        <div class="ui-fold-content">
+    {% set summary %}What {{ sort.label|lower }} means here, and what it doesn't{% endset %}
+    {% call fold(summary, cls="ui-card precon-method") %}
         {# read from the rows on screen, so it follows the era and the currency #}
         <p>{{ sort.means }}{% if span %} On the board below that runs from
         <strong>{{ prefix }}{{ ('%.' ~ sort.decimals ~ 'f')|format(span.top) }}{{ suffix }}</strong>
@@ -149,8 +149,7 @@
         precons hold anywhere from 53 to 66 nonland cards and a sum quietly rewards the
         bigger deck for being bigger.</p>
         {% endif %}
-        </div>
-    </details>
+    {% endcall %}
 
     <p class="ui-quiet-text precon-count">{{ rows|length }} deck{{ '' if rows|length == 1 else 's' }},
     {{ sort.first }} first. Collector's editions are folded into the deck they reprint.

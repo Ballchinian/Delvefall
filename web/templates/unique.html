@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui.html" import fold %}
 {% import "partials/jsonld.html" as jsonld %}
 
 {% block title %}The most unique MTG cards - Delvefall{% endblock %}
@@ -49,9 +50,8 @@
     {# in the html, because a crawler cannot use the dealer above #}
     {% if top %}
     {# google counts folded text in full as long as it is in the html #}
-    <details class="ui-card ui-fold unique-board-fold">
-        <summary class="ui-fold-summary">See the {{ top_n }} most unique cards in Magic</summary>
-        <div class="ui-fold-content">
+    {% set summary %}See the {{ top_n }} most unique cards in Magic{% endset %}
+    {% call fold(summary, cls="ui-card unique-board-fold") %}
         <p class="ui-quiet-text unique-board-note">Ranked by how far away the closest thing to each one
         sits, measured against every card ever printed: the average of its two scores, rules
         text and concepts. A card with no tags yet is left out, since half its score would be a
@@ -72,8 +72,7 @@
             </li>
             {% endfor %}
         </ol>
-        </div>
-    </details>
+    {% endcall %}
     {% endif %}
     </div>
 {% endblock %}

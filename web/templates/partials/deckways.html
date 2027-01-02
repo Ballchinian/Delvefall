@@ -1,3 +1,4 @@
+{% from "partials/ui.html" import select %}
 {# imported with context, because swap_axes comes from the context processor #}
 {% set marks = {'/deck/view': 'view', '/deck/read': 'compare',
                 '/deck/swap': 'change'} %}
@@ -23,12 +24,12 @@
     {# outside the button, because opening a select inside one submits the form #}
     {% if to_swap %}
     <label class="ui-quiet-text deck-mode-axis">Make it
-        <span class="ui-select"><select class="ui-field-control" name="goal" aria-label="which way to change the deck">
+        {% call select(name="goal", **{"aria-label": "which way to change the deck"}) %}
             {% for pair, spec in swap_axes.items() %}
             <option value="{{ pair[0] }}:{{ pair[1] }}"
                 {%- if pair[0] ~ ':' ~ pair[1] == chosen %} selected{% endif %}>{{ spec.goal }}</option>
             {% endfor %}
-        </select></span>
+        {% endcall %}
     </label>
     {% endif %}
     {% if caller %}{{ caller() }}{% endif %}

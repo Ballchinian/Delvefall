@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui.html" import fold, select %}
 {% import "partials/deckways.html" as ways with context %}
 
 {% block title %}Improving {{ deck_name or 'your deck' }} - Delvefall{% endblock %}
@@ -22,12 +23,12 @@
         {% include "partials/deckfields.html" %}
         <input type="hidden" name="seen" value="1">
         <label for="swap-axis-pick">Make it</label>
-        <span class="ui-select"><select class="ui-field-control" name="goal" id="swap-axis-pick">
+        {% call select(name="goal", id="swap-axis-pick") %}
             {% for pair, spec in swap_axes.items() %}
             <option value="{{ pair[0] }}:{{ pair[1] }}"
                 {%- if pair == (axis, direction) %} selected{% endif %}>{{ spec.goal }}</option>
             {% endfor %}
-        </select></span>
+        {% endcall %}
         <button type="submit" id="swap-axis-go" class="ui-button" data-variant="outline" data-size="extra-small">Walk it again</button>
     </form>
 
@@ -74,12 +75,9 @@
         {{ goal }}, so they were passed over rather than swapped for something worse.
         <span id="swap-nothing-cost"></span></p>
         <ul class="plain-list swap-made" id="swap-nothing-list"></ul>
-        <details class="ui-fold deck-card-open" id="swap-nothing-box">
-            <summary class="ui-fold-summary">View these card images</summary>
-            <div class="ui-fold-content">
+        {% call fold("View these card images", cls="deck-card-open", id="swap-nothing-box") %}
             <div class="card-grid swap-grid" id="swap-nothing-cards"></div>
-            </div>
-        </details>
+        {% endcall %}
     </div>
 
     <div id="swap-done" tabindex="-1" hidden>

@@ -1,3 +1,4 @@
+{% from "partials/ui.html" import fold %}
 {# every panel is in the page, so it reads without a script and a crawler sees all five #}
 {% if panels %}
 <nav class="ui-choices pills" data-variant="outline" id="deck-sorts" hidden aria-label="rank by">
@@ -62,14 +63,12 @@
                 <span class="ui-quiet-text deck-standing-extra">{{ '%.0f'|format(p.total_years) }} years all
                 told, across {{ p.age_cards }} cards.</span>
                 {% endif %}
-                <details class="ui-quiet-text ui-fold deck-standing-what">
-                    <summary class="ui-fold-summary">What {{ p.noun }} means here{% if is_new %}, and what is still
-                    settling{% endif %}</summary>
-                    <div class="ui-fold-content">
+                {% set summary %}What {{ p.noun }} means here{% if is_new %}, and what is still
+                    settling{% endif %}{% endset %}
+                {% call fold(summary, cls="ui-quiet-text deck-standing-what") %}
                     <p>{{ p.means }}</p>
                     {% if is_new %}<p><strong>Still settling.</strong> {{ p.settling }}</p>{% endif %}
-                    </div>
-                </details>
+                {% endcall %}
             </div>
         </div>
 
@@ -103,9 +102,7 @@
         {% endfor %}
     </ol>
     {# all in the page, because /deck/read has no url to fetch from #}
-    <details class="ui-fold deck-card-open" data-step="{{ section }}">
-        <summary class="ui-fold-summary">View these card images</summary>
-        <div class="ui-fold-content">
+    {% call fold("View these card images", cls="deck-card-open", **{"data-step": section}) %}
         <div class="card-grid deck-card-grid">
             {% for c in p.cards %}
             <div class="result" data-i="{{ loop.index0 }}">
@@ -133,16 +130,13 @@
             <button type="button" class="ui-button deck-card-more-btn" data-variant="secondary" data-size="small">View more card images</button>
             <span class="ui-quiet-text deck-card-more-left"></span>
         </div>
-        </div>
-    </details>
+    {% endcall %}
     {% endif %}
 </section>
 {% endfor %}
 
 {# what the tooltips say, for anyone without a script #}
-<details class="ui-quiet-text ui-fold card-legend">
-    <summary class="ui-fold-summary">What the figures on each card mean</summary>
-    <div class="ui-fold-content">
+{% call fold("What the figures on each card mean", cls="ui-quiet-text card-legend") %}
     <dl>
         <dt>Originality</dt>
         <dd>One minus how close the card's nearest match anywhere in Magic gets,
@@ -160,6 +154,5 @@
         <dd>How long ago the card was first printed, counted from its earliest
         printing, so a reprint does not make an old card new.</dd>
     </dl>
-    </div>
-</details>
+{% endcall %}
 {% endif %}

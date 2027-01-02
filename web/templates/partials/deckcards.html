@@ -1,8 +1,8 @@
+{% from "partials/ui.html" import fold %}
 {# distinct cards, so a mana base arrives as one Forest #}
-<details class="ui-fold deck-card-open deck-card-fold">
-    <summary class="ui-fold-summary">{{ cards_summary or 'View every card image' }}
-        <span class="deck-card-total">{{ cards|length }} cards</span></summary>
-    <div class="ui-fold-content">
+{% set summary %}{{ cards_summary or 'View every card image' }}
+        <span class="deck-card-total">{{ cards|length }} cards</span>{% endset %}
+{% call fold(summary, cls="deck-card-open deck-card-fold") %}
     <div class="card-grid deck-card-grid" data-step="{{ section }}" role="list">
         {# data-oid lets a script find a swapped card's tile #}
         {% for c in cards %}
@@ -28,5 +28,4 @@
         <button type="button" class="ui-button deck-card-more-btn" data-variant="secondary" data-size="small">Load {{ section }} more</button>
         <span class="ui-quiet-text deck-card-more-left">{{ cards|length - section }} more</span>
     </div>
-    </div>
-</details>
+{% endcall %}
